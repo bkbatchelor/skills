@@ -8,8 +8,19 @@ import { fileURLToPath } from "node:url";
 import { buildSettings, convertFile } from "../scripts/convert.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const sample = path.join(here, "sample.md");
 const out = () => fs.mkdtempSync(path.join(os.tmpdir(), "mdpdf-test-"));
+
+// The missing-include case is added at run time, so the shipped fixture
+// has no dead link for link checkers to flag.
+function sampleWithMissingInclude() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mdpdf-fixture-"));
+  fs.copyFileSync(path.join(here, "included.md"), path.join(dir, "included.md"));
+  const body = fs.readFileSync(path.join(here, "sample.md"), "utf8");
+  const file = path.join(dir, "sample.md");
+  fs.writeFileSync(file, body + "\n:[missing](nope.md)\n");
+  return file;
+}
+const sample = sampleWithMissingInclude();
 const quiet = { warn: () => {} };
 
 async function html(overrides = {}) {
