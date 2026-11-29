@@ -3,8 +3,8 @@
 Status: built on branch `feat/docs-curator-skill` (see `DECISIONS.md` for what changed from this plan: location `docs/docs-curator/`, name `docs-curator`, no numpy pin). The earlier pause to revisit one decision was superseded by the instruction to build from this plan as written.
 
 Inputs:
-- Requirements: `/home/bkb/Documents/research/doc-curator-extraction.md`
-- Prior build record (the original code is gone): `/home/bkb/Downloads/doc-curator-as-built.md`
+- Requirements: `~/Documents/research/doc-curator-extraction.md`
+- Prior build record (the original code is gone): `~/Downloads/doc-curator-as-built.md`
 
 ## What it is
 

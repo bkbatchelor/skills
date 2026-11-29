@@ -438,7 +438,7 @@ Generates or edits images with one command through Google's Gemini API (Interact
 **Features:**
 - Text-to-image and image editing with up to 14 reference images (local files or URLs)
 - Aspect ratio, 1K/2K/4K resolution, PNG/JPEG output, and multiple images per run
-- Reads the key from the env file without sourcing it and keeps it out of the process list
+- Reads the key from the env file without sourcing it and keeps it out of the process list; sends it only to the Gemini API host, so an image URL on another host is downloaded without it
 - Retries 429/5xx errors with backoff, then falls back once to the cheaper model
 - Estimates cost from token usage (about $0.14 per 1K/2K Pro image) and logs every run to `.image-gateway-log.jsonl`
 - `--dry-run` prints the request body without calling the API

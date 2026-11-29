@@ -210,7 +210,13 @@ for ((k = 1; k <= COUNT; k++)); do
   if jq -e '.data' <<<"$img" >/dev/null; then
     jq -r '.data' <<<"$img" | base64 -d > "$f"
   elif uri=$(jq -er '.uri' <<<"$img"); then
-    printf 'header = "x-goog-api-key: %s"\n' "$KEY" | curl -sSfL -K - --max-time 120 -o "$f" "$uri"
+    # Send the key only to the API host; download any other URL without it.
+    api_host=$(sed -E 's#^(https://[^/]+).*#\1#' <<<"$API_URL")
+    if [[ $uri == "$api_host"/* ]]; then
+      printf 'header = "x-goog-api-key: %s"\n' "$KEY" | curl -sSfL -K - --max-time 120 -o "$f" "$uri"
+    else
+      curl -sSfL --proto '=https' --max-time 120 -o "$f" "$uri"
+    fi
   else
     die "image block has neither data nor uri"
   fi
