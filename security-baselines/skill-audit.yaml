@@ -1,0 +1,15 @@
+# Reviewed SkillSpector suppressions for this skill, applied by
+# efficiency/skill-audit/scripts/tier-1-validation-check.sh.
+# Each rule is scoped to a rule id, a file and the matched text.
+# Reviewed 2026-11-29 in the skill audit. Re-review if the matched code changes.
+version: 2
+scanner_version: "2.13.6"
+rules:
+  - id: "TM2"
+    path: "scripts/tier-2-context-optimization-check.sh"
+    message: "*; rm -*"
+    reason: "EXIT trap that removes the script's own mktemp summary file and scan directory; no user path is deleted."
+  - id: "AS1"
+    path: "SKILL.md"
+    message: "*~/.claude/settings.json*"
+    reason: "Reading ~/.claude/settings.json read-only is the skill's documented config audit; the skill never writes config files."
