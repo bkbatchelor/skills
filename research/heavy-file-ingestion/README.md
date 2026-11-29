@@ -36,8 +36,10 @@ ln -s ~/Projects/skills/research/heavy-file-ingestion ~/.claude/skills/heavy-fil
 - **markitdown**, a converter for Office, EPUB and HTML files. The script stops with an error without it. Install it by running this in a terminal:
 
   ```bash
-  uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]'
+  uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]' --with 'lxml<6.2'
   ```
+
+  The `--with 'lxml<6.2'` part matters. lxml is a library markitdown uses to read XML, and version 6.2.0 breaks Word files: every `.docx` fails with "Could not find the body element". If markitdown is already installed and Word files fail that way, run the same command with `--force` to reinstall it.
 
 - **poppler (recommended for PDFs).** Poppler is a set of PDF tools. It includes `pdftotext`, which reads the text, `pdfinfo`, which reads file details, `pdfimages`, which pulls out images, and `pdftoppm`, which turns pages into pictures.
   - Without `pdftotext` or `pdfinfo`, the script converts PDFs with markitdown instead. That path loses page markers, header and footer removal, and scan detection. Scan detection finds pages that are scanned pictures with no text.

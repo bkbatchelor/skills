@@ -2,7 +2,7 @@
 name: heavy-file-ingestion
 description: Converts heavy or binary documents (PDF, PPTX, XLSX, DOCX, legacy Office, big CSV/TSV, large text dumps) into chunked Markdown/CSV artifacts plus an INDEX.md BEFORE any analysis. Use whenever the user shares, mentions, or asks anything about such a file (summarize, analyze, extract, compare, review, answer questions from it), or when a text/CSV file exceeds ~200 KB or ~2,000 lines. Never read or analyze the original file directly; all analysis reads the converted artifacts. Skip for small plain-text files, and for creating or editing PDF, Word, or PowerPoint files (use the pdf, docx, or pptx skills).
 metadata:
-  version: 1.2.1
+  version: 1.2.2
 ---
 
 # Heavy File Ingestion
@@ -50,7 +50,7 @@ The script implements these; use the manual commands when it fails or you need a
 ### Missing tools
 
 Install without asking, user-level only:
-- `markitdown`: `uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]'`
+- `markitdown`: `uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]' --with 'lxml<6.2'` (lxml 6.2.0 breaks every `.docx` with "Could not find the body element")
 - Python libs: use `uv run --with <pkg> python ...` (no global install)
 
 Ask the user before anything needing `sudo` (e.g. `sudo pacman -S poppler tesseract libreoffice-fresh`). Do not install `docling` (heavy ML dependencies).
