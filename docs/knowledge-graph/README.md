@@ -225,6 +225,7 @@ Ask Claude to "refresh the knowledge graphs". The skill runs these commands. It 
 ## Files
 
 - `SKILL.md`: the workflow Claude follows, the gates, exit codes and hard rules
+- `references/`: detail Claude reads only when it needs it: `graphify-run.md` for a docs-graph run, `docs-graph-value.md` for the benchmark behind the docs-graph rules, and `external-repos.md` for curating another repo
 - `scripts/kg.py`: the pipeline script. It is one Python file that lists its own packages at the top (the PEP 723 format). Run it with `uv run --python 3.12 --script`.
 - `tests/test_kg.py`: a pytest suite (automated tests run with pytest). It covers gating, overrides, PHI, carry-forward, classifier batches and escalation, the node-loss check, labels, snapshots, links and manifest re-keying.
 
