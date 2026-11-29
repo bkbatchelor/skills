@@ -4,7 +4,9 @@
     search.py gemini   QUESTION [--model M] [--json]
     search.py notebook QUESTION [--deep] [--keep] [--json]
 
-`gemini` calls the Gemini API with Google Search grounding. `notebook` runs a
+`gemini` asks a Gemini model with live Google Search grounding, through
+OpenRouter (default, web plugin with the native engine) or the Gemini API
+directly (CURRENT_INFO_PROVIDER=gemini). `notebook` runs a
 NotebookLM web-research pass in a throwaway notebook through the `notebooklm`
 CLI, asks it for a cited answer, then deletes the notebook (only one this run
 created). Standard library only.
@@ -25,8 +27,17 @@ import urllib.request
 from pathlib import Path
 from typing import NoReturn
 
-API = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
+OPENROUTER_API = "https://openrouter.ai/api/v1"
 SKILL_DIR = Path(__file__).resolve().parent.parent
+
+# An opener that can only make https requests: unlike urlopen it has no file:,
+# ftp: or data: handler. It keeps urlopen's proxy, redirect and HTTPError behavior.
+_HTTPS_ONLY = urllib.request.OpenerDirector()
+for _handler in (urllib.request.ProxyHandler(), urllib.request.UnknownHandler(),
+                 urllib.request.HTTPSHandler(), urllib.request.HTTPDefaultErrorHandler(),
+                 urllib.request.HTTPRedirectHandler(), urllib.request.HTTPErrorProcessor()):
+    _HTTPS_ONLY.add_handler(_handler)
 
 
 def log(msg):
@@ -54,23 +65,41 @@ def read_env_file(path):
     return out
 
 
+# Per-provider defaults. config.env sets CURRENT_INFO_<PROVIDER>_<NAME>; an
+# unprefixed CURRENT_INFO_<NAME> (usually from the environment) overrides it.
+DEFAULTS = {
+    "openrouter": {"MODEL": "google/gemini-3.8-flash", "ENV_FILE": "~/.config/openrouter/.env",
+                   "SEARCH_ENGINE": "native", "ZDR": "true"},
+    "gemini": {"MODEL": "gemini-3.8-flash", "ENV_FILE": "~/.config/gemini/.env"},
+}
+KEYS = {"openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/settings/keys"),
+        "gemini": ("GEMINI_API_KEY", "https://aistudio.google.com/apikey")}
+
+
 def load_config():
     cfg = read_env_file(SKILL_DIR / "config.env")
     for k, v in os.environ.items():
         if k.startswith("CURRENT_INFO_"):
             cfg[k] = v
+    cfg["provider"] = cfg.get("CURRENT_INFO_PROVIDER", "openrouter").strip().lower()
+    if cfg["provider"] not in DEFAULTS:
+        die(f"CURRENT_INFO_PROVIDER must be openrouter or gemini, not {cfg['provider']!r}")
     return cfg
 
 
+def setting(cfg, name):
+    p = cfg["provider"]
+    return (cfg.get(f"CURRENT_INFO_{name}") or cfg.get(f"CURRENT_INFO_{p.upper()}_{name}")
+            or DEFAULTS[p].get(name))
+
+
 def load_key(cfg):
-    key = os.environ.get("GEMINI_API_KEY") or read_env_file(
-        cfg.get("CURRENT_INFO_ENV_FILE", "~/.config/gemini/.env")
-    ).get("GEMINI_API_KEY")
+    """An exported key variable wins, otherwise the line in the provider's env file."""
+    var, url = KEYS[cfg["provider"]]
+    env_file = setting(cfg, "ENV_FILE")
+    key = os.environ.get(var) or read_env_file(env_file).get(var)
     if not key:
-        die(
-            "GEMINI_API_KEY not found. Get a key at https://aistudio.google.com/apikey "
-            f"and add GEMINI_API_KEY=... to {cfg.get('CURRENT_INFO_ENV_FILE')} (chmod 600)."
-        )
+        die(f"{var} not found. Get a key at {url} and add {var}=... to {env_file} (chmod 600).")
     return key
 
 
@@ -97,27 +126,66 @@ def resolve_redirect(uri):
     return uri
 
 
-def cmd_gemini(args, cfg):
-    key = load_key(cfg)
-    model = args.model or cfg.get("CURRENT_INFO_MODEL", "gemini-3.8-flash")
-    today = dt.date.today().isoformat()
-    body = {
-        "contents": [{"parts": [{"text": f"Today is {today}. {args.question}"}]}],
-        "tools": [{"google_search": {}}],
-    }
-    req = urllib.request.Request(
-        f"{API}/models/{model}:generateContent",
-        data=json.dumps(body).encode(),
-        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-    )
+def post_json(url, body, headers):
+    # The headers carry the API key, so only send them to the two API hosts.
+    if not url.startswith((GEMINI_API + "/", OPENROUTER_API + "/")):
+        die(f"refusing to send the API key to {url.split('?')[0]}")
+    req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                 headers={**headers, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            resp = json.load(r)
+        with _HTTPS_ONLY.open(req, timeout=180) as r:
+            return json.load(r)
     except urllib.error.HTTPError as e:
-        die(f"Gemini API error {e.code}: {e.read().decode()[:500]}")
+        text = e.read().decode(errors="replace")
+        try:
+            text = json.loads(text)["error"]["message"]
+        except Exception:
+            text = text[:500]
+        hint = {401: " The key was rejected (revoked, or its account is gone); create a new one and "
+                     "replace it in the env file.",
+                402: " Out of credits.",
+                404: " With zero data retention on, no provider qualifies for this model."}.get(e.code, "")
+        die(f"API error {e.code} from {url.split('?')[0]}: {text}{hint}")
     except urllib.error.URLError as e:
         die(f"network error: {e.reason}")
 
+
+def gemini_openrouter(cfg, key, model, prompt):
+    engine = (setting(cfg, "SEARCH_ENGINE") or "native").strip().lower()
+    provider = {"data_collection": "deny"}
+    if str(setting(cfg, "ZDR")).strip().lower() in ("1", "true", "yes", "on"):
+        provider["zdr"] = True
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+            "plugins": [{"id": "web", "engine": engine}], "provider": provider}
+    resp = post_json(f"{OPENROUTER_API}/chat/completions", body, {"Authorization": f"Bearer {key}"})
+    choice = (resp.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    text = msg.get("content") or ""
+    if not text:
+        die(f"no answer returned (finish_reason={choice.get('finish_reason')}): {json.dumps(resp)[:500]}")
+    sources, seen = [], set()
+    for a in msg.get("annotations") or []:
+        c = a.get("url_citation") or {}
+        if not c.get("url"):
+            continue
+        url = resolve_redirect(c["url"])
+        if url in seen:
+            continue
+        seen.add(url)
+        sources.append({"n": len(sources) + 1, "title": c.get("title", ""), "url": url})
+    usage = resp.get("usage") or {}
+    extra = {"search_engine": engine,
+             "searches_run": (usage.get("server_tool_use_details") or {}).get("web_search_requests"),
+             "cost_usd": usage.get("cost")}
+    return text, [], sources, extra
+
+
+def gemini_direct(key, model, prompt):
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}],
+    }
+    resp = post_json(f"{GEMINI_API}/models/{model}:generateContent", body, {"x-goog-api-key": key})
     cand = (resp.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
     if not text:
@@ -128,13 +196,27 @@ def cmd_gemini(args, cfg):
         web = c.get("web") or {}
         if web.get("uri"):
             sources.append({"n": i, "title": web.get("title", ""), "url": resolve_redirect(web["uri"])})
+    return text, meta.get("webSearchQueries", []), sources, {}
+
+
+def cmd_gemini(args, cfg):
+    key = load_key(cfg)
+    model = args.model or setting(cfg, "MODEL")
+    today = dt.date.today().isoformat()
+    prompt = f"Today is {today}. {args.question}"
+    if cfg["provider"] == "openrouter":
+        text, queries, sources, extra = gemini_openrouter(cfg, key, model, prompt)
+    else:
+        text, queries, sources, extra = gemini_direct(key, model, prompt)
     out = {
         "tool": "gemini",
+        "provider": cfg["provider"],
         "model": model,
         "retrieved": today,
         "answer": text.strip(),
-        "queries": meta.get("webSearchQueries", []),
+        "queries": queries,
         "sources": sources,
+        **extra,
     }
     if not sources:
         out["warning"] = "no grounding sources returned; treat the answer as unverified"
@@ -251,9 +333,14 @@ def emit(out, as_json):
         return
     print(out["answer"])
     print(f"\n--- retrieved {out['retrieved']} via {out['tool']}"
-          + (f" ({out['model']})" if out.get("model") else "") + " ---")
+          + (f" ({out['model']}" + (f" via {out['provider']}" if out.get("provider") else "") + ")"
+             if out.get("model") else "") + " ---")
     if out.get("queries"):
         print("searches: " + "; ".join(out["queries"]))
+    elif out.get("search_engine"):
+        runs = f"{out['searches_run']} run" if out.get("searches_run") is not None else "count not reported"
+        print(f"searches: {runs} ({out['search_engine']} engine)"
+              + (f", cost ${out['cost_usd']:.4f}" if out.get("cost_usd") is not None else ""))
     if out.get("warning"):
         print(f"WARNING: {out['warning']}")
     for s in out["sources"]:
@@ -263,9 +350,9 @@ def emit(out, as_json):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    g = sub.add_parser("gemini", help="Gemini API with Google Search grounding")
+    g = sub.add_parser("gemini", help="a Gemini model with live Google Search grounding")
     g.add_argument("question")
-    g.add_argument("--model", help="override CURRENT_INFO_MODEL for this call")
+    g.add_argument("--model", help="override the provider's model for this call")
     g.add_argument("--json", action="store_true")
     n = sub.add_parser("notebook", help="NotebookLM web research in a throwaway notebook")
     n.add_argument("question")
