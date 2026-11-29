@@ -18,7 +18,7 @@
 # unchanged, for example: -- --threshold 0.85
 #
 # Harnesses: the check reads only the skill's own files, so one result applies
-# to Claude Code, Codex and GitHub Copilot alike. Loading per harness is checked
+# to Claude Code and other harnesses alike. Loading per harness is checked
 # by tier-1-harness-check.sh.
 #
 # When a skill fails the check, is not found, or the check errors, the script
@@ -178,7 +178,7 @@ summary, out, log = sys.argv[1:]
 rows = [l.rstrip("\n").split("\t", 2) for l in open(summary) if l.strip()]
 hdr = ["skill", "status", "reason"]
 w = [max(len(r[i]) for r in rows + [hdr]) for i in range(2)]
-print("\nSummary (Tier 2 context optimization; applies to claude-code, codex, copilot-cli)")
+print("\nSummary (Tier 2 context optimization; applies to all harnesses)")
 for r in [hdr] + rows:
     reason = r[2] if len(r[2]) <= 140 else r[2][:137] + "..."
     print(f"{r[0]:<{w[0]}}  {r[1]:<{w[1]}}  {reason}")

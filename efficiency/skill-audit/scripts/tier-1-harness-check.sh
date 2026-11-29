@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run SkillEvaluator's Tier 1 harness-check (advisory, keyless) for the Claude,
-# Gemini and Copilot harnesses on one or more skills.
+# Run SkillEvaluator's Tier 1 harness-check (advisory, keyless) for the Claude Code
+# harness on one or more skills.
 #
 # Usage:
 #   efficiency/skill-audit/scripts/tier-1-harness-check.sh [options] <skill>... [-- <harness-check args>]
@@ -16,10 +16,9 @@
 # Everything after `--` goes to `skillevaluator harness-check` unchanged, for
 # example: -- --headless --context-tokens 200000
 #
-# Harnesses: claude-code and copilot-cli are checked. SkillEvaluator ships no
-# Gemini profile, so Gemini is reported as "n/a". To add one later, put a
-# profile YAML in a folder and pass `-- --harness-profiles <folder>`, then add
-# its name to HARNESSES below.
+# Harnesses: claude-code is checked. To add another later, put
+# a profile YAML in a folder and pass `-- --harness-profiles <folder>`, then add
+# its name to HARNESSES and to `cols` in the summary below.
 #
 # Exit codes: 0 ran (advisory), 1 --strict and a skill is dropped or degraded,
 # 2 usage error or skillevaluator missing.
@@ -29,7 +28,7 @@ set -euo pipefail
 # Fall back to this script's own location when not inside a git repo.
 repo=$(git rev-parse --show-toplevel 2>/dev/null || { cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd; })
 out="$repo/../skills-reports/harness-check"
-HARNESSES="claude-code,copilot-cli"
+HARNESSES="claude-code"
 all=0 strict=0
 skills=() passthru=()
 
@@ -84,15 +83,14 @@ done
 python3 -I - "$out" "$strict" "${paths[@]}" <<'PY'
 import json, os, sys
 out, strict, paths = sys.argv[1], sys.argv[2] == "1", sys.argv[3:]
-cols = ["claude-code", "gemini", "copilot-cli"]
+cols = ["claude-code"]
 rows, bad = [], False
 for p in paths:
     name = os.path.basename(p)
     with open(os.path.join(out, name + ".json")) as f:
         block = json.load(f)["harness_compatibility"]
     status = {r["harness"]: r["status"] for runs in block.values() for r in runs}
-    status["gemini"] = "n/a"
-    bad |= any(status.get(c) not in ("loads", "n/a") for c in cols)
+    bad |= any(status.get(c) != "loads" for c in cols)
     rows.append((name, [status.get(c, "?") for c in cols]))
 w = max(len(r[0]) for r in rows + [("skill", [])])
 print("\nSummary")
@@ -100,6 +98,5 @@ print(f"{'skill':<{w}}  " + "  ".join(f"{c:<12}" for c in cols))
 for n, st in rows:
     print(f"{n:<{w}}  " + "  ".join(f"{s:<12}" for s in st))
 print(f"\nJSON: {out}")
-print("Gemini: no SkillEvaluator profile, not checked.")
 sys.exit(1 if strict and bad else 0)
 PY

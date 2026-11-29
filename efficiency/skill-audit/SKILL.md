@@ -1,8 +1,8 @@
 ---
 name: skill-audit
-description: Read-only audit of agent skills and harness configuration that ends in one self-contained HTML report. Checks how Claude Code and Copilot CLI load each chosen skill, validates structure, finds broken references, duplicates and repeated content, measures the token cost of the skill listing, audits settings.json, CLAUDE.md, hooks, MCP servers and permissions, and ranks optimizations. Targets one skill, several skills, or all skills in a repo. Use when the user asks to audit skills or harness config, check skill integrity, optimize skill context, or find why skills load badly or cost too much context. Skip for fixing the findings (this skill never edits), for writing a new skill, and for benchmarking answer quality (use kg-benchmark).
+description: Read-only audit of agent skills and harness configuration that ends in one self-contained HTML report. Checks how Claude Code loads each chosen skill, validates structure, finds broken references, duplicates and repeated content, measures the token cost of the skill listing, audits settings.json, CLAUDE.md, hooks, MCP servers and permissions, and ranks optimizations. Targets one skill, several skills, or all skills in a repo. Use when the user asks to audit skills or harness config, check skill integrity, optimize skill context, or find why skills load badly or cost too much context. Skip for fixing the findings (this skill never edits), for writing a new skill, and for benchmarking answer quality (use kg-benchmark).
 metadata:
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # Skill Audit
@@ -27,7 +27,7 @@ With no target, ask once: single, multiple, or all. Never default to `--all`: a 
 
 Run each script on the selected skills. A script that fails or errors does not stop the audit: record its exit code and reason, then continue.
 
-1. **Loading per harness:** `<skill-dir>/scripts/tier-1-harness-check.sh <targets|--all>`. Keyless. Claude Code and Copilot CLI are checked; Gemini is `n/a`. Record pass, degraded or dropped per harness.
+1. **Loading per harness:** `<skill-dir>/scripts/tier-1-harness-check.sh <targets|--all>`. Keyless. Claude Code is checked. Record pass, degraded or dropped per harness.
 2. **Structure and quality:** `<skill-dir>/scripts/tier-1-validation-check.sh <targets|--all>`. Keyless. Record score, grade, gate and high/critical findings.
 3. **Broken references and context cost, local:** `python3 -I <skill-dir>/scripts/local-checks.py [--mcp <configured-server,...>] <targets|--all>`. It prints JSON per skill: description length, estimated listing tokens (characters divided by 4), `SKILL.md` lines, and issues. Pass `--mcp` with the server names found in section 3 to flag `mcp__<server>__*` mentions of servers that are not configured. Treat each `missing-reference` as a candidate: confirm it before reporting, because it may be an example path or a file in another skill that the text names. Do not reimplement these checks by hand.
 4. **Duplicates:** `<skill-dir>/scripts/tier-2-similarity-check.sh`. It always scans the whole repo; keep only pairs that include a selected target.
