@@ -203,7 +203,7 @@ skills/
 │       ├── README.md             # Install, usage, checks, output
 │       └── scripts/              # SkillEvaluator wrapper scripts
 │           ├── local-checks.py                        # Context cost and broken references, no key
-│           ├── tier-1-harness-check.sh                # Tier 1 harness check (Claude, Copilot; Gemini n/a)
+│           ├── tier-1-harness-check.sh                # Tier 1 harness check (Claude Code)
 │           ├── tier-1-validation-check.sh             # Tier 1 static validation, no LLM
 │           ├── tier-2-context-optimization-check.sh   # Tier 2 redundancy check inside each skill (OpenRouter)
 │           └── tier-2-similarity-check.sh             # Tier 2 similarity check over all skills (OpenRouter)
@@ -1004,7 +1004,7 @@ efficiency/skill-audit/scripts/tier-2-similarity-check.sh -o ~/reports/tier2 # a
 
 ### Checking a skill for repeated content
 
-`efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh` runs SkillEvaluator's Tier 2 `context-optimization-check` on one or more skills. It finds sections that say the same thing twice inside one skill, for example a table copied from `SKILL.md` into a reference file. The check reads only the skill's own files, so one result covers Claude Code, Codex and GitHub Copilot.
+`efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh` runs SkillEvaluator's Tier 2 `context-optimization-check` on one or more skills. It finds sections that say the same thing twice inside one skill, for example a table copied from `SKILL.md` into a reference file. The check reads only the skill's own files, so one result covers every harness.
 
 Skills can be names or paths, several at once, or `--all`. When a skill fails, is not found, or the check errors, the script logs why and moves on to the next skill. At the end it prints a summary table (skill, status, reason) and exits 1 if any skill did not pass, 2 for a usage error, a missing `skillevaluator`, or a missing key.
 
@@ -1018,7 +1018,7 @@ efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh --all -- --t
 
 ### Checking which agent harnesses load a skill
 
-`efficiency/skill-audit/scripts/tier-1-harness-check.sh` runs SkillEvaluator's Tier 1 `harness-check` (advisory, no API key) for Claude Code and GitHub Copilot CLI, then prints a summary table. SkillEvaluator ships no Gemini profile, so Gemini shows as `n/a` and is not checked. Skills can be names or paths, several at once, or `--all`. Per-skill JSON goes to `../skills-reports/harness-check`.
+`efficiency/skill-audit/scripts/tier-1-harness-check.sh` runs SkillEvaluator's Tier 1 `harness-check` (advisory, no API key) for Claude Code, then prints a summary table. Skills can be names or paths, several at once, or `--all`. Per-skill JSON goes to `../skills-reports/harness-check`.
 
 ```bash
 efficiency/skill-audit/scripts/tier-1-harness-check.sh generate-readme docs/markdown-pdf   # names and paths, mixed

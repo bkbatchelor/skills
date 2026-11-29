@@ -28,7 +28,7 @@ Names and paths both work. If you give no target, Claude asks which mode you wan
 
 | Check | Needs a key | Source |
 |-------|-------------|--------|
-| Loading per harness (Claude Code, Copilot CLI) | No | `scripts/tier-1-harness-check.sh` |
+| Loading per harness (Claude Code) | No | `scripts/tier-1-harness-check.sh` |
 | Structure, quality score, security | No | `scripts/tier-1-validation-check.sh` |
 | Broken references and missing MCP servers | No | `scripts/local-checks.py` |
 | Duplicate skills | Yes | `scripts/tier-2-similarity-check.sh` |
