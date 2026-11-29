@@ -31,7 +31,9 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw).stdout
 
 
-MARKITDOWN_HINT = "uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]'"
+# lxml 6.2.0 drops namespace prefixes when markitdown re-parses word/document.xml,
+# so every .docx fails with "Could not find the body element".
+MARKITDOWN_HINT = "uv tool install 'markitdown[pdf,pptx,docx,xlsx,xls]' --with 'lxml<6.2'"
 
 
 def need(tool, hint):

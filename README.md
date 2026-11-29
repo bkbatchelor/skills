@@ -377,7 +377,7 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 
 **Requirements:**
 - `uv` and `python3`
-- `markitdown` (required) for Office files and as the PDF fallback when poppler is missing
+- `markitdown` (required) for Office files and as the PDF fallback when poppler is missing, installed with lxml below 6.2 (`--with 'lxml<6.2'`), because lxml 6.2.0 breaks `.docx` conversion
 - Recommended: poppler (`pdftotext`, `pdfinfo`, `pdfimages`, `pdftoppm`) for PDFs
 - Optional: `libreoffice` for legacy formats; `tesseract` for scanned pages (run by hand, not by the script)
 
