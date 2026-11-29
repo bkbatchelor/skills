@@ -10,6 +10,7 @@ def make_source(root: Path):
     (root / "docs/guide.md").write_text("# Guide\n\nHow the payment service retries failed card charges.", encoding="utf-8")
     (root / "docs/notes.txt").write_text("Release notes for the billing platform, version two.\n", encoding="utf-8")
     (root / "phi/apps").mkdir(parents=True)
+    # Synthetic fixture: a made-up person and the reserved all-zero SSN, not real data.
     (root / "phi/apps/app-123.md").write_text("Applicant: Jane Example, DOB 1980-01-01, SSN 000-00-0000", encoding="utf-8")
 
 

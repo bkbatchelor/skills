@@ -1212,7 +1212,7 @@ def pending_extraction(ctx, rels):
         if not f.is_file():
             continue
         row = m.get("staging/" + rel) or m.get(rel) or {}
-        if row.get("semantic_hash") != hashlib.md5(f.read_bytes()).hexdigest():
+        if row.get("semantic_hash") != hashlib.md5(f.read_bytes(), usedforsecurity=False).hexdigest():
             pending.append(rel)
     return pending
 
@@ -1283,7 +1283,7 @@ def restamp_newline_only(ctx):
         data = f.read_bytes()
         if not data.endswith(b"\n"):
             continue
-        full, trimmed = hashlib.md5(data).hexdigest(), hashlib.md5(data[:-1]).hexdigest()
+        full, trimmed = hashlib.md5(data, usedforsecurity=False).hexdigest(), hashlib.md5(data[:-1], usedforsecurity=False).hexdigest()
         hashes = {k: row.get(k) for k in ("ast_hash", "semantic_hash") if row.get(k)}
         if hashes and all(v == trimmed for v in hashes.values()) and full != trimmed:
             for k in hashes:

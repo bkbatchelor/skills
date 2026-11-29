@@ -80,6 +80,10 @@ class Gemini:
         self.key = key
 
     def _req(self, url, body=None, headers=None, method=None):
+        # The API key goes out as a header, so only send it to the Gemini API
+        # host, including the upload URL the server hands back.
+        if not url.startswith(API + "/"):
+            die(f"refusing to send the API key to a non-Gemini URL: {url.split('?')[0]}")
         h = {"x-goog-api-key": self.key, **(headers or {})}
         delays = [5, 15, 40]
         while True:
