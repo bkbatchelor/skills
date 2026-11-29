@@ -95,7 +95,11 @@ def check(skill_dir, repo, mcp_known):
 
 
 def main(argv):
-    repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
+    # Walk up to the repo root: the script may run from <domain>/skill-audit/
+    # or from an installed copy such as .agents/skills/skill-audit/.
+    repo = os.path.dirname(os.path.realpath(__file__))
+    while not os.path.exists(os.path.join(repo, ".git")) and os.path.dirname(repo) != repo:
+        repo = os.path.dirname(repo)
     mcp, targets, all_ = None, [], False
     it = iter(argv)
     for a in it:
