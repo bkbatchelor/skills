@@ -1,0 +1,23 @@
+# Reviewed SkillSpector suppressions for this skill, applied by
+# efficiency/skill-audit/scripts/tier-1-validation-check.sh.
+# Each rule is scoped to a rule id, a file and the matched text.
+# Reviewed 2026-11-29 in the skill audit. Re-review if the matched code changes.
+version: 2
+scanner_version: "2.13.6"
+rules:
+  - id: "PE3"
+    path: "config.env"
+    message: "*.env*"
+    reason: "Comment about where the API key is loaded from; config loading, not privilege escalation."
+  - id: "PE3"
+    path: "references/api.md"
+    message: "*.env*"
+    reason: "Documentation of where the API key is loaded from."
+  - id: "PE3"
+    path: "scripts/transcribe.py"
+    message: "*.env*"
+    reason: "Reads the skill's own .env config file for the API key; no privilege change."
+  - id: "E2"
+    path: "scripts/transcribe.py"
+    message: "*os.environ.items()*"
+    reason: "Reads only MEDIA_TRANSCRIPTION_* variables into the local config; nothing is sent anywhere."

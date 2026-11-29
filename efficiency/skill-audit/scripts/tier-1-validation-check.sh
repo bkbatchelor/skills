@@ -15,7 +15,8 @@
 # Everything after `--` goes to `skillevaluator tier1` unchanged, for example:
 #   -- --min-score 80 --skip secrets
 # The script always adds --no-llm and always writes a JSON report (it reads it
-# for the summary), whatever -r you pass.
+# for the summary), whatever -r you pass. When security-baselines/<skill>.yaml
+# exists at the repo root, it is passed as --skillspector-baseline.
 #
 # Exit codes: 0 every skill passed; 1 a skill failed or was INCOMPLETE (for
 # example a scanner could not finish); 2 usage error, missing CLI or a required
@@ -95,8 +96,14 @@ for p in "${paths[@]}"; do
   name=$(basename "$p")
   echo
   echo "=== $p"
+  # Apply the reviewed SkillSpector suppressions for this skill, if any.
+  baseline=()
+  if [ -f "$repo/security-baselines/$name.yaml" ]; then
+    echo "using reviewed SkillSpector baseline: security-baselines/$name.yaml"
+    baseline=(--skillspector-baseline "$repo/security-baselines/$name.yaml")
+  fi
   # Exit 1 means a gate failed; the summary below reports it, so keep going.
-  skillevaluator tier1 "$(scan_copy "$p")" --no-llm -o "$out/$name" ${passthru[@]+"${passthru[@]}"} -r json,cli || true
+  skillevaluator tier1 "$(scan_copy "$p")" --no-llm -o "$out/$name" ${baseline[@]+"${baseline[@]}"} ${passthru[@]+"${passthru[@]}"} -r json,cli || true
 done
 
 python3 -I - "$out" "${paths[@]}" <<'PY'

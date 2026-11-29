@@ -59,6 +59,7 @@ skills/
 │   └── post-commit           # Sets skill versions and amends them in
 ├── scripts/
 │   └── bump-version.sh           # Version bump logic and manual bumps
+├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
 │   └── commit-staged-changes/    # Git commit skill
 │       ├── SKILL.md              # Skill definition, with the commit message rules
@@ -708,6 +709,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 **Features:**
 - Targets one skill, several skills, or all skills; asks which when none is given and never defaults to all
 - Audits `settings.json` drift, permissions, hooks, MCP servers and `CLAUDE.md` once per run
+- Applies reviewed SkillSpector waivers from `security-baselines/<skill>.yaml` during Tier 1 validation
 - Estimates context cost locally and ranks optimizations by severity
 - Builds `../skills-reports/audit-<date>.html` from a fixed template so every report has the same layout, screenshot-verified
 
@@ -1036,6 +1038,8 @@ efficiency/skill-audit/scripts/tier-1-validation-check.sh generate-readme docs/m
 efficiency/skill-audit/scripts/tier-1-validation-check.sh --all                               # every skill
 efficiency/skill-audit/scripts/tier-1-validation-check.sh --all -- --min-score 80             # flags after -- go to skillevaluator
 ```
+
+**Reviewed scanner waivers.** When `security-baselines/<skill>.yaml` exists, the script passes it to SkillEvaluator with `--skillspector-baseline` and prints `using reviewed SkillSpector baseline`. Each file is a SkillSpector version 2 baseline. Every rule names a rule id, a file and the matched text, and gives a reason, so it hides only that one reviewed finding. A new finding, even of the same kind elsewhere, still shows up. Add a rule only after checking the finding is a false positive, and review the rules again when the matched code changes. These files cover SkillSpector only: Bandit findings under Code Risk Analysis and SkillSpector's aggregate risk score are not affected.
 
 ---
 

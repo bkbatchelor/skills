@@ -1,0 +1,11 @@
+# Reviewed SkillSpector suppressions for this skill, applied by
+# efficiency/skill-audit/scripts/tier-1-validation-check.sh.
+# Each rule is scoped to a rule id, a file and the matched text.
+# Reviewed 2026-11-29 in the skill audit. Re-review if the matched code changes.
+version: 2
+scanner_version: "2.13.6"
+rules:
+  - id: "AE1"
+    path: "SKILL.md"
+    message: "*scripts/curate.py (partial)*"
+    reason: "First-party script in this repo; the scanner hit its static parse limit. Partial analysis is still reported through analysis_completeness."
