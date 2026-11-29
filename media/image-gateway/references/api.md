@@ -3,19 +3,33 @@
 `scripts/generate.sh` already does all of this. Read this file only to debug the script, use a field it has no flag for (pass it with `--extra`), or check prices. Part A covers OpenRouter, the default provider (`IMAGE_GATEWAY_PROVIDER=openrouter`). Part B covers Google's Gemini API, used directly when the provider is `gemini`.
 
 ## Contents
+- Models and prices (both providers)
 - A. OpenRouter (default)
   - A1. Endpoint and request body
   - A2. Response
-  - A3. Models, prices and privacy
+  - A3. Routing and privacy
   - A4. Errors
   - A5. Test results (2026-11-29)
   - A6. Raw curl example
 - B. Gemini API (direct)
   - B1. Endpoint and request body
   - B2. Response
-  - B3. Models and prices
+  - B3. Billing and cost estimate
   - B4. Errors
   - B5. Raw curl example
+
+# Models and prices (both providers)
+
+USD per 1M tokens, Standard paid tier. OpenRouter charges Google's rates. Checked on 2026-11-29 against OpenRouter's model API and Google's pricing page (https://aistudio.google.com/docs/pricing).
+
+| Name | OpenRouter slug | Gemini model ID | Input | Text + thinking out | Image out | Per image |
+|---|---|---|---|---|---|---|
+| Nano Banana Pro | `google/gemini-3-pro-image` | `gemini-3-pro-image` | $2.00 | $12.00 | $120 | image tokens alone: **$0.134** (1K/2K, 1,120 tok), **$0.24** (4K, 2,000 tok). Measured total with text, thinking and an input image: **$0.1375-0.1381** (1K/2K) |
+| Nano Banana 2.1 | `google/gemini-nano-banana-2.1` | `gemini-nano-banana-2.1` | $1.50 | $7.50 | $30 | $0.034 (1K, measured $0.0336), $0.050 (2K), $0.113 (4K) |
+| Nano Banana 2 | `google/gemini-3.1-flash-image` | `gemini-3.1-flash-image` | $0.50 | $3.00 | $60 | ≈ $0.067 (1K) |
+| Nano Banana 2 Lite | `google/gemini-3.1-flash-lite-image` | `gemini-3.1-flash-lite-image` | $0.25 | $1.50 | $30 | ≈ $0.034 (1K). Cheapest; 1K only, weak at reference images |
+
+`-preview` variants of Pro and Nano Banana 2 also exist. Each input image costs about 560 tokens (≈ $0.001 on Pro). Thinking tokens are billed at the text rate, which adds a few tenths of a cent on Pro.
 
 # A. OpenRouter (default)
 
@@ -40,7 +54,7 @@ Checked on 2026-11-29 against the public model API (`/api/v1/models?output_modal
 
 | Field | Notes |
 |---|---|
-| `model` | OpenRouter slug (see §A3). Same models as Google's IDs with a `google/` prefix |
+| `model` | OpenRouter slug (see Models and prices). Same models as Google's IDs with a `google/` prefix |
 | `messages[].content` | Text blocks plus `image_url` blocks with `data:` URLs for reference images, up to 14 |
 | `modalities` | `["image", "text"]` turns on image output |
 | `image_config.aspect_ratio` | Same values as Gemini. Verified: `16:9` gave 1376×768 at 1K and 2752×1536 at 2K, `1:1` gave 1024×1024 |
@@ -67,18 +81,9 @@ One image per request, so `-c N` makes N requests.
 
 The script takes the **last** entry of `message.images` and decodes the `data:` URL. `usage.cost` is the USD actually charged, so the summary reports `cost_is_estimate: false`. When there is no image, `message.content` and `finish_reason` explain why (usually a safety block).
 
-## A3. Models, prices and privacy
+## A3. Routing and privacy
 
-Prices per 1M tokens, the same as Google's Standard paid tier:
-
-| Slug | Name | Input | Text + thinking out | Image out | Per image |
-|---|---|---|---|---|---|
-| `google/gemini-3-pro-image` | Nano Banana Pro | $2.00 | $12.00 | $120 | measured **$0.1375-0.1381** at 1K/2K, including an input image |
-| `google/gemini-nano-banana-2.1` | Nano Banana 2.1 | $1.50 | $7.50 | $30 | measured **$0.0336** at 1K |
-| `google/gemini-3.1-flash-image` | Nano Banana 2 | $0.50 | $3.00 | $60 | ≈ $0.067 (1K) |
-| `google/gemini-3.1-flash-lite-image` | Nano Banana 2 Lite | $0.25 | $1.50 | $30 | cheapest |
-
-`-preview` variants of Pro and Nano Banana 2 also exist. Pro is served by Google AI Studio and Vertex; Nano Banana 2.1 by Vertex and AI Studio. With `zdr: true`, both Pro and 2.1 were routed to Vertex (`"provider": "Google"`) and worked.
+Prices are in Models and prices above. Pro is served by Google AI Studio and Vertex; Nano Banana 2.1 by Vertex and AI Studio. With `zdr: true`, both Pro and 2.1 were routed to Vertex (`"provider": "Google"`) and worked.
 
 ## A4. Errors
 
@@ -114,7 +119,7 @@ jq '.usage.cost, .error' /tmp/resp.json
 
 # B. Gemini API (direct)
 
-Checked against https://ai.google.dev/gemini-api/docs/image-generation, https://ai.google.dev/api/interactions-api and https://ai.google.dev/gemini-api/docs/pricing on 2026-10-19.
+Checked against https://ai.google.dev/gemini-api/docs/image-generation, https://ai.google.dev/api/interactions-api and https://aistudio.google.com/docs/pricing (formerly ai.google.dev/gemini-api/docs/pricing) on 2026-10-19; prices rechecked 2026-11-29.
 
 ## B1. Endpoint and request body
 
@@ -136,7 +141,7 @@ This is Google's **Interactions API**, which the current docs use for every imag
 
 | Field | Notes |
 |---|---|
-| `model` | Model ID (see §B3) |
+| `model` | Model ID (see Models and prices) |
 | `input` | A string, or an array of content blocks: `{"type":"text","text":...}` and `{"type":"image","data":<base64>,"mime_type":...}` (or `"uri"` for Files API uploads). Up to 14 reference images |
 | `response_format.type` | `"image"` |
 | `response_format.aspect_ratio` | `1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1` |
@@ -171,18 +176,9 @@ That `usage` is real, from a 1K Pro image on 2026-10-20. `total_output_tokens` i
 
 Take the **last** `image` block from the `model_output` steps. The SDKs expose this as `interaction.output_image`. The response has no dollar cost, so the script estimates it from `usage` (see §B3).
 
-## B3. Models and prices
+## B3. Billing and cost estimate
 
-Standard paid tier per 1M tokens. **None of these image models has a free tier.** The key's Google Cloud project needs billing enabled.
-
-| Model ID | Name | Input | Text + thinking out | Image out | Per image |
-|---|---|---|---|---|---|
-| `gemini-3-pro-image` | Nano Banana Pro | $2.00 | $12.00 | $120 | **$0.134** (1K/2K, 1,120 tok), **$0.24** (4K, 2,000 tok) |
-| `gemini-nano-banana-2.1` | Nano Banana 2.1 | $1.50 | $7.50 | $30 | $0.034 (1K), $0.050 (2K), $0.113 (4K) |
-| `gemini-3.1-flash-image` | Nano Banana 2 | $0.50 | $3.00 | $60 | ≈ $0.067 (1K) |
-| `gemini-3.1-flash-lite-image` | Nano Banana 2 Lite | | | | cheapest, 1K only, weak at references |
-
-Each input image costs about 560 tokens (≈ $0.001 on Pro). Thinking tokens are billed at the text rate, which adds a few tenths of a cent on Pro. The Batch and Flex tiers are half price but asynchronous, and the script doesn't use them.
+Prices are in Models and prices above. **None of these image models has a free tier.** The key's Google Cloud project needs billing enabled. The Batch and Flex tiers are half price but asynchronous, and the script doesn't use them.
 
 Estimate: `(input × in + (thought + output − image) × text + image × image_rate) / 1e6`, with image tokens taken from `output_tokens_by_modality`. For the test image: (32×2 + 283×12 + 1120×120) / 1e6 = **$0.1379**.
 

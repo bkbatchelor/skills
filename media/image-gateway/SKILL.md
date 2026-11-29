@@ -2,7 +2,7 @@
 name: image-gateway
 description: Generates or edits raster images with Google's Nano Banana Pro through OpenRouter (or the Gemini API directly) with one command and saved defaults. Use whenever the user asks to generate, create, draw, render, illustrate, or make an image, picture, photo, icon, logo, banner, hero image, thumbnail, mockup, sticker, wallpaper, or artwork, or to edit, restyle, recolor, extend, or remove things from an existing image. Also use when another skill (slides, READMEs, docs, websites, social posts) needs a raster image, instead of writing its own image API code. Not for charts, diagrams, or SVG drawn from code (render those directly; use mermaid-to-image for Mermaid).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Image Gateway

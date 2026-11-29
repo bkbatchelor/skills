@@ -237,13 +237,14 @@ request_image() {
 }
 
 # Gemini direct only: prices in USD per 1M tokens, Standard tier
-# (ai.google.dev/gemini-api/docs/pricing, checked 2026-10-19): input, text+thinking output, image output.
+# (aistudio.google.com/docs/pricing, checked 2026-10-19; Lite added 2026-11-29): input, text+thinking output, image output.
 # OpenRouter reports the actual charge in usage.cost, so it needs no table.
 price_of() {
   case "$1" in
     gemini-3-pro-image*)          echo "2.00 12.00 120.00" ;;
     gemini-nano-banana-2.1*)      echo "1.50 7.50 30.00" ;;
     gemini-3.1-flash-image*)      echo "0.50 3.00 60.00" ;;
+    gemini-3.1-flash-lite-image*) echo "0.25 1.50 30.00" ;;
     *)                            echo "" ;;
   esac
 }
