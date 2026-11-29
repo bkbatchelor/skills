@@ -4,7 +4,7 @@ description: >-
   Use when handing a plan or task to another agent session: writes a bounded goal prompt with done criteria, constraints, gates, stop conditions. Prompt only; to launch, use visible-delegation.
 metadata:
   author: Brian Batchelor
-  version: 1.0.8
+  version: 1.0.9
   tags: [delegation, handoff, prompt-writing, autonomous-agents]
 ---
 
@@ -13,10 +13,6 @@ metadata:
 Convert a plan or task into a **goal prompt**: a document another agent session can pick up cold, work on without supervision, and that the user can later grade pass/fail without re-deriving the plan.
 
 The receiving session has **none of this conversation's context**. It cannot see the plan you discussed, the files you read, the decisions you made, or what "the bug" refers to. Everything it needs must be in the prompt. Everything the user needs to check the result must be in the prompt too.
-
-## Purpose
-
-A goal prompt lets one agent session hand work to another and lets the user grade the result without re-reading the plan. This skill writes that prompt and nothing else.
 
 ## Prerequisites
 
