@@ -1006,7 +1006,7 @@ efficiency/skill-audit/scripts/tier-2-similarity-check.sh -o ~/reports/tier2 # a
 
 `efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh` runs SkillEvaluator's Tier 2 `context-optimization-check` on one or more skills. It finds sections that say the same thing twice inside one skill, for example a table copied from `SKILL.md` into a reference file. The check reads only the skill's own files, so one result covers every harness.
 
-Skills can be names or paths, several at once, or `--all`. When a skill fails, is not found, or the check errors, the script logs why and moves on to the next skill. At the end it prints a summary table (skill, status, reason) and exits 1 if any skill did not pass, 2 for a usage error, a missing `skillevaluator`, or a missing key.
+README files are ignored: the check scans a copy of the skill without `README*` files. Skills can be names or paths, several at once, or `--all`. When a skill fails, is not found, or the check errors, the script logs why and moves on to the next skill. At the end it prints a summary table (skill, status, reason) and exits 1 if any skill did not pass, 2 for a usage error, a missing `skillevaluator`, or a missing key.
 
 It needs an OpenRouter key in `ORCA_OPENROUTER_API_KEY` or `OPENROUTER_API_KEY` (or the variable named by `OPENROUTER_KEY_VAR`) and never prints it. It uses OpenRouter for embeddings (`SKILL_EVAL_EMBEDDING_MODEL`, default `openai/text-embedding-3-small`) and for the LLM review of each repeated section (`SKILL_EVAL_LLM_MODEL`, default `anthropic/claude-haiku-4.5`). Reports (CLI, JSON, HTML) go to `../skills-reports/context-optimization/<skill>/`. Each run also writes `run-<timestamp>.log` in that folder.
 

@@ -36,6 +36,8 @@ Names and paths both work. If you give no target, Claude asks which mode you wan
 | Repeated content inside a skill | Yes | `scripts/tier-2-context-optimization-check.sh` |
 | `settings.json` drift, permissions, hooks, MCP servers, `CLAUDE.md` | No | Local code, run once per run |
 
+README files (`README*`, at any depth) are left out of the validation, repeated-content and duplicate-skill checks, because they are written for people rather than the agent.
+
 The checks marked "Yes" need an OpenRouter key in `ORCA_OPENROUTER_API_KEY` or `OPENROUTER_API_KEY`. Without a key, those sections show "not run" and the rest continue.
 
 ## Output

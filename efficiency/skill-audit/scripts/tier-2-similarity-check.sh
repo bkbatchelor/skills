@@ -58,5 +58,5 @@ mkdir -p "$out"
 # skillevaluator has no exclude option and refuses symlinks, so scan a filtered copy
 # of the repo without hidden folders (such as .agents installs), caches and vendored code.
 scan=$(mktemp -d); trap 'rm -rf "$scan"' EXIT
-rsync -a --exclude='.*' --exclude=node_modules --exclude=__pycache__ --exclude=.venv --exclude=venv "$repo/" "$scan/"
+rsync -a --exclude='.*' --exclude='README*' --exclude='readme*' --exclude=node_modules --exclude=__pycache__ --exclude=.venv --exclude=venv "$repo/" "$scan/"
 skillevaluator similarity-check "$scan" --type skill -r "$formats" -o "$out" ${extra[@]+"${extra[@]}"}
