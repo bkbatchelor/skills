@@ -1,15 +1,122 @@
-# Gemini image API reference
+# Image API reference
 
-Checked against https://ai.google.dev/gemini-api/docs/image-generation, https://ai.google.dev/api/interactions-api and https://ai.google.dev/gemini-api/docs/pricing on 2026-10-19. `scripts/generate.sh` already does all of this. Read this file only to debug the script, use a field it has no flag for (pass it with `--extra`), or check prices.
+`scripts/generate.sh` already does all of this. Read this file only to debug the script, use a field it has no flag for (pass it with `--extra`), or check prices. Part A covers OpenRouter, the default provider (`IMAGE_GATEWAY_PROVIDER=openrouter`). Part B covers Google's Gemini API, used directly when the provider is `gemini`.
 
 ## Contents
-1. Endpoint and request body
-2. Response
-3. Models and prices
-4. Errors
-5. Raw curl example
+- A. OpenRouter (default)
+  - A1. Endpoint and request body
+  - A2. Response
+  - A3. Models, prices and privacy
+  - A4. Errors
+  - A5. Test results (2026-11-29)
+  - A6. Raw curl example
+- B. Gemini API (direct)
+  - B1. Endpoint and request body
+  - B2. Response
+  - B3. Models and prices
+  - B4. Errors
+  - B5. Raw curl example
 
-## 1. Endpoint and request body
+# A. OpenRouter (default)
+
+Checked on 2026-11-29 against the public model API (`/api/v1/models?output_modalities=image`, `/api/v1/models/<slug>/endpoints`) and live responses.
+
+## A1. Endpoint and request body
+
+`POST https://openrouter.ai/api/v1/chat/completions` with headers `Authorization: Bearer $OPENROUTER_API_KEY` and `Content-Type: application/json`.
+
+```json
+{
+  "model": "google/gemini-3-pro-image",
+  "messages": [{"role": "user", "content": [
+    {"type": "text", "text": "make the boat yellow, keep everything else"},
+    {"type": "image_url", "image_url": {"url": "data:image/png;base64,<BASE64>"}}
+  ]}],
+  "modalities": ["image", "text"],
+  "image_config": {"aspect_ratio": "16:9", "image_size": "2K"},
+  "provider": {"data_collection": "deny", "zdr": true}
+}
+```
+
+| Field | Notes |
+|---|---|
+| `model` | OpenRouter slug (see §A3). Same models as Google's IDs with a `google/` prefix |
+| `messages[].content` | Text blocks plus `image_url` blocks with `data:` URLs for reference images, up to 14 |
+| `modalities` | `["image", "text"]` turns on image output |
+| `image_config.aspect_ratio` | Same values as Gemini. Verified: `16:9` gave 1376×768 at 1K and 2752×1536 at 2K, `1:1` gave 1024×1024 |
+| `image_config.image_size` | `1K`, `2K`, `4K`. The script uppercases it |
+| `image_config.mime_type` | **Ignored**: a JPEG request still returned PNG. The script converts locally with ImageMagick or ffmpeg |
+| `provider` | `data_collection: "deny"` always; `zdr: true` unless `IMAGE_GATEWAY_OPENROUTER_ZDR=false` |
+| `seed`, `temperature`, `reasoning`, `tools` | Listed as supported parameters; pass with `--extra` |
+
+One image per request, so `-c N` makes N requests.
+
+## A2. Response
+
+```json
+{
+  "provider": "Google",
+  "choices": [{"finish_reason": "stop", "message": {
+    "role": "assistant", "content": null, "reasoning": "…",
+    "images": [{"type": "image_url", "image_url": {"url": "data:image/png;base64,<BASE64>"}}]
+  }}],
+  "usage": {"prompt_tokens": 568, "completion_tokens": 1283, "cost": 0.137492,
+            "completion_tokens_details": {"reasoning_tokens": 163, "image_tokens": 1120}}
+}
+```
+
+The script takes the **last** entry of `message.images` and decodes the `data:` URL. `usage.cost` is the USD actually charged, so the summary reports `cost_is_estimate: false`. When there is no image, `message.content` and `finish_reason` explain why (usually a safety block).
+
+## A3. Models, prices and privacy
+
+Prices per 1M tokens, the same as Google's Standard paid tier:
+
+| Slug | Name | Input | Text + thinking out | Image out | Per image |
+|---|---|---|---|---|---|
+| `google/gemini-3-pro-image` | Nano Banana Pro | $2.00 | $12.00 | $120 | measured **$0.1375-0.1381** at 1K/2K, including an input image |
+| `google/gemini-nano-banana-2.1` | Nano Banana 2.1 | $1.50 | $7.50 | $30 | measured **$0.0336** at 1K |
+| `google/gemini-3.1-flash-image` | Nano Banana 2 | $0.50 | $3.00 | $60 | ≈ $0.067 (1K) |
+| `google/gemini-3.1-flash-lite-image` | Nano Banana 2 Lite | $0.25 | $1.50 | $30 | cheapest |
+
+`-preview` variants of Pro and Nano Banana 2 also exist. Pro is served by Google AI Studio and Vertex; Nano Banana 2.1 by Vertex and AI Studio. With `zdr: true`, both Pro and 2.1 were routed to Vertex (`"provider": "Google"`) and worked.
+
+## A4. Errors
+
+Error body: `{"error": {"code": 401, "message": "User not found."}}`.
+
+- `401`: the key was rejected (revoked, or its account is gone). The script says to replace it.
+- `402`: out of credits.
+- `404 "No endpoints found matching your data policy"`: no zero-data-retention provider serves the model.
+- `429`, `5xx`: transient. The script retries, then falls back once.
+- `400`: a bad field value.
+
+## A5. Test results (2026-11-29)
+
+| Run | Result |
+|---|---|
+| Nano Banana 2.1, 16:9, 1K, ZDR | PNG 1376×768, $0.0336, 10 s |
+| Pro edit of that image ("make the boat yellow"), 16:9, 2K, ZDR, JPEG asked | PNG 2752×1536 (JPEG ignored), only the boat changed, $0.1375, 23 s |
+| Script: Pro edit to `green-boat.jpg` | converted to JPEG 1376×768, $0.1381, 17 s |
+| Script: Nano Banana 2.1 `-a 1:1` | PNG 1024×1024, $0.0336 |
+
+## A6. Raw curl example
+
+```bash
+KEY=$(sed -n 's/^OPENROUTER_API_KEY=//p' ~/.config/openrouter/.env | tail -n1)
+printf 'header = "Authorization: Bearer %s"\n' "$KEY" \
+  | curl -sS -K - https://openrouter.ai/api/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -d '{"model":"google/gemini-3-pro-image","messages":[{"role":"user","content":"a red apple on a wooden table"}],"modalities":["image","text"],"image_config":{"aspect_ratio":"1:1"},"provider":{"data_collection":"deny","zdr":true}}' \
+  > /tmp/resp.json
+jq -r '.choices[0].message.images[-1].image_url.url' /tmp/resp.json | sed 's/^data:[^,]*,//' | base64 -d > apple.png
+jq '.usage.cost, .error' /tmp/resp.json
+```
+
+# B. Gemini API (direct)
+
+Checked against https://ai.google.dev/gemini-api/docs/image-generation, https://ai.google.dev/api/interactions-api and https://ai.google.dev/gemini-api/docs/pricing on 2026-10-19.
+
+## B1. Endpoint and request body
 
 `POST https://generativelanguage.googleapis.com/v1beta/interactions` with headers `x-goog-api-key: $GEMINI_API_KEY` and `Content-Type: application/json`.
 
@@ -29,7 +136,7 @@ This is Google's **Interactions API**, which the current docs use for every imag
 
 | Field | Notes |
 |---|---|
-| `model` | Model ID (see §3) |
+| `model` | Model ID (see §B3) |
 | `input` | A string, or an array of content blocks: `{"type":"text","text":...}` and `{"type":"image","data":<base64>,"mime_type":...}` (or `"uri"` for Files API uploads). Up to 14 reference images |
 | `response_format.type` | `"image"` |
 | `response_format.aspect_ratio` | `1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1` |
@@ -43,7 +150,7 @@ This is Google's **Interactions API**, which the current docs use for every imag
 
 Gemini returns **one image per request**, so `-c N` makes N requests.
 
-## 2. Response
+## B2. Response
 
 ```json
 {
@@ -62,9 +169,9 @@ Gemini returns **one image per request**, so `-c N` makes N requests.
 
 That `usage` is real, from a 1K Pro image on 2026-10-20. `total_output_tokens` includes about 100 caption-text tokens on top of the 1,120 image tokens. Only `output_tokens_by_modality` separates them.
 
-Take the **last** `image` block from the `model_output` steps. The SDKs expose this as `interaction.output_image`. The response has no dollar cost, so the script estimates it from `usage` (see §3).
+Take the **last** `image` block from the `model_output` steps. The SDKs expose this as `interaction.output_image`. The response has no dollar cost, so the script estimates it from `usage` (see §B3).
 
-## 3. Models and prices
+## B3. Models and prices
 
 Standard paid tier per 1M tokens. **None of these image models has a free tier.** The key's Google Cloud project needs billing enabled.
 
@@ -79,7 +186,7 @@ Each input image costs about 560 tokens (≈ $0.001 on Pro). Thinking tokens are
 
 Estimate: `(input × in + (thought + output − image) × text + image × image_rate) / 1e6`, with image tokens taken from `output_tokens_by_modality`. For the test image: (32×2 + 283×12 + 1120×120) / 1e6 = **$0.1379**.
 
-## 4. Errors
+## B4. Errors
 
 Error body: `{"error": {"code": 429, "message": "...", "status": "RESOURCE_EXHAUSTED"}}`.
 
@@ -89,7 +196,7 @@ Error body: `{"error": {"code": 429, "message": "...", "status": "RESOURCE_EXHAU
 - `500/503`: transient. The script retries.
 - `status` other than `completed`, or no image block: usually a safety block. The model's text explains why.
 
-## 5. Raw curl example
+## B5. Raw curl example
 
 This reads the key from the env file without `source`, and keeps it out of `ps` and shell history:
 
