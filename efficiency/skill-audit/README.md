@@ -42,7 +42,7 @@ The checks marked "Yes" need an OpenRouter key in `ORCA_OPENROUTER_API_KEY` or `
 
 ## Output
 
-One self-contained HTML file at `../skills-reports/audit-<date>.html`, next to the repo. It holds a scorecard, a per-skill table, config findings, recommendations sorted by severity, and the run log. Script reports and logs go to `../skills-reports/`.
+One self-contained HTML file at `../skills-reports/audit-<date>.html`, next to the repo. It holds a scorecard, a per-skill table, config findings, recommendations sorted by severity, and the run log. Script reports and logs go to `../skills-reports/`. The layout is fixed: `assets/report-template.html` holds the page and `scripts/build-report.py` fills it from a JSON data file, so every report looks the same.
 
 ## Scripts
 
