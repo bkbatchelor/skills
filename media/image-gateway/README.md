@@ -1,6 +1,6 @@
 # image-gateway
 
-Makes and edits images with Google's Gemini API, using the Nano Banana Pro image model. An API (application programming interface) is how one program calls another program's service. Gemini is Google's family of AI models.
+Makes and edits images with Google's Nano Banana Pro image model. By default it goes through OpenRouter, a service that gives one API key access to many AI models. It can also call Google's Gemini API directly instead. An API (application programming interface) is how one program calls another program's service.
 
 You run one command. Saved defaults mean you do not set up each call again. Other skills can call this skill, so they do not need their own image code.
 
@@ -24,8 +24,12 @@ ln -s ~/Projects/skills/media/image-gateway ~/.claude/skills/image-gateway
 
 ## Requirements
 
-- A `GEMINI_API_KEY` line in `~/.config/gemini/.env`. An API key is a secret string that lets this tool use your Google account. Make the file readable only by you by running `chmod 600` on it. That command limits the file to your user account. Get a key at https://aistudio.google.com/apikey
-- Billing turned on in the Google Cloud project that owns the key. Google Cloud is Google's cloud platform. These image models have no free tier, so every image costs money.
+- `curl`, `jq` and `base64`. To save JPEG files, also ImageMagick or `ffmpeg`, because OpenRouter always sends PNG and the tool converts it.
+- An OpenRouter API key, on an `OPENROUTER_API_KEY=` line in `~/.config/openrouter/.env`. An API key is a secret string that lets this tool use your account. Create one at https://openrouter.ai/settings/keys, open the file in an editor, paste the key after the `=`, save, then run `chmod 600 ~/.config/openrouter/.env` so only you can read it.
+- Credits on the OpenRouter account. These image models have no free tier, so every image costs money (about 14 cents for Nano Banana Pro).
+- Only for the `gemini` provider: a `GEMINI_API_KEY=` line in `~/.config/gemini/.env` (from https://aistudio.google.com/apikey), with billing turned on in the Google Cloud project that owns the key.
+
+If the tool says `HTTP 401`, the key was rejected: create a new one and replace it in the file. `HTTP 402` means the account is out of credits.
 
 ## Usage
 
@@ -44,10 +48,10 @@ scripts/generate.sh [options] "prompt"
 | `-a RATIO` | The aspect ratio, for example `16:9` |
 | `-r SIZE` | The image size: `1K` (default), `2K` or `4K` |
 | `-c N` | Make N images. Each image is charged as one request. |
-| `-f FMT` | `png` or `jpeg` (the default) |
+| `-f FMT` | `png` (the default on OpenRouter) or `jpeg` (the default on the `gemini` provider) |
 | `--dry-run` | Print the request that would be sent, without sending it |
 
-On success, the command prints one line of JSON, a structured text format. The line lists the files, the model and the estimated cost. The tool also adds that line to `.image-gateway-log.jsonl`, a log file in the output folder.
+On success, the command prints one line of JSON, a structured text format. The line lists the files, the provider, the model and the cost. On OpenRouter the cost is what you were actually charged; on the `gemini` provider it is an estimate. The tool also adds that line to `.image-gateway-log.jsonl`, a log file in the output folder.
 
 ## Configuration
 
@@ -55,10 +59,18 @@ Defaults live in `config.env`, a settings file in the skill folder:
 
 | Variable | Meaning |
 |----------|---------|
-| `IMAGE_GATEWAY_MODEL` | The default model |
-| `IMAGE_GATEWAY_FALLBACK_MODEL` | A second model, used only when the default keeps failing with 429 (too many requests) or 5xx (server errors) |
+| `IMAGE_GATEWAY_PROVIDER` | `openrouter` (the default) or `gemini` |
 | `IMAGE_GATEWAY_OUT_DIR` | The default output folder |
-| `IMAGE_GATEWAY_ENV_FILE` | The file that holds the API key |
+| `IMAGE_GATEWAY_<PROVIDER>_MODEL` | The default model, for example `IMAGE_GATEWAY_OPENROUTER_MODEL` |
+| `IMAGE_GATEWAY_<PROVIDER>_FALLBACK_MODEL` | A second model, used only when the default keeps failing with 429 (too many requests) or 5xx (server errors) |
+| `IMAGE_GATEWAY_<PROVIDER>_ENV_FILE` | The file that holds the API key |
+| `IMAGE_GATEWAY_OPENROUTER_ZDR` | `true` (the default) sends requests only to providers that keep no copy of your prompts and images |
+
+To change a setting for one call, set the name without the provider in the environment:
+
+```bash
+IMAGE_GATEWAY_MODEL=google/gemini-nano-banana-2.1 scripts/generate.sh "a quick sketch of a cat"
+```
 
 ## Contents
 
@@ -66,5 +78,5 @@ Defaults live in `config.env`, a settings file in the skill folder:
 |------|---------|
 | `SKILL.md` | The instructions, cost notes and troubleshooting |
 | `scripts/generate.sh` | The generation command |
-| `references/api.md` | API details |
+| `references/api.md` | OpenRouter and Gemini API details, prices and test results |
 | `config.env` | Saved settings |

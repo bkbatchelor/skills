@@ -164,7 +164,7 @@ skills/
 │   ├── image-gateway/            # Image generation and editing skill
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, options, configuration
-│   │   ├── config.env            # Saved defaults (model, output dir, key file)
+│   │   ├── config.env            # Saved defaults (provider, models, output dir, key files, privacy)
 │   │   ├── references/           # Reference materials
 │   │   │   └── api.md
 │   │   └── scripts/              # Helper scripts
@@ -263,7 +263,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | goal-prompt-generator | 1.0.8 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
 | current-info-search | 1.0.3 | Answers questions about fast-changing facts from live Google Search (Gemini grounding) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.0 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
-| image-gateway | 1.0.6 | Generates or edits images with Google's Gemini API (Nano Banana Pro) using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
+| image-gateway | 1.1.0 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | heavy-file-ingestion | 1.2.0 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
 | html-artifacts | 1.1.2 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.2 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
@@ -424,24 +424,26 @@ Turns a local audio or video file into a transcription package with one command.
 
 ---
 
-Generates or edits images with one command through Google's Gemini API (Interactions API), using saved defaults so routine requests need no setup. Other skills that need an image call this skill instead of writing their own image API code.
+Generates or edits images with one command, using saved defaults so routine requests need no setup. By default it goes through OpenRouter (`/chat/completions` with image output); `IMAGE_GATEWAY_PROVIDER=gemini` calls Google's Gemini API (Interactions API) directly. Other skills that need an image call this skill instead of writing their own image API code.
 
 **Key Components:**
 - `SKILL.md`: Skill definition with trigger conditions, workflow, cost notes, and troubleshooting
-- `config.env`: Saved preferences: default model (`gemini-3-pro-image`, Nano Banana Pro), fallback model (`gemini-nano-banana-2.1`), output directory (`~/Pictures/ai-generated`), and the env file that holds the API key
-- `references/api.md`: Current Gemini image request and response shape, model IDs and prices, error meanings, and a raw curl example
+- `config.env`: Saved preferences: provider (`openrouter`), output directory (`~/Pictures/ai-generated`), and per provider the default model (`google/gemini-3-pro-image`, Nano Banana Pro), fallback model (`google/gemini-nano-banana-2.1`), the env file that holds the API key, and zero data retention
+- `references/api.md`: OpenRouter and Gemini image request and response shapes, model IDs and prices, error meanings, test results, and raw curl examples
 - `scripts/generate.sh`: Builds the request, calls the API, saves the image(s), and prints a JSON summary with file paths and estimated cost
 
 **Requirements:**
-- `curl`, `jq`, `base64`
-- A Gemini API key from a billing-enabled Google project, stored as `GEMINI_API_KEY=...` in `~/.config/gemini/.env` (chmod 600). The image models have no free tier.
+- `curl`, `jq`, `base64`; ImageMagick or `ffmpeg` for JPEG output on OpenRouter (it always returns PNG)
+- An OpenRouter API key with credits, stored as `OPENROUTER_API_KEY=...` in `~/.config/openrouter/.env` (chmod 600). The image models have no free tier.
+- Only for the `gemini` provider: a Gemini API key from a billing-enabled Google project, as `GEMINI_API_KEY=...` in `~/.config/gemini/.env`
 
 **Features:**
 - Text-to-image and image editing with up to 14 reference images (local files or URLs)
-- Aspect ratio, 1K/2K/4K resolution, PNG/JPEG output, and multiple images per run
-- Reads the key from the env file without sourcing it and keeps it out of the process list; sends it only to the Gemini API host, so an image URL on another host is downloaded without it
+- Aspect ratio, 1K/2K/4K resolution, PNG/JPEG output (converted locally on OpenRouter), and multiple images per run
+- Sends `data_collection: deny` and zero data retention on every OpenRouter request
+- Reads the key from the env file without sourcing it and keeps it out of the process list; sends it only to the active API host, so an image URL on another host is downloaded without it
 - Retries 429/5xx errors with backoff, then falls back once to the cheaper model
-- Estimates cost from token usage (about $0.14 per 1K/2K Pro image) and logs every run to `.image-gateway-log.jsonl`
+- Reports OpenRouter's actual cost (about $0.14 per 1K/2K Pro image; estimated from tokens on the Gemini path) and logs every run to `.image-gateway-log.jsonl`
 - `--dry-run` prints the request body without calling the API
 
 **Usage:**
