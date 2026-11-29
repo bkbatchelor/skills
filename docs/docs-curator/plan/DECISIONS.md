@@ -1,6 +1,6 @@
 # docs-curator decisions
 
-The design was settled in a grilling session (Q1 to Q24, recorded in `PLAN.md`) from the requirements in `/home/bkb/Documents/research/doc-curator-extraction.md` and the as-built record of the earlier build. This file records what was decided, what was designed fresh during the build (Q4), and where the build departed from the plan.
+The design was settled in a grilling session (Q1 to Q24, recorded in `PLAN.md`) from the requirements in `doc-curator-extraction.md` (the requirements note, kept outside this repo) and the as-built record of the earlier build. This file records what was decided, what was designed fresh during the build (Q4), and where the build departed from the plan.
 
 ## Settled before the build
 
