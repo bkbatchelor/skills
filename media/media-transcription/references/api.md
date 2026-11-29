@@ -1,17 +1,155 @@
-# Gemini 3.5 Transcribe API reference
+# Transcription API reference
 
-Checked on 2026-10-20 against https://ai.google.dev/gemini-api/docs/transcribe, https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe, https://ai.google.dev/gemini-api/docs/files and https://ai.google.dev/gemini-api/docs/pricing, and against live API responses. `scripts/transcribe.py` already does all of this. Read this file only to debug the script or to extend it.
+`scripts/transcribe.py` already does all of this. Read this file only to debug the script or to extend it. Part A covers OpenRouter, the default provider (`MEDIA_TRANSCRIPTION_PROVIDER=openrouter`). Part B covers Google's Gemini API, used directly when the provider is `gemini`.
 
 ## Contents
-1. Upload (Files API)
-2. Transcribe request
-3. Response, as actually returned
-4. Chapter request
-5. Limits and incompatibilities
-6. Prices
-7. Raw curl example
+- A. OpenRouter (default)
+  - A1. Transcription request
+  - A2. Response, as actually returned
+  - A3. Chapter request
+  - A4. Limits, privacy and model support
+  - A5. Prices and cost reporting
+  - A6. Test results (2026-11-29)
+  - A7. Raw curl example
+- B. Gemini API (direct)
+  - B1. Upload (Files API)
+  - B2. Transcribe request
+  - B3. Response, as actually returned
+  - B4. Chapter request
+  - B5. Limits and incompatibilities
+  - B6. Prices
+  - B7. Raw curl example
 
-## 1. Upload (Files API)
+# A. OpenRouter (default)
+
+Checked on 2026-11-29 against https://openrouter.ai/docs/guides/overview/multimodal/stt, https://openrouter.ai/docs/api/api-reference/stt/create-transcription.md, https://openrouter.ai/docs/guides/features/structured-outputs, https://openrouter.ai/docs/guides/administration/usage-accounting, the public model API (`/api/v1/models`, `/api/v1/models/<slug>/endpoints`), and live responses.
+
+Base URL `https://openrouter.ai/api/v1`, header `Authorization: Bearer <OPENROUTER_API_KEY>`. The script sends the key to no other host.
+
+## A1. Transcription request
+
+`POST /audio/transcriptions`, `Content-Type: application/json`. The audio goes inline as raw base64 (not a `data:` URI). There is no upload step.
+
+```json
+{
+  "model": "elevenlabs/scribe-v2",
+  "input_audio": {"data": "<base64>", "format": "ogg"},
+  "response_format": "verbose_json",
+  "timestamp_granularities": ["word"],
+  "diarize": true,
+  "language": "en",
+  "provider": {"data_collection": "deny", "zdr": true}
+}
+```
+
+| Field | Notes |
+|---|---|
+| `input_audio.format` | `ogg` (the script's Opus 32 kbps default), `mp3` or `flac`. Support depends on the provider |
+| `response_format` | `verbose_json` adds `segments[]`, and with `timestamp_granularities: ["word"]` also `words[]`. `srt`, `vtt` and `text` return 400 |
+| `diarize` | Turns on speaker labels. A model whose provider can't do it returns **400 "The selected model does not support diarize"**; the script then retries without it |
+| `language` | One code. The script sends the first `-l`, trimmed to the base code (`en-US` → `en`). Leave it out for auto-detect |
+| `provider.data_collection` / `provider.zdr` | Privacy routing (see A4). `order`/`only`/`ignore` are not documented as working on this endpoint |
+
+## A2. Response, as actually returned
+
+From `elevenlabs/scribe-v2` on 2026-11-29:
+
+```json
+{
+  "text": "Is it, is it okay? Yeah, it sounds better. …",
+  "task": "transcribe", "language": "eng", "language_confidence": 0.985, "duration": 74.99,
+  "segments": [{"id": 0, "start": 1.24, "end": 74.9, "text": "…"}],
+  "words": [
+    {"word": "Is", "start": 1.24, "end": 1.36, "speaker": 0, "speaker_label": "speaker_0", "confidence": 0.99999},
+    {"word": "[laughs]", "type": "audio_event", "start": 24.44, "end": 24.74, "speaker": 0, "speaker_label": "speaker_0", "confidence": 0.96}
+  ],
+  "usage": {"seconds": 74.99, "cost": 0.00458}
+}
+```
+
+- `word` includes attached punctuation (`"it,"`), like Gemini's `text`.
+- Sound tags come back as words with `"type": "audio_event"` (`[laughs]`, `[chuckles]`). The package keeps them with `"type": "event"`.
+- `language` is a 3-letter code (`eng`). The package stores it as `settings.detected_language`.
+- Only one segment came back for 75 s of two speakers, so the script builds turns from `words`, never from `segments`.
+- `google/gemini-3.5-transcribe` (without `diarize`) returns the same shape minus `speaker`, `confidence` and `language`, and its `usage` is tokens: `{"input_tokens": 1876, "output_tokens": 185, "total_tokens": 2061, "cost": 0.005972}`.
+- The response also carries an `X-Generation-Id` header.
+
+## A3. Chapter request
+
+`POST /chat/completions` with structured output:
+
+```json
+{
+  "model": "google/gemini-3.8-flash",
+  "messages": [{"role": "user", "content": "Split this transcript into semantic chapters … [0] 00:00:00 S1: …"}],
+  "response_format": {"type": "json_schema", "json_schema": {"name": "chapters", "strict": true, "schema": {…}}},
+  "provider": {"data_collection": "deny", "zdr": true, "require_parameters": true}
+}
+```
+
+The JSON is `choices[0].message.content`. The script adds `additionalProperties: false` to every object in `CHAPTER_SCHEMA` for strict mode. `require_parameters` keeps OpenRouter off providers that would ignore `response_format`. Gemini 3.8 Flash always reasons (medium effort by default), and reasoning tokens bill at the output rate.
+
+## A4. Limits, privacy and model support
+
+| Limit | Value |
+|---|---|
+| Body size | 25 MB of base64 for most providers (only OpenAI and Groq accept more). The script refuses a larger part |
+| Processing time | Providers time out after about 60 s per request, so the script splits at about 10 minutes |
+| Audio size | Mono 16 kHz FLAC is about 2.1 MB/min (2.8 MB/min after base64); Opus 32 kbps is about 0.25 MB/min |
+| Privacy | `data_collection: "deny"` always. `zdr: true` (on by default) routes only to zero-data-retention endpoints and fails with **404 "No endpoints found matching your data policy"** when none exist |
+
+Speech models checked on 2026-11-29:
+
+| Model | Word timestamps | Speakers | ZDR endpoint |
+|---|---|---|---|
+| `elevenlabs/scribe-v2` (default) | yes | yes | yes |
+| `google/gemini-3.5-transcribe` | yes | **no** (400 on `diarize`, though the model page claims it) | **no** |
+| `deepgram/nova-3`, `microsoft/mai-transcribe-2` | per docs | per endpoint metadata | not tested |
+| `openai/gpt-4o-transcribe` | no (rejects `verbose_json`) | no | not tested |
+
+The endpoint metadata (`/api/v1/models/<slug>/endpoints` → `supports_diarization`) matched the live 400 for Gemini, so check it before switching models.
+
+## A5. Prices and cost reporting
+
+Every response includes `usage.cost`, the USD actually charged. The script sums it over parts and chapters and writes `cost.is_estimate: false`. No price table is needed for this provider.
+
+| Model | Price (checked 2026-11-29) |
+|---|---|
+| `elevenlabs/scribe-v2` | about $0.0037 per minute of audio (measured: $0.00458 for 75 s) |
+| `google/gemini-3.5-transcribe` | $2 / $12 per 1M input / output tokens (measured: $0.0060 for 75 s) |
+| `google/gemini-3.8-flash` | $0.825 / $4.125 per 1M input / output tokens |
+
+The 75-second test clip cost $0.0075 end to end with Scribe v2 and chapters.
+
+## A6. Test results (2026-11-29)
+
+75 seconds from a public-domain two-person interview (Wikimedia Commons), mono 16 kHz:
+
+| Run | Result |
+|---|---|
+| Gemini transcribe, `diarize`, FLAC, with and without ZDR | 400: model does not support diarize |
+| Gemini transcribe, no `diarize`, Opus | 146 words, timestamps, no speakers, 3.2 s |
+| Gemini transcribe, no `diarize`, ZDR on | 404: no ZDR endpoint |
+| Scribe v2, FLAC, ZDR | 165 entries, 2 speakers, every turn right including one-word replies, 2.3 s |
+| Scribe v2, Opus 32k, ZDR | 163 entries, same speakers and timings within 0.04 s, 3.8 s |
+
+## A7. Raw curl example
+
+```bash
+KEY=$(grep '^OPENROUTER_API_KEY=' ~/.config/openrouter/.env | cut -d= -f2-)   # in a script only; never echo it
+ffmpeg -i talk.mp4 -vn -ac 1 -ar 16000 -c:a libopus -b:a 32k -application voip /tmp/a.ogg
+jq -n --rawfile b64 <(base64 -w0 /tmp/a.ogg) '{model:"elevenlabs/scribe-v2", input_audio:{data:$b64, format:"ogg"},
+  response_format:"verbose_json", timestamp_granularities:["word"], diarize:true,
+  provider:{data_collection:"deny", zdr:true}}' \
+| curl -s https://openrouter.ai/api/v1/audio/transcriptions -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" --data-binary @-
+```
+
+# B. Gemini API (direct)
+
+Checked on 2026-10-20 against https://ai.google.dev/gemini-api/docs/transcribe, https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe, https://ai.google.dev/gemini-api/docs/files and https://ai.google.dev/gemini-api/docs/pricing, and against live API responses. The package records this provider as `"gemini"`, and parts without a `provider` field (packages made before schema 1.1) are read as Gemini responses.
+
+## B1. Upload (Files API)
 
 Audio goes through the Files API, which is free. Files are kept for 48 hours, at most 2 GB each. The script deletes them as soon as the transcription returns.
 
@@ -19,7 +157,7 @@ Audio goes through the Files API, which is free. Files are kept for 48 hours, at
 2. **Upload.** `POST <upload url>` with `X-Goog-Upload-Offset: 0`, `X-Goog-Upload-Command: upload, finalize`, and the raw bytes as the body. The response is `{"file": {"name": "files/abc", "uri": "https://…/v1beta/files/abc", "mimeType", "sizeBytes", "state": "ACTIVE", "expirationTime", …}}`. Audio was already `ACTIVE` in testing. The script polls `GET /v1beta/files/abc` while it isn't.
 3. **Delete.** `DELETE https://generativelanguage.googleapis.com/v1beta/files/abc`.
 
-## 2. Transcribe request
+## B2. Transcribe request
 
 `POST https://generativelanguage.googleapis.com/v1beta/interactions` (the Interactions API), headers `x-goog-api-key` and `Content-Type: application/json`:
 
@@ -50,7 +188,7 @@ Audio goes through the Files API, which is free. Files are kept for 48 hours, at
 
 Supported MIME types: `audio/wav`, `mp3`, `aiff`, `aac`, `ogg`, `flac`, `mpeg`, `m4a`, `l16`, `opus`, `alaw`, `mulaw`, `webm`. The script always sends FLAC that ffmpeg made, so container quirks don't matter.
 
-## 3. Response, as actually returned
+## B3. Response, as actually returned
 
 ```json
 {
@@ -78,7 +216,7 @@ Differences from Google's docs, seen in live responses on 2026-10-20:
 - The full `text` joins turns with no space between them (`"Actions.Yeah,"`). Build display text from the words, not from `text`.
 - Audio costs 25 tokens per second (44 s → 1,104 tokens).
 
-## 4. Chapter request
+## B4. Chapter request
 
 Same endpoint, a text model, and structured output:
 
@@ -93,7 +231,7 @@ Same endpoint, a text model, and structured output:
 
 The JSON is the `text` of the `model_output` step's text content. See `CHAPTER_SCHEMA` in the script.
 
-## 5. Limits and incompatibilities
+## B5. Limits and incompatibilities
 
 | Limit | Value |
 |---|---|
@@ -104,7 +242,7 @@ The JSON is the `text` of the `model_output` step's text content. See `CHAPTER_S
 | `custom_vocabulary` | Can't be combined with diarization or timestamps |
 | Batch / Flex / caching | Not supported for this model |
 
-## 6. Prices
+## B6. Prices
 
 Standard paid tier, checked 2026-10-20. The free tier is free of charge but rate-limited.
 
@@ -116,7 +254,7 @@ Standard paid tier, checked 2026-10-20. The free tier is free of charge but rate
 
 The test clip (44 s) cost $0.0068 in total, chapters included. Prices live in `config.env` so they can be updated without code changes.
 
-## 7. Raw curl example
+## B7. Raw curl example
 
 ```bash
 KEY=$(grep '^GEMINI_API_KEY=' ~/.config/gemini/.env | cut -d= -f2-)   # in a script only; never echo it
