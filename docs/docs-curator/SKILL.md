@@ -3,7 +3,7 @@ name: docs-curator
 description: >-
   Curates a large, read-only folder of documents (.pptx .pdf .docx .xlsx .md .txt, plus JSON, CSV, YAML and XML) into a deduplicated Markdown staging tree for Graphify: removes exact, cross-format and near duplicates, excludes superseded revisions, and flags contradictions and conflicting names. Use whenever the user wants to dedupe, clean up, curate, or prepare a document repository or folder for Graphify or a knowledge graph. Never modifies the source, runs Graphify only after the user approves, and needs the heavy-file-ingestion skill. Skip for a single file (use heavy-file-ingestion), for source-code structure or call graphs (use code-graph), for building or querying a graph with no curation step (use graphify), and for any request to modify or delete the source documents.
 metadata:
-  version: 1.13.5
+  version: 1.14.0
 ---
 
 # Docs Curator

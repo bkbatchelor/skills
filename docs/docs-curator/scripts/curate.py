@@ -261,7 +261,8 @@ def extract_text(full, fmt):
         # keep the structure: validate, then stage the raw text in a fenced block
         raw = full.read_bytes()
         if fmt == "xml":
-            import xml.etree.ElementTree as ET
+            # defusedxml rejects entity-expansion and external-entity attacks in untrusted XML.
+            from defusedxml import ElementTree as ET
 
             ET.fromstring(raw)
             enc = re.match(rb'\s*<\?xml[^>]*encoding=["\']([\w.-]+)', raw)

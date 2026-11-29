@@ -38,6 +38,7 @@ import shutil
 import statistics as st
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -561,9 +562,12 @@ def cmd_judge(args):
         with open(b.dir / "redactions.jsonl", "a") as f:
             f.write(json.dumps({"answer_file": p.name, "changes": changes}) + "\n")
         prompt = f"{RUBRIC}\n\nQUESTION:\n{qs[qid]['question']}\n\nANSWER KEY:\n{key_text(qs[qid])}\n\nANSWER:\n{red or '(empty answer)'}"
-        out = subprocess.run(["claude", "-p", prompt, "--model", b.get("judge_model", "claude-opus-5-5"),
-                              "--output-format", "json", "--no-session-persistence", "--tools", "",
-                              "--max-budget-usd", "2"], capture_output=True, text=True, cwd="/tmp", timeout=900)
+        # Run the judge in a fresh private folder, not the shared /tmp, so no
+        # CLAUDE.md placed there by anyone else can steer the grading.
+        with tempfile.TemporaryDirectory(prefix="kg-judge-") as judge_dir:
+            out = subprocess.run(["claude", "-p", prompt, "--model", b.get("judge_model", "claude-opus-5-5"),
+                                  "--output-format", "json", "--no-session-persistence", "--tools", "",
+                                  "--max-budget-usd", "2"], capture_output=True, text=True, cwd=judge_dir, timeout=900)
         try:
             res = json.loads(out.stdout)
         except json.JSONDecodeError:

@@ -28,6 +28,14 @@ from typing import NoReturn
 
 SCHEMA_VERSION = "1.0"
 API = "https://generativelanguage.googleapis.com"
+
+# An opener that can only make https requests: unlike urlopen it has no file:,
+# ftp: or data: handler. It keeps urlopen's proxy, redirect and HTTPError behavior.
+_HTTPS_ONLY = urllib.request.OpenerDirector()
+for _handler in (urllib.request.ProxyHandler(), urllib.request.UnknownHandler(),
+                 urllib.request.HTTPSHandler(), urllib.request.HTTPDefaultErrorHandler(),
+                 urllib.request.HTTPRedirectHandler(), urllib.request.HTTPErrorProcessor()):
+    _HTTPS_ONLY.add_handler(_handler)
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TURN_PAUSE_S = 2.0          # a silence this long starts a new turn
 CUE_MAX_S, CUE_MAX_CHARS = 6.0, 84
@@ -89,7 +97,7 @@ class Gemini:
         while True:
             req = urllib.request.Request(url, body, h, method=method)
             try:
-                return urllib.request.urlopen(req, timeout=900)
+                return _HTTPS_ONLY.open(req, timeout=900)
             except urllib.error.HTTPError as e:
                 text = e.read().decode(errors="replace")
                 if e.code in (429, 500, 502, 503, 504) and delays:

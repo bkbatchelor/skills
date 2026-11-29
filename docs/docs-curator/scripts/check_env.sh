@@ -20,7 +20,7 @@ fi
 command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1 || missing+=("soffice (LibreOffice, for pptx to pdf)")
 
 # module:pip-name
-mods="markitdown:markitdown pptx:python-pptx docx:python-docx openpyxl:openpyxl pypdf:pypdf rapidfuzz:rapidfuzz datasketch:datasketch fastembed:fastembed sklearn:scikit-learn numpy:numpy yaml:pyyaml"
+mods="markitdown:markitdown pptx:python-pptx docx:python-docx openpyxl:openpyxl pypdf:pypdf rapidfuzz:rapidfuzz datasketch:datasketch defusedxml:defusedxml fastembed:fastembed sklearn:scikit-learn numpy:numpy yaml:pyyaml"
 [ "$dev" = 1 ] && mods="$mods pytest:pytest reportlab:reportlab graphify:graphifyy"
 for entry in $mods; do
   mod="${entry%%:*}"
