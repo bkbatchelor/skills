@@ -213,7 +213,12 @@ for ((k = 1; k <= COUNT; k++)); do
     # Send the key only to the API host; download any other URL without it.
     api_host=$(sed -E 's#^(https://[^/]+).*#\1#' <<<"$API_URL")
     if [[ $uri == "$api_host"/* ]]; then
-      printf 'header = "x-goog-api-key: %s"\n' "$KEY" | curl -sSfL -K - --max-time 120 -o "$f" "$uri"
+      # No -L here: curl would forward the key header to a redirect target on
+      # another host. Follow any redirect in a second request without the key.
+      loc=$(printf 'header = "x-goog-api-key: %s"\n' "$KEY" | curl -sSf -K - --max-time 120 -o "$f" -w '%{redirect_url}' "$uri")
+      if [[ -n $loc ]]; then
+        curl -sSfL --proto '=https' --max-time 120 -o "$f" "$loc"
+      fi
     else
       curl -sSfL --proto '=https' --max-time 120 -o "$f" "$uri"
     fi

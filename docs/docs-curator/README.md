@@ -223,8 +223,6 @@ Claude checks the environment before it starts, and it names anything missing. A
 | [SKILL.md](SKILL.md) | The instructions Claude follows: triggers, workflow, hard rules |
 | [references/verdict-schema.md](references/verdict-schema.md) | The format of Claude's review result for each group |
 | [docs/How docs-curator works.md](<docs/How docs-curator works.md>) | A technical walkthrough of how `curate.py` works, with an architecture diagram |
-| [plan/DECISIONS.md](plan/DECISIONS.md) | Settled design decisions and where the build departed from the plan |
-| [plan/PLAN.md](plan/PLAN.md) | The original build plan |
 | `scripts/`, `requirements.txt`, `docker/`, `tests/` | The code, its dependencies, the reference image, and tests for developers |
 
-For contributors: branch off `main`, use Conventional Commits (a standard format for commit messages), record design decisions in `plan/DECISIONS.md`, and update the repository's top-level `README.md` when this skill changes.
+For contributors: branch off `main`, use Conventional Commits (a standard format for commit messages), and update the repository's top-level `README.md` when this skill changes.
