@@ -172,7 +172,7 @@ skills/
 │   └── media-transcription/      # Audio/video transcription skill
 │       ├── SKILL.md              # Skill definition
 │       ├── README.md             # Install, usage, output package
-│       ├── config.env            # Saved defaults (models, key location, prices)
+│       ├── config.env            # Saved defaults (provider, models, key files, part length, privacy)
 │       ├── references/           # Reference materials
 │       │   ├── api.md
 │       │   └── format.md
@@ -262,7 +262,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | generate-readme | 1.1.2 | Generates or updates README files at three fidelity levels, verifying commands and diagrams against the repo | `SKILL.md`, `README.md`, `references/basic-level-template.md`, `references/standard-level-template.md`, `references/advance-level-template.md` |
 | goal-prompt-generator | 1.0.8 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
 | current-info-search | 1.0.3 | Answers questions about fast-changing facts from live Google Search (Gemini grounding) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
-| media-transcription | 1.0.6 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions with Gemini 3.5 Transcribe | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
+| media-transcription | 1.1.0 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.0.6 | Generates or edits images with Google's Gemini API (Nano Banana Pro) using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | heavy-file-ingestion | 1.2.0 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
 | html-artifacts | 1.1.2 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
@@ -389,33 +389,36 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 
 ---
 
-Turns a local audio or video file into a transcription package with one command, using Google's [Gemini 3.5 Transcribe](https://ai.google.dev/gemini-api/docs/transcribe) model (`gemini-3.5-transcribe`). For `talk.mp4`, the package goes in `talk.transcript/` next to the media. The package format is versioned (schema 1.0), so editing and research skills can read it without guessing.
+Turns a local audio or video file into a transcription package with one command. By default it goes through [OpenRouter](https://openrouter.ai/docs/guides/overview/multimodal/stt), with ElevenLabs Scribe v2 (`elevenlabs/scribe-v2`) for speech and `google/gemini-3.8-flash` for chapters. Setting `MEDIA_TRANSCRIPTION_PROVIDER=gemini` calls Google's [Gemini 3.5 Transcribe](https://ai.google.dev/gemini-api/docs/transcribe) directly instead. For `talk.mp4`, the package goes in `talk.transcript/` next to the media. The package format is versioned (schema 1.1), so editing and research skills can read it without guessing.
 
 **Key Components:**
 - `SKILL.md`: Skill definition with trigger conditions, workflow, limits, and rules for skills that consume the package
-- `config.env`: Saved defaults: speech and chapter models, API key env file, chunk length, and prices
+- `config.env`: Saved defaults per provider: speech and chapter models, API key env file, part length, upload format, zero data retention, and Gemini prices
 - `references/format.md`: Package contract, covering every file's schema, the invariants consumers can rely on, and versioning rules
-- `references/api.md`: Files API upload, transcribe request and response shapes (including where the live API differs from Google's docs), limits, prices, and a raw curl example
-- `scripts/transcribe.py`: Extracts audio with ffmpeg, uploads it, transcribes it, writes chapters, and builds the package (Python standard library only)
+- `references/api.md`: OpenRouter transcription and chapter requests, live response shapes, limits, model support, prices and test results; the Gemini Files API and Interactions API path; raw curl examples for both
+- `scripts/transcribe.py`: Extracts audio with ffmpeg, sends it to the chosen provider, transcribes it, writes chapters, and builds the package (Python standard library only)
 
 **Output Package:**
 - `<stem>.transcript.md`: Readable transcript with a chapter list and timestamped speaker turns
-- `<stem>.words.json`: Every word with start/end seconds, speaker, and turn
+- `<stem>.words.json`: Every word with start/end seconds, speaker, turn, and confidence; sound tags such as `[laughs]` marked as events
 - `<stem>.speakers.json`: Speakers (`S1`, `S2`, …) and their turns
 - `<stem>.chapters.json`: Semantic chapters with title, summary, keywords, and time range
 - `<stem>.srt` / `<stem>.vtt`: Captions with speaker names
-- `manifest.json` and `_raw/`: Source hash, models, cost estimate, and the untouched API responses
+- `manifest.json` and `_raw/`: Source hash, provider, models, detected language, cost, and the untouched API responses
 
 **Requirements:**
 - `python3`, `ffmpeg`, `ffprobe`
-- A Gemini API key as `GEMINI_API_KEY=` in `~/.config/gemini/.env` (shared with image-gateway)
+- An OpenRouter API key as `OPENROUTER_API_KEY=` in `~/.config/openrouter/.env`
+- Only for the `gemini` provider: `GEMINI_API_KEY=` in `~/.config/gemini/.env` (shared with image-gateway)
 
 **Features:**
-- Converts any video or audio input to mono 16 kHz FLAC before uploading
-- Splits media longer than about 26 minutes near silences, staying under the API's 30-minute limit when diarization is on
-- Speaker diarization and word-level timestamps in verbatim mode, with chapters from `gemini-3.8-flash`
+- Converts any video or audio input to mono 16 kHz audio, sent as Opus 32 kbps (OpenRouter) or FLAC (Gemini)
+- Splits long media near silences: about 10-minute parts on OpenRouter (60 s provider timeout, 25 MB body limit), about 25-minute parts on Gemini (30-minute limit)
+- Speaker diarization and word-level timestamps, with filler words kept, and chapters from Gemini Flash as structured JSON
+- Sends `data_collection: deny` and zero data retention on every OpenRouter request; falls back to unlabeled speakers, with a warning, when a model can't diarize
+- Records OpenRouter's reported cost (about $0.004 per minute with Scribe v2); estimates it from token prices on the Gemini path
 - `--rerender --speakers 'S1=Name,…'` renames speakers in every file without another API call
-- Skips files it has already transcribed (matched by file hash), and estimates cost at about $0.005 per minute of audio
+- Skips files it has already transcribed (matched by file hash and schema major version); `--rerender` reads packages from both providers
 
 #### image-gateway
 
