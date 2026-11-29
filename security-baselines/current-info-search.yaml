@@ -1,0 +1,19 @@
+# Reviewed SkillSpector suppressions for this skill, applied by
+# efficiency/skill-audit/scripts/tier-1-validation-check.sh.
+# Each rule is scoped to a rule id, a file and the matched text.
+# Reviewed 2026-11-29 after the OpenRouter switch. Re-review if the matched code changes.
+version: 2
+scanner_version: "2.13.6"
+rules:
+  - id: "PE3"
+    path: "config.env"
+    message: "*.env*"
+    reason: "Settings naming the env files that hold the OpenRouter and Gemini API keys; config loading, not privilege escalation."
+  - id: "PE3"
+    path: "scripts/search.py"
+    message: "*.env*"
+    reason: "Default paths of the env files the key is read from; the file is parsed as KEY=value lines, never sourced or executed."
+  - id: "E2"
+    path: "scripts/search.py"
+    message: "*os.environ.items()*"
+    reason: "Reads only CURRENT_INFO_* variables into the local config; nothing is sent anywhere. The API key goes only to the OpenRouter or Gemini API host."
