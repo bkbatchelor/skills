@@ -153,6 +153,15 @@ except Exception:
 PY
 }
 
+# skillevaluator has no exclude option, so scan a copy of the skill without README files
+# (README.md, readme.txt, nested ones too). They are for people, not for the agent.
+scan_copy() { # <skill path> -> prints the path of a filtered copy
+  local dest; dest=$(mktemp -d -p "$scan_root")/$(basename "$1")
+  rsync -a --exclude='README*' --exclude='readme*' "$repo/$1/" "$dest/"
+  echo "$dest"
+}
+scan_root=$(mktemp -d); trap 'rm -f "$summary"; rm -rf "$scan_root"' EXIT
+
 for p in "${paths[@]}"; do
   name=$(basename "$p")
   dir="$out/$name"
@@ -160,7 +169,7 @@ for p in "${paths[@]}"; do
   echo
   echo "=== $p"
   rc=0
-  skillevaluator context-optimization-check "$repo/$p" -r cli,json,html -o "$dir" \
+  skillevaluator context-optimization-check "$(scan_copy "$p")" -r cli,json,html -o "$dir" \
     ${passthru[@]+"${passthru[@]}"} 2> >(tee "$dir/stderr.log" >&2) || rc=$?
   wait  # let the stderr tee finish before reading the file
   if [ "$rc" = 0 ]; then

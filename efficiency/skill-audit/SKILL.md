@@ -2,7 +2,7 @@
 name: skill-audit
 description: Read-only audit of agent skills and harness configuration that ends in one self-contained HTML report. Checks how Claude Code loads each chosen skill, validates structure, finds broken references, duplicates and repeated content, measures the token cost of the skill listing, audits settings.json, CLAUDE.md, hooks, MCP servers and permissions, and ranks optimizations. Targets one skill, several skills, or all skills in a repo. Use when the user asks to audit skills or harness config, check skill integrity, optimize skill context, or find why skills load badly or cost too much context. Skip for fixing the findings (this skill never edits), for writing a new skill, and for benchmarking answer quality (use kg-benchmark).
 metadata:
-  version: 1.0.2
+  version: 1.1.0
 ---
 
 # Skill Audit
@@ -24,6 +24,8 @@ With no target, ask once: single, multiple, or all. Never default to `--all`: a 
 `<skill-dir>` below is this skill's folder. Scripts write JSON and logs to `../skills-reports/` next to the repo.
 
 ## 2. Per-skill checks (selected targets only)
+
+README files are ignored: the validation, repeated-content and duplicate-skill scripts scan a copy of each skill without `README*` files, because they are written for people, not for the agent.
 
 Run each script on the selected skills. A script that fails or errors does not stop the audit: record its exit code and reason, then continue.
 

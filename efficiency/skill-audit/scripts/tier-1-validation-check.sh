@@ -82,12 +82,21 @@ echo "$health" | grep -E '^ *Semgrep .* fail' >/dev/null && echo "warning: Semgr
 out=$(realpath -m "$out")
 mkdir -p "$out"
 
+# skillevaluator has no exclude option, so scan a copy of the skill without README files
+# (README.md, readme.txt, nested ones too). They are for people, not for the agent.
+scan_copy() { # <skill path> -> prints the path of a filtered copy
+  local dest; dest=$(mktemp -d -p "$scan_root")/$(basename "$1")
+  rsync -a --exclude='README*' --exclude='readme*' "$repo/$1/" "$dest/"
+  echo "$dest"
+}
+scan_root=$(mktemp -d); trap 'rm -rf "$scan_root"' EXIT
+
 for p in "${paths[@]}"; do
   name=$(basename "$p")
   echo
   echo "=== $p"
   # Exit 1 means a gate failed; the summary below reports it, so keep going.
-  skillevaluator tier1 "$repo/$p" --no-llm -o "$out/$name" ${passthru[@]+"${passthru[@]}"} -r json,cli || true
+  skillevaluator tier1 "$(scan_copy "$p")" --no-llm -o "$out/$name" ${passthru[@]+"${passthru[@]}"} -r json,cli || true
 done
 
 python3 -I - "$out" "${paths[@]}" <<'PY'
