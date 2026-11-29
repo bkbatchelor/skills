@@ -23,14 +23,10 @@
 # scanner missing.
 set -euo pipefail
 
-# Audit the repo you run from, so a symlinked install (.claude/skills/...) works.
-# Fall back to this script's own location when not inside a git repo.
-repo=$(git rev-parse --show-toplevel 2>/dev/null || { cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd; })
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib.sh"
 out="$repo/../skills-reports/validation"
 all=0
 skills=() passthru=()
-
-usage_err() { echo "error: $*" >&2; echo "try: efficiency/skill-audit/scripts/tier-1-validation-check.sh --help" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case $1 in
@@ -45,28 +41,7 @@ done
 
 command -v skillevaluator >/dev/null || { echo "error: skillevaluator is not installed" >&2; exit 2; }
 
-if [ "$all" = 1 ]; then
-  [ ${#skills[@]} -eq 0 ] || usage_err "--all cannot be combined with skill names"
-  mapfile -t paths < <(cd "$repo" && find . -name SKILL.md -not -path './.*/*' -not -path '*/node_modules/*' \
-    | sed 's|^\./||; s|/SKILL.md$||' | sort)
-else
-  [ ${#skills[@]} -gt 0 ] || usage_err "give at least one skill, or --all"
-  paths=()
-  for s in "${skills[@]}"; do
-    if [ -f "$repo/$s/SKILL.md" ]; then
-      paths+=("$s")
-    else
-      mapfile -t hit < <(cd "$repo" && find . -type d -name "$s" -not -path './.*/*' -not -path '*/node_modules/*' \
-        -exec test -f '{}/SKILL.md' ';' -print | sed 's|^\./||')
-      case ${#hit[@]} in
-        0) usage_err "no skill named or at '$s'" ;;
-        1) paths+=("${hit[0]}") ;;
-        *) usage_err "'$s' is ambiguous: ${hit[*]}" ;;
-      esac
-    fi
-  done
-fi
-[ ${#paths[@]} -gt 0 ] || usage_err "no skills found"
+resolve_skills
 
 # Scanner readiness: stop before any skill if a required scanner fails.
 # Semgrep is optional and only warned about. (This may download pinned
@@ -83,13 +58,6 @@ echo "$health" | grep -E '^ *Semgrep .* fail' >/dev/null && echo "warning: Semgr
 out=$(realpath -m "$out")
 mkdir -p "$out"
 
-# skillevaluator has no exclude option, so scan a copy of the skill without README files
-# (README.md, readme.txt, nested ones too). They are for people, not for the agent.
-scan_copy() { # <skill path> -> prints the path of a filtered copy
-  local dest; dest=$(mktemp -d -p "$scan_root")/$(basename "$1")
-  rsync -a --exclude='README*' --exclude='readme*' "$repo/$1/" "$dest/"
-  echo "$dest"
-}
 scan_root=$(mktemp -d); trap 'rm -rf "$scan_root"' EXIT
 
 for p in "${paths[@]}"; do

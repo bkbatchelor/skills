@@ -18,9 +18,7 @@
 # The key is read from the environment and is never printed.
 set -euo pipefail
 
-# Audit the repo you run from, so a symlinked install (.claude/skills/...) works.
-# Fall back to this script's own location when not inside a git repo.
-repo=$(git rev-parse --show-toplevel 2>/dev/null || { cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd; })
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib.sh"
 out="$repo/../skills-reports/tier2-collection"
 formats="cli,json,html"
 extra=()
