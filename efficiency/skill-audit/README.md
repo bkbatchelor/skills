@@ -36,7 +36,7 @@ Names and paths both work. If you give no target, Claude asks which mode you wan
 | Repeated content inside a skill | Yes | `scripts/tier-2-context-optimization-check.sh` |
 | `settings.json` drift, permissions, hooks, MCP servers, `CLAUDE.md` | No | Local code, run once per run |
 
-README files (`README*`, at any depth) are left out of the validation, repeated-content and duplicate-skill checks, because they are written for people rather than the agent.
+README files (`README*`, at any depth) are left out of the validation, repeated-content and duplicate-skill checks, because they are written for people rather than the agent. Local build and test output (`node_modules`, `.pytest_cache`, `__pycache__`) is left out too.
 
 The checks marked "Yes" need an OpenRouter key in `ORCA_OPENROUTER_API_KEY` or `OPENROUTER_API_KEY`. Without a key, those sections show "not run" and the rest continue.
 
@@ -46,7 +46,7 @@ One self-contained HTML file at `../skills-reports/audit-<date>.html`, next to t
 
 ## Scripts
 
-The four `scripts/tier-*` scripts and `scripts/local-checks.py` also work on their own. Run them from the repo root:
+The four `scripts/tier-*` scripts and `scripts/local-checks.py` also work on their own; the `tier-*` scripts share helpers in `scripts/lib.sh`. Run them from the repo root:
 
 ```bash
 efficiency/skill-audit/scripts/tier-1-harness-check.sh --all --strict
