@@ -20,7 +20,10 @@ Then ask Claude:
 /skill-audit generate-readme                          # one skill
 /skill-audit generate-readme commit-staged-changes    # several skills
 /skill-audit --all                                    # every skill in the repo
+/skill-audit --installed                              # repo skills installed by agentic-library
 ```
+
+`--installed` audits only the repo skills that are listed in your agentic-library catalog (`~/.agents/skills/agentic-library/library.yaml`) and installed from it, globally (`~/.agents/skills/`) or in this project (`.agents/skills/`). `scripts/installed-targets.py` works out the list on every run, and the report's run log names each skill it skipped and why. Without the catalog it stops with an error.
 
 Names and paths both work. If you give no target, Claude asks which mode you want. It never starts a full run by itself.
 
@@ -54,11 +57,13 @@ efficiency/skill-audit/scripts/tier-1-validation-check.sh generate-readme
 efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh --all
 efficiency/skill-audit/scripts/tier-2-similarity-check.sh
 python3 -I efficiency/skill-audit/scripts/local-checks.py --all
+python3 -I efficiency/skill-audit/scripts/installed-targets.py   # targets for --installed, as JSON
 ```
 
 ## Requirements
 
 - `skillevaluator` on your `PATH`, installed with its `tier2` and `security` extras: `uv tool install --force "skillevaluator[tier2,security]"`. Without them the OpenRouter checks fail (no `openai` package) and pip-audit is skipped
-- `python3` (standard library only) for `scripts/local-checks.py`
+- `python3` (standard library only) for `scripts/local-checks.py` and `scripts/installed-targets.py`
+- agentic-library and its `library.yaml` catalog, for `--installed` only
 - The `html-artifacts` skill, to build the report
 - An OpenRouter key for the two Tier 2 checks (optional)
