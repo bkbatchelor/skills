@@ -35,15 +35,10 @@
 # found; 2 usage error, skillevaluator missing or no OpenRouter key.
 set -euo pipefail
 
-# Audit the repo you run from, so a symlinked install (.claude/skills/...) works.
-# Fall back to this script's own location when not inside a git repo.
-repo=$(git rev-parse --show-toplevel 2>/dev/null || { cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd; })
-me="efficiency/skill-audit/scripts/$(basename "${BASH_SOURCE[0]}")"
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib.sh"
 out="$repo/../skills-reports/context-optimization"
 all=0
 skills=() passthru=()
-
-usage_err() { echo "error: $*" >&2; echo "try: $me --help" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case $1 in
@@ -102,22 +97,15 @@ record() {  # name status reason
 # Build the list of skill paths. A name that does not match is logged and skipped.
 paths=()
 if [ "$all" = 1 ]; then
-  mapfile -t paths < <(cd "$repo" && find . -name SKILL.md -not -path './.*/*' -not -path '*/node_modules/*' \
-    | sed 's|^\./||; s|/SKILL.md$||' | sort)
+  mapfile -t paths < <(all_skill_paths)
 else
   for s in "${skills[@]}"; do
-    s=${s%/}
-    if [ -f "$repo/$s/SKILL.md" ]; then
-      paths+=("$s")
-    else
-      mapfile -t hit < <(cd "$repo" && find . -type d -name "$(basename "$s")" -not -path './.*/*' \
-        -not -path '*/node_modules/*' -exec test -f '{}/SKILL.md' ';' -print | sed 's|^\./||')
-      case ${#hit[@]} in
-        0) echo "skip: no skill named or at '$s'" >&2; record "$s" NOT-FOUND "no skill named or at '$s'" ;;
-        1) paths+=("${hit[0]}") ;;
-        *) echo "skip: '$s' is ambiguous: ${hit[*]}" >&2; record "$s" NOT-FOUND "ambiguous: ${hit[*]}" ;;
-      esac
-    fi
+    mapfile -t hit < <(skill_matches "$s")
+    case ${#hit[@]} in
+      0) echo "skip: no skill named or at '$s'" >&2; record "$s" NOT-FOUND "no skill named or at '$s'" ;;
+      1) paths+=("${hit[0]}") ;;
+      *) echo "skip: '$s' is ambiguous: ${hit[*]}" >&2; record "$s" NOT-FOUND "ambiguous: ${hit[*]}" ;;
+    esac
   done
 fi
 [ ${#paths[@]} -gt 0 ] || [ -s "$summary" ] || usage_err "no skills found"
@@ -153,13 +141,6 @@ except Exception:
 PY
 }
 
-# skillevaluator has no exclude option, so scan a copy of the skill without README files
-# (README.md, readme.txt, nested ones too). They are for people, not for the agent.
-scan_copy() { # <skill path> -> prints the path of a filtered copy
-  local dest; dest=$(mktemp -d -p "$scan_root")/$(basename "$1")
-  rsync -a --exclude='README*' --exclude='readme*' "$repo/$1/" "$dest/"
-  echo "$dest"
-}
 scan_root=$(mktemp -d); trap 'rm -f "$summary"; rm -rf "$scan_root"' EXIT
 
 for p in "${paths[@]}"; do

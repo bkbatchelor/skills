@@ -1,9 +1,9 @@
 ---
 name: kg-benchmark
 description: >-
-  Benchmarks whether knowledge graphs (a graphify docs graph, a codegraph code graph), docs-curator curated text, or a CLAUDE.md change actually help an AI coding agent answer questions about a repository, using blind-graded headless Claude Code sessions and paired confidence intervals. Use when the user asks to benchmark, evaluate, measure or justify a knowledge graph, curated docs or graph rules, compare "graph vs no graph", decide whether a docs graph is worth rebuilding, or test a CLAUDE.md change. Skip for building or refreshing the graphs (use knowledge-graph), for one-off questions (use code-graph or graphify), and for benchmarking models or prompts unrelated to repository knowledge.
+  Benchmarks whether knowledge graphs (graphify, codegraph), docs-curator text, or a CLAUDE.md change help a coding agent answer questions about a repo, with blind-graded headless sessions and paired confidence intervals. Use to benchmark, measure or justify a graph, compare "graph vs no graph", or test a CLAUDE.md change. Skip for building graphs (use knowledge-graph) and one-off questions (use code-graph or graphify).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # KG Benchmark

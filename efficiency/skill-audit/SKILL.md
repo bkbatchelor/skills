@@ -1,8 +1,9 @@
 ---
 name: skill-audit
-description: Read-only audit of agent skills and harness configuration that ends in one self-contained HTML report. Checks how Claude Code loads each chosen skill, validates structure, finds broken references, duplicates and repeated content, measures the token cost of the skill listing, audits settings.json, CLAUDE.md, hooks, MCP servers and permissions, and ranks optimizations. Targets one skill, several skills, or all skills in a repo. Use when the user asks to audit skills or harness config, check skill integrity, optimize skill context, or find why skills load badly or cost too much context. Skip for fixing the findings (this skill never edits), for writing a new skill, and for benchmarking answer quality (use kg-benchmark).
+description: >-
+  Read-only audit of agent skills and harness config ending in one HTML report: skill loading, structure, broken references, duplicates, listing token cost, settings, CLAUDE.md, hooks, MCP servers and permissions, ranked fixes. Use when the user asks to audit skills or harness config, check skill integrity, or cut skill context cost. Skip for fixing findings (it never edits) or benchmarking answers (use kg-benchmark).
 metadata:
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Skill Audit
@@ -32,7 +33,7 @@ Run each script on the selected skills. A script that fails or errors does not s
 1. **Loading per harness:** `<skill-dir>/scripts/tier-1-harness-check.sh <targets|--all>`. Keyless. Claude Code is checked. Record pass, degraded or dropped per harness.
 2. **Structure and quality:** `<skill-dir>/scripts/tier-1-validation-check.sh <targets|--all>`. Keyless. Record score, grade, gate and high/critical findings.
 3. **Broken references and context cost, local:** `python3 -I <skill-dir>/scripts/local-checks.py [--mcp <configured-server,...>] <targets|--all>`. It prints JSON per skill: description length, estimated listing tokens (characters divided by 4), `SKILL.md` lines, and issues. Pass `--mcp` with the server names found in section 3 to flag `mcp__<server>__*` mentions of servers that are not configured. Treat each `missing-reference` as a candidate: confirm it before reporting, because it may be an example path or a file in another skill that the text names. Do not reimplement these checks by hand.
-4. **Duplicates:** `<skill-dir>/scripts/tier-2-similarity-check.sh`. It always scans the whole repo; keep only pairs that include a selected target.
+4. **Duplicates:** `<skill-dir>/scripts/tier-2-similarity-check.sh`. Needs the same OpenRouter key as step 6 and runs only if it is present; if it is absent, skip this step and mark the section "not run: no OpenRouter key". It always scans the whole repo; keep only pairs that include a selected target.
 5. **Context cost:** from the `local-checks.py` output in step 3. Report `listing_tokens_total_est` for the selected targets as the session-start cost, and flag descriptions over 1024 characters and any `SKILL.md` over 500 lines (the script reports both as issues).
 6. **Repeated content:** `<skill-dir>/scripts/tier-2-context-optimization-check.sh <targets|--all>`. Runs only if an OpenRouter key is present in `ORCA_OPENROUTER_API_KEY` or `OPENROUTER_API_KEY` (or the variable named by `OPENROUTER_KEY_VAR`). Check by testing whether the variable is set; never print the key. If it is absent, skip this step and mark the section "not run: no OpenRouter key" in the report.
 
