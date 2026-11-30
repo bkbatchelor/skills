@@ -6,8 +6,9 @@ A collection of skills for AI coding agents. A skill is a folder with a `SKILL.m
 
 | Category | Technology |
 |----------|------------|
-| Format | Markdown |
-| Version Control | Git |
+| Format | Markdown (`SKILL.md` plus references) |
+| Helper scripts | Python 3 (several run through `uv`), Bash, Node.js |
+| Version Control | Git, with shared hooks in `.githooks/` |
 
 ## Installation
 
@@ -53,7 +54,8 @@ Each skill's own `README.md` lists anything else it needs, such as extra program
 
 ```text
 skills/
-├── .gitignore                # Ignores Python bytecode caches
+├── LICENSE                   # MIT License
+├── .gitignore                # Ignores bytecode caches, graphify-out, reports, agent skill installs
 ├── .githooks/                # Shared git hooks (enable per clone)
 │   ├── commit-msg            # Validates the message, records a pending bump
 │   └── post-commit           # Sets skill versions and amends them in
@@ -195,11 +197,11 @@ skills/
 │       └── scripts/              # Helper scripts
 │           └── ingest.py
 ├── efficiency/               # Token and context discipline skills
-│   └── token-saver/              # Token discipline skill
-│       ├── SKILL.md              # Skill definition
-│       ├── README.md             # Install, usage, helper commands, state location
-│       └── scripts/              # Helper scripts
-│           └── tokensaver.py     # search, count, fields, dates, diff, accept, current
+│   ├── token-saver/              # Token discipline skill
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, usage, helper commands, state location
+│   │   └── scripts/              # Helper scripts
+│   │       └── tokensaver.py     # search, count, fields, dates, diff, accept, current
 │   └── skill-audit/              # Read-only skill and harness config audit with one HTML report
 │       ├── SKILL.md              # Skill definition: targets, checks, report layout
 │       ├── README.md             # Install, usage, checks, output
@@ -250,7 +252,7 @@ skills/
         └── scripts/              # Helper scripts
             ├── lib.sh
             ├── launch.sh
-            ├── watch.sh
+            ├── status.sh
             ├── say.sh
             └── cleanup.sh
 ```
@@ -265,27 +267,27 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 |-------|---------|-------------|-----------|
 | commit-staged-changes | 1.0.7 | Commits staged changes using conventional commit format | `SKILL.md`, `README.md` |
 | generate-readme | 1.1.2 | Generates or updates README files at three fidelity levels, verifying commands and diagrams against the repo | `SKILL.md`, `README.md`, `references/basic-level-template.md`, `references/standard-level-template.md`, `references/advance-level-template.md` |
-| goal-prompt-generator | 1.0.8 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
-| current-info-search | 1.1.0 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
+| goal-prompt-generator | 1.0.9 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
+| current-info-search | 1.1.1 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.2 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.1 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | heavy-file-ingestion | 1.2.3 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
-| html-artifacts | 1.1.2 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
+| html-artifacts | 1.1.3 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.3 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
 | docs-curator | 1.14.2 | Curates a read-only document folder into a deduplicated Markdown staging tree for Graphify, with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py` |
 | knowledge-graph | 1.7.7 | Repeatable docs-graph and code-graph pipeline around docs-curator, Graphify and codegraph: one `kg` script with a branch and clean-tree gate, PHI hard stop, snapshots and restore, verdict and community-label carry-forward, a stop for docs-curator's classifier labels and deep re-reviews before `apply`, node-loss check and token-cost estimate, plus goal-scoped curation of an external repo (`kg needs`, `kg external`), and an optional on-request docs graph (`graph.refresh: on_request`) | `SKILL.md`, `README.md`, `docs/workflows.md`, `references/graphify-run.md`, `references/docs-graph-value.md`, `references/external-repos.md`, `scripts/kg.py`, `tests/test_kg.py` |
 | kg-benchmark | 1.1.1 | Measures whether a docs graph, code graph, curated text or an agent-instructions change helps an agent answer repository questions: isolated headless runs per setup, blind grading against written keys, an independent audit of flagged false claims, paired bootstrap intervals and a report | `SKILL.md`, `README.md`, `references/arms.md`, `references/questions.md`, `references/audit-prompt.md`, `references/lessons.md`, `scripts/bench.py`, `tests/test_bench.py` |
 | mermaid-to-image | 1.2.2 | Renders Mermaid diagrams to validated SVG, PNG, or PDF files, with an optional modern Archify-style look (rounded frame, background canvases), using mermaid-cli | `SKILL.md`, `README.md`, `references/troubleshooting.md`, `scripts/render.sh`, `styles/modern-{dark,light}.json`, `styles/canvases.json` |
 | markdown-pdf | 1.0.4 | Converts Markdown to PDF, HTML, PNG or JPEG with the feature set of the VS Code extension Markdown PDF: highlighting, emoji, task lists, containers, includes, KaTeX math, locally drawn Mermaid, front matter, custom CSS, page size, margins, header and footer templates, clip and quality, raw-HTML sanitizing | `SKILL.md`, `README.md`, `package.json`, `package-lock.json`, `scripts/convert.sh`, `scripts/convert.mjs`, `styles/default.css`, `tests/convert.test.mjs` |
-| token-saver | 1.0.1 | Keeps the rest of a job cheap: local code before a model, bounded passage search, one accepted result to revise from, minimal tools, answers sized to the request | `SKILL.md`, `README.md`, `scripts/tokensaver.py` |
+| token-saver | 1.1.0 | Keeps the rest of a job cheap: local code before a model, bounded passage search, one accepted result to revise from, minimal tools, answers sized to the request | `SKILL.md`, `README.md`, `scripts/tokensaver.py` |
 | skill-audit | 1.3.2 | Read-only audit of one, several or all skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
-| testing-runbook-creator | 1.1.0 | Keeps a repo-local testing runbook (`docs/testing-runbook.md` by default): read before any testing, record discoveries as you go, fix the entry when reality differs; entries hold steps, safe vs destructive actions, seed, cleanup and exact verification commands | `SKILL.md`, `README.md` |
-| page-testing-memory | 1.1.0 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
-| browser-qa | 1.0.0 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
+| testing-runbook-creator | 1.1.1 | Keeps a repo-local testing runbook (`docs/testing-runbook.md` by default): read before any testing, record discoveries as you go, fix the entry when reality differs; entries hold steps, safe vs destructive actions, seed, cleanup and exact verification commands | `SKILL.md`, `README.md` |
+| page-testing-memory | 1.1.1 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
+| browser-qa | 1.0.1 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
 | plain-english-docs | 1.0.2 | Writes human-facing documentation in plain English: one documentation mode per section, terms defined where they first appear, steps as commands, failure coverage, a growing agent-English ban list, and a self-check with a script for em dashes and ban-list hits | `SKILL.md`, `README.md`, `banned-words.md`, `scripts/check.py` |
 | visible-delegation | 2.0.1 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
 | jira-archive | 1.0.0 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
-| jira-comment | 1.0.0 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
+| jira-comment | 1.0.1 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
 
 ---
 
@@ -1061,7 +1063,7 @@ efficiency/skill-audit/scripts/tier-1-validation-check.sh --all -- --min-score 8
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
