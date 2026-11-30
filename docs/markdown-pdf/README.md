@@ -88,7 +88,7 @@ This section explains how the tool behaves. You do not need it to run a conversi
 - **PlantUML is not supported, on purpose.** PlantUML is another diagram format. The VS Code extension draws it by sending the diagram text to a public server (plantuml.com). This tool never does that, because diagram text can hold private details. A `plantuml` block shows as plain code, and the script prints a warning. To get a drawn diagram, rewrite it as Mermaid.
 - **Images and CSS links in your Markdown are still fetched.** If your document points at a web address for an image, the browser loads it, as it would for any web page.
 - **Not included from the extension:** convert on save, the VS Code menu commands, PlantUML, the `mermaidServer` setting, and the automatic Chromium download.
-- **Install audit note:** `npm audit` reports a low-severity finding in the KaTeX copy that `@vscode/markdown-it-katex` brings in. It affects KaTeX's `trust` option, which this tool does not use.
+- **One KaTeX version:** `package.json` has an `overrides` entry that makes `@vscode/markdown-it-katex` use the same KaTeX as the rest of the tool (0.19.1). Its own older copy had a known advisory (GHSA-238p-pmpm-9mq7, fixed after 0.18.1). `npm audit` reports no findings.
 
 ## Tests
 

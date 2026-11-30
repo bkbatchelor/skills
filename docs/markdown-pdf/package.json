@@ -18,5 +18,10 @@
     "mermaid": "12.3.0",
     "puppeteer-core": "25.17.0",
     "sanitize-html": "2.18.2"
+  },
+  "overrides": {
+    "@vscode/markdown-it-katex": {
+      "katex": "$katex"
+    }
   }
 }
