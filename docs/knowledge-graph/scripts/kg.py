@@ -2338,7 +2338,8 @@ def cmd_preflight(args):
               "docs steps will refuse to run", blocking=False)
         leftovers = [p.name for p in list(ctx.out.glob("*.bak-*")) + list((ctx.out / "graphify-out").glob("*.bak-*"))
                      + list(ctx.out.glob("graphify-out.stale-*")) + list(ctx.out.glob("semantic-cache-backup"))]
-        check(not leftovers, "no ad-hoc .bak/.stale copies", f"after the first kg snapshot, remove: {', '.join(leftovers)}",
+        leftover_list = ", ".join(leftovers)
+        check(not leftovers, "no ad-hoc .bak/.stale copies", f"after the first kg snapshot, remove: {leftover_list}",
               blocking=False)
         cache = phi_scan(ctx, ("cache",))
         check(not cache, f"no PHI in the extracted-text cache ({len(cache)} found)", "`kg curate` purges it",
