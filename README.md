@@ -209,6 +209,7 @@ skills/
 │       │   └── report-template.html   # Fixed HTML report layout
 │       └── scripts/              # Report builder and SkillEvaluator wrapper scripts
 │           ├── build-report.py                        # Fills the report template from JSON
+│           ├── installed-targets.py                   # Targets for --installed from the agentic-library catalog
 │           ├── lib.sh                                 # Shared helpers the tier-* scripts source
 │           ├── local-checks.py                        # Context cost and broken references, no key
 │           ├── tier-1-harness-check.sh                # Tier 1 harness check (Claude Code)
@@ -280,7 +281,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | mermaid-to-image | 1.2.2 | Renders Mermaid diagrams to validated SVG, PNG, or PDF files, with an optional modern Archify-style look (rounded frame, background canvases), using mermaid-cli | `SKILL.md`, `README.md`, `references/troubleshooting.md`, `scripts/render.sh`, `styles/modern-{dark,light}.json`, `styles/canvases.json` |
 | markdown-pdf | 1.0.4 | Converts Markdown to PDF, HTML, PNG or JPEG with the feature set of the VS Code extension Markdown PDF: highlighting, emoji, task lists, containers, includes, KaTeX math, locally drawn Mermaid, front matter, custom CSS, page size, margins, header and footer templates, clip and quality, raw-HTML sanitizing | `SKILL.md`, `README.md`, `package.json`, `package-lock.json`, `scripts/convert.sh`, `scripts/convert.mjs`, `styles/default.css`, `tests/convert.test.mjs` |
 | token-saver | 1.1.0 | Keeps the rest of a job cheap: local code before a model, bounded passage search, one accepted result to revise from, minimal tools, answers sized to the request | `SKILL.md`, `README.md`, `scripts/tokensaver.py` |
-| skill-audit | 1.3.2 | Read-only audit of one, several or all skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
+| skill-audit | 1.4.0 | Read-only audit of one, several, all or agentic-library-installed skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/installed-targets.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
 | testing-runbook-creator | 1.1.1 | Keeps a repo-local testing runbook (`docs/testing-runbook.md` by default): read before any testing, record discoveries as you go, fix the entry when reality differs; entries hold steps, safe vs destructive actions, seed, cleanup and exact verification commands | `SKILL.md`, `README.md` |
 | page-testing-memory | 1.1.1 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
 | browser-qa | 1.0.1 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
@@ -710,22 +711,25 @@ Token discipline for the rest of a job. It cannot erase the call it was loaded i
 Audits skills and harness configuration and writes one HTML report. It is read-only: it never edits a skill or a config file, and every fix is listed for you to apply.
 
 **Key Components:**
-- `SKILL.md`: Target modes (single, multiple, all), per-skill checks, the once-per-run config audit, and the report layout
+- `SKILL.md`: Target modes (single, multiple, all, installed), per-skill checks, the once-per-run config audit, and the report layout
 - `README.md`: Install, usage, checks and output
 - `assets/report-template.html`: Fixed layout for the HTML report (house-style CSS, five sections, sortable tables)
 - `scripts/build-report.py`: Fills the template from one JSON data file; Python standard library only
+- `scripts/installed-targets.py`: Picks the `--installed` targets: catalog skills whose source is this repo and that agentic-library installed globally or in this project; prints targets and skipped skills with reasons as JSON; Python standard library only
 - `scripts/local-checks.py`: Keyless context-cost estimate (listing tokens, description length, `SKILL.md` lines) and broken-reference and unknown-MCP check, as JSON; Python standard library only
 - `scripts/lib.sh`: Shared helpers that the four `tier-*` scripts source: repo detection, skill-name lookup, usage errors, and the filtered scan copy
 - `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh`: SkillEvaluator wrappers, described under [Checking the collection for duplicates](#checking-the-collection-for-duplicates) and the sections after it
 
 **Requirements:**
 - `skillevaluator` on your `PATH`, with its `tier2` and `security` extras (`uv tool install --force "skillevaluator[tier2,security]"`); without them the OpenRouter checks fail and pip-audit is skipped
-- `python3` (standard library only) for `scripts/local-checks.py`
+- `python3` (standard library only) for `scripts/local-checks.py` and `scripts/installed-targets.py`
 - The `html-artifacts` skill
+- agentic-library and its `library.yaml` catalog, for `--installed` only
 - An OpenRouter key for the two Tier 2 checks (optional; they are skipped and marked "not run" without one)
 
 **Features:**
-- Targets one skill, several skills, or all skills; asks which when none is given and never defaults to all
+- Targets one skill, several skills, all skills, or the repo skills installed through agentic-library (`--installed`); asks which when none is given and never defaults to all
+- In `--installed` mode, lists every skipped skill and the reason in the run log, and stops if nothing matches
 - Audits `settings.json` drift, permissions, hooks, MCP servers and `CLAUDE.md` once per run
 - Applies reviewed SkillSpector waivers from `security-baselines/<skill>.yaml` during Tier 1 validation
 - Estimates context cost locally and ranks optimizations by severity
@@ -737,6 +741,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 /skill-audit generate-readme
 /skill-audit generate-readme commit-staged-changes
 /skill-audit --all
+/skill-audit --installed
 ```
 
 #### testing-runbook-creator

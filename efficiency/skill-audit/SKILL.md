@@ -3,7 +3,7 @@ name: skill-audit
 description: >-
   Read-only audit of agent skills and harness config ending in one HTML report: skill loading, structure, broken references, duplicates, listing token cost, settings, CLAUDE.md, hooks, MCP servers and permissions, ranked fixes. Use when the user asks to audit skills or harness config, check skill integrity, or cut skill context cost. Skip for fixing findings (it never edits) or benchmarking answers (use kg-benchmark).
 metadata:
-  version: 1.3.2
+  version: 1.4.0
 ---
 
 # Skill Audit
@@ -19,8 +19,11 @@ Accept names or paths, as the scripts do (`generate-readme`, `docs/generate-read
 | Single | `/skill-audit generate-readme` |
 | Multiple | `/skill-audit generate-readme commit-staged-changes` |
 | All | `/skill-audit --all` (every folder in the repo that holds a `SKILL.md`) |
+| Installed | `/skill-audit --installed` (repo skills in the agentic-library catalog that are installed) |
 
-With no target, ask once: single, multiple, or all. Never default to `--all`: a full run with Tier 2 can cost money. Resolve each name to a folder and stop on any name that does not exist.
+**Installed mode:** run `python3 -I <skill-dir>/scripts/installed-targets.py` and use its `targets` paths as the target list, then run sections 2 to 4 as for multiple targets. It keeps catalog skills whose `source` points into this repo and that have a folder in the catalog's global or project skill directory, the same test `/agentic-library list` uses. Exit 1 means no targets: stop and say so; never fall back to `--all` or ask for targets. Exit 2 means a missing catalog or a catalog entry with no skill in the repo: stop and show the error. Put its `rule`, `targets` (with scope) and `skipped` (with reason) in a "Scope" entry of the run log.
+
+With no target, ask once: single, multiple, all, or installed. Never default to `--all`: a full run with Tier 2 can cost money. Resolve each name to a folder and stop on any name that does not exist.
 
 `<skill-dir>` below is this skill's folder. Scripts write JSON and logs to `../skills-reports/` next to the repo.
 
