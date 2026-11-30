@@ -219,20 +219,9 @@ If a graphify run fails partway, restore before you retry. Run `kg graph prepare
 
 ## 4. Curate an external repo for your goals
 
-**Mode: how-to, with background blocks.** The steps below follow the goal-scoped procedure in `SKILL.md`. Each step that says "ask the user" waits for the answer.
+**Mode: how-to, with background blocks.** The ten steps are in [references/external-repos.md](../references/external-repos.md), the file the agent reads for this workflow. They are kept in that one place so they cannot drift apart. Each step that says "ask the user" waits for the answer.
 
-1. **Know the goals.** With the primary curated and graphed, run `kg needs init`. Propose goals from the curated docs and the graph with `kg needs add-goal "<text>"`. Show them to the user. After their yes, run `kg needs approve-goals`.
-2. **Write questions.** Run `kg needs add-question "<text>" --goal gN --expects <kind of fact>`. The kind of fact can be a contract, an API or a policy. Each question serves a goal and asks for something that would live in another repo.
-3. **Test each question against the primary graphs.** Query the docs graph with `graphify query`. Query the code graph with `codegraph explore`.
-   - If the primary graphs answer it, run `kg needs set qN --status answered-internally --answer ... --source ...`.
-   - If they do not, run `kg needs set qN --status external-only --evidence "<the queries that came back empty>"`.
-4. **Register the clone.** Run `kg external add <name> --path <local clone> --phi-glob <glob>...`. Ask the user for the PHI globs. Do not reuse the primary's globs. If the user confirms the external repo has no PHI paths, pass `--no-phi` instead. A clone is a local copy of the other repo.
-5. **List, then pick files.** Run `kg external inventory <name>`. It lists candidate files with sizes and first headings, never PHI paths. Choose the files that each `external-only` question needs. Write `~/curated/<repo>/external/<name>/scope.yaml` with `repo_sha` and `files: [{path|glob, questions: [qN]}]`. Every file must serve a question.
-6. **Approve the scope.** Run `kg external scope <name>`. It checks the file and prints the file count and token estimate. Ask the user one yes/no with those numbers. After the yes, run `kg external scope <name> --approve`. If the scope is over `external.max_files` (default 50) or `external.cost_cap_tokens`, say so and get a separate yes. Then add `--accept-over-cap`.
-7. **Build and review.** Run `kg external build <name>`. Review the queued clusters as in the main run. The work folder is `external/<name>/.docs-curator/`. Then run `kg external apply <name>`.
-8. **Graph it.** Ask the user to approve the graphify run, with its cost, as in the main run. Run graphify from `external/<name>/` on its `staging/` folder. Then run `kg external finish <name>`.
-9. **Answer the questions.** Query the scoped graph. Cite results as "scoped graph, partial coverage". Record each answer with `kg needs set qN --status answered-externally --answer ... --source <path>`.
-10. **Widen if needed.** For a question still unanswered, propose added files for that question only. Repeat steps 6 to 8. If a question is still unanswered, run `kg needs set qN --status unanswered` and report it.
+In short: agree on goals with the user (step 1), write questions that only another repo could answer (step 2), and test each one against the primary graphs (step 3). Register a local clone of the other repo with its PHI globs (step 4), pick only the files the open questions need, and get the user's yes on the file count and token estimate (steps 5 and 6). Then curate, graph and query just those files (steps 7 to 9), and widen the scope at most twice per question (step 10).
 
 Where each step fails:
 
@@ -269,9 +258,7 @@ Registering an external repo does not cause it to be curated. If every question 
 
 ### Later maintenance
 
-- Run `kg external status <name>` to see changes in scoped files only.
-- Run `kg external build <name>` to refresh. It re-curates only the changed files.
-- After you retire a question, run `kg external prune <name>`. It lists files that served only retired questions. Rewrite the scope with `--yes` only after the user agrees.
+Checking for changes, refreshing and pruning a scope (`kg external status`, `build` and `prune`) are covered at the end of [references/external-repos.md](../references/external-repos.md).
 
 ## 5. Read a related repo's graph
 
