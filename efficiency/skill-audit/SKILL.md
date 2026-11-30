@@ -3,7 +3,7 @@ name: skill-audit
 description: >-
   Read-only audit of agent skills and harness config ending in one HTML report: skill loading, structure, broken references, duplicates, listing token cost, settings, CLAUDE.md, hooks, MCP servers and permissions, ranked fixes. Use when the user asks to audit skills or harness config, check skill integrity, or cut skill context cost. Skip for fixing findings (it never edits) or benchmarking answers (use kg-benchmark).
 metadata:
-  version: 1.3.1
+  version: 1.3.2
 ---
 
 # Skill Audit
@@ -27,6 +27,8 @@ With no target, ask once: single, multiple, or all. Never default to `--all`: a 
 ## 2. Per-skill checks (selected targets only)
 
 README files are ignored: the validation, repeated-content and duplicate-skill scripts scan a copy of each skill without `README*` files, because they are written for people, not for the agent.
+
+The scripts need SkillEvaluator with its `tier2` and `security` extras: `uv tool install --force "skillevaluator[tier2,security]"`. Without `tier2`, both OpenRouter checks fail with "the 'openai' package is required"; without `security`, pip-audit is skipped and Python skills show an incomplete gate. Keep the extras when upgrading.
 
 Run each script on the selected skills. A script that fails or errors does not stop the audit: record its exit code and reason, then continue.
 

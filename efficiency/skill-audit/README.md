@@ -58,7 +58,7 @@ python3 -I efficiency/skill-audit/scripts/local-checks.py --all
 
 ## Requirements
 
-- `skillevaluator` on your `PATH`
+- `skillevaluator` on your `PATH`, installed with its `tier2` and `security` extras: `uv tool install --force "skillevaluator[tier2,security]"`. Without them the OpenRouter checks fail (no `openai` package) and pip-audit is skipped
 - `python3` (standard library only) for `scripts/local-checks.py`
 - The `html-artifacts` skill, to build the report
 - An OpenRouter key for the two Tier 2 checks (optional)
