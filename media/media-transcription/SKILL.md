@@ -1,8 +1,9 @@
 ---
 name: media-transcription
-description: Transcribes a local audio or video file into a transcription package (Markdown transcript, word-level timestamp JSON, speaker labels, chapters, SRT/VTT captions) through OpenRouter (ElevenLabs Scribe v2, Gemini Flash chapters) or the Gemini API directly, and ffmpeg. Use whenever the user gives a media file (mp3, wav, m4a, flac, ogg, mp4, mov, mkv, webm, a voice memo, podcast, meeting or Zoom recording, interview, lecture) and asks for a transcript, captions, subtitles, chapters, timestamps, "who said what", meeting notes or a summary that needs the words first, or to make it searchable. Also use when another skill needs the words or timings of a recording; read the package instead of calling a speech API. Not for live dictation, text-to-speech, or files that already have a transcript package next to them.
+description: >-
+  Transcribes a local audio or video file into a package (transcript, word timestamps, speakers, chapters, SRT/VTT captions) through OpenRouter (ElevenLabs Scribe v2) or the Gemini API, and ffmpeg. Use when the user gives a recording (voice memo, meeting, podcast, interview, lecture) and wants a transcript, captions, chapters or "who said what", or another skill needs its words. Not for live dictation or text-to-speech.
 metadata:
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # Media Transcription
