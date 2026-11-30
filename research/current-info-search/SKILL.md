@@ -2,7 +2,7 @@
 name: current-info-search
 description: Answers questions about fast-changing facts from live Google Search (a Gemini model with grounding, through OpenRouter or the Gemini API) and NotebookLM web research instead of training data or default web search. Use whenever the user asks about anything recent or fast-moving, such as AI model releases, model pricing, context windows or limits, software or library versions, changelogs, API changes or deprecations, security advisories, news, or "latest", "current", "new", "today", "this week", "still true?". Also use whenever the user's claim or your own knowledge of such a fact might be stale (a version number, price, model name or date from memory), and when another skill or task depends on a fact like that being current. Not for timeless facts, questions about the user's own code, or searching local files.
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Current Info Search
@@ -23,7 +23,7 @@ These live in `config.env` next to this file and are read on every run. To chang
 |---|---|
 | Provider | `openrouter` (`CURRENT_INFO_PROVIDER`; `gemini` calls Google directly) |
 | Gemini model | `google/gemini-3.8-flash` through OpenRouter (Gemini path: `gemini-3.8-flash`); `--model` overrides it for one call |
-| Search engine | `native`: Google Search grounding, about $0.014 per search the model runs (usually 3-5 per question). `exa` is about $0.008 per question but isn't Google |
+| Search engine | `native`: Google Search grounding, about 1.4 US cents per search the model runs (usually 3-5 per question). `exa` is about 0.8 US cents per question but isn't Google |
 | Privacy | `data_collection: deny` and zero data retention (`ZDR=true`) on every OpenRouter request |
 | API key | `OPENROUTER_API_KEY`: an exported variable wins, otherwise the line in `~/.config/openrouter/.env` (shared with image-gateway and media-transcription). Gemini path: `GEMINI_API_KEY` in `~/.config/gemini/.env` |
 | NotebookLM CLI | `notebooklm` (notebooklm-py). It signs in with `notebooklm login`, not with an API key |
