@@ -62,35 +62,18 @@ The full sequence:
 3. **`kg apply`**: runs docs-curator `apply`. It writes the `graphify-out` and `.docs-curator` symlinks in `$HOME` form, stops on PHI in the cache or staging, checks keeper chains, and runs the mappers for `related_repos`. Exit 3 with `keeper:` lines means content left staging because its keeper is excluded too. Show the user each line and offer either an include in `overrides.manual.yaml` or adding the path to `known_excluded_keepers`. Then run `kg curate` and `kg apply` again.
 4. **`kg graph prepare`**: takes a snapshot, re-keys graphify's manifest if needed (otherwise every update re-extracts the whole corpus), and writes `graph.excludes` from `kg.yaml` into graphify's exclude file (`.graphify_build.json`). It then lists changed and deleted files, plus graph sources that the exclude rules now leave out, estimates the token cost, and lists oversized files. The estimate prices the changed files themselves (bytes / 4): files agents read at a content multiplier, big and long files they parse with a script at the lower `parsed_content_multiplier`, plus a fixed overhead per extraction agent. It works with no `cost.json`; a prune-only run is estimated at 0. `kg graph finish` measures the read-content multiplier from the tokens graphify recorded (only when the run read more content than it parsed) and prepare uses the mean of the last three measurements.
 5. **Ask the user** (one yes/no question): "Update the docs graph? N changed files, about T input tokens." If `over_cap` is true, say that it exceeds the cap and get a separate, explicit yes for the cost. Approval for an earlier run does not carry over.
-6. **Run graphify** (you): run the `graphify_command` printed in `.kg/graph-plan.json`, from the repo root, following the graphify skill and its `references/update.md`. While doing so:
-   - Give each `big_files` and `long_files` entry its own extraction chunk (`long_files` are over 2,000 lines, graphify's own rule), and tell that agent to parse the file with `python3 -I` rather than Read. The cost estimate already counts one agent per entry.
-   - Tell every extraction agent to read `graphify-out/graph.json` read-only and reuse the existing node IDs for its files, so cross-file edges survive.
-   - Tell every extraction agent: when a file cites another document by an identifier in `graph.citation_ids` (default `ADR`), add a node for the citation whose label *starts* with the identifier (for example `ADR-005 PDF overlay`), even when that document is in another chunk. Agents only see their own chunk, so these citations would otherwise get no edge; `kg graph fixups` links each one to the cited file's node when the label's words occur in that file.
-   - **Prune with the plan's list, not graphify's.** In the merge step, pass `prune_sources` from `.kg/graph-plan.json` to `build_merge`. That list is the deleted files plus the files under `excluded`. graphify's own update procedure prunes deleted files only, so without this the nodes of a newly excluded file would stay in the graph for good.
-   - When the plan has `excluded` files but nothing changed or was deleted, graphify's detection reports "No files changed" and stops. Continue anyway: write the empty extraction from `references/update.md` and run the merge with the plan's `prune_sources`.
-   - **After the merge step and before Step 4**, run `kg graph check`.
-     - Exit 0: every lost node comes from a changed, deleted or newly excluded file, so if `to_json`'s shrink guard refuses, pass `force=True`.
-     - Exit 3: show the user the unexplained losses. Use `force=True` only after they accept them; otherwise stop and offer `kg restore`.
-   - **Right after `kg graph check`**, run `kg graph fixups`. It applies `~/curated/<repo>/graph-fixups.yaml` to the merged extraction before graphify builds and clusters: `links` to add, `merge` entries that fold a duplicate node into the one to keep, and self-loops always dropped. It also links cross-chunk citations (above). Nodes removed by a listed merge count as explained in `kg graph check`. Add a fixup only after checking that the two nodes are the same thing, not two instances (for example the same clause on two forms).
-   - **At Step 5 (labels)**, run `kg graph labels` and start `LABELS_DICT` from `carried` in `.kg/labels-proposed.json`. Name only the communities under `needs_name`, keeping labels unique. A community is carried only if at least `label_min_known` of its members had a label before, so a community made mostly of new material always gets a fresh name.
+6. **Run graphify** (you): read `references/graphify-run.md` first, then run the `graphify_command` printed in `.kg/graph-plan.json` as it describes. It covers big files, node IDs, citations, pruning with the plan's `prune_sources`, `kg graph check`, `kg graph fixups` and community labels.
 7. **`kg graph finish`**: checks the new graph for PHI, records the run, and prunes old snapshots. Report the node, edge and community counts and the query line.
 8. **`kg code`**: runs `codegraph sync`. It works on any branch, because the code index follows the current checkout.
 
 ## When the docs graph pays
 
-A benchmark on a real repository (18 developer questions, several setups, three runs each, graded blind, with false claims rechecked against the sources) found:
-
-- **The curated text did the work.** Sessions that could search `~/curated/<repo>/staging/` scored highest, mostly because Word, Excel, PDF and PowerPoint files become searchable text. The docs graph built from that same text added nothing on top, and its build cost several times the curation reviews.
-- **With a pointer to the curated text in the agent instructions, agents left the docs graph alone**, and lost no quality.
-- **A "query the graphs first" instruction made things worse:** about a quarter more tokens than plain search and the most false claims, because the agent queried the graph and then read the files anyway. A graph summary linked to the wrong document produced a wrong citation.
-- **The code graph helped on its own kind of question** (callers and change impact) and costs no model tokens to refresh.
-
-So:
+A benchmark found that the curated text in staging answers document questions and the docs graph built from it added nothing on top, at several times the cost; the code graph helped with callers and change impact. The findings are in `references/docs-graph-value.md`. So:
 
 - Point agents at the staging folder for document questions, and at the code graph for callers and change impact. Never add a rule to query the graphs first.
 - Treat any graph result as a pointer: open the file it names and cite the line, not the graph. Never conclude something is absent because a graph lacks it; search for the exact identifier.
 - Consider `graph.refresh: on_request` once agents are pointed at the curated text. Keep curation and `kg code` running after merges.
-- A docs graph earns its cost when many questions are about links between documents (paths, citations, groups), or when the corpus is too large to search well. Before relying on it, test that on your own questions with the `kg-benchmark` skill, which runs the same comparison (isolated setups, blind grading, audited false claims) on any repo.
+- A docs graph earns its cost when many questions are about links between documents, or the corpus is too large to search well. Test that with the `kg-benchmark` skill before relying on it.
 
 ## Gating
 
@@ -116,22 +99,7 @@ When a folder is newly added to `phi_globs`, the existing graph may still hold i
 
 ## Goal-scoped curation of an external repo
 
-Use this when the primary repo's goals need facts that only another repo holds. Curating that whole repo is the cost to avoid, so curate the primary first and the external repo only as far as its questions require. The steps go in order, and each one waits for the user where it says so.
-
-1. **Know the goals.** With the primary curated and graphed, run `kg needs init`. Propose goals from the curated docs and the graph (README, ADRs, requirements, and the gap and "can't tell" findings in docs-curator's report) with `kg needs add-goal "<text>"`. Show them to the user, and run `kg needs approve-goals` only after their yes. Changing a goal clears the approval.
-2. **Write questions.** `kg needs add-question "<text>" --goal gN --expects <kind of fact>` (a contract, an API, a policy). Questions must serve a goal and ask for something that would live in another repo.
-3. **Gate each question against the primary graphs.** Query the docs graph (`graphify query`) and the code graph (`codegraph explore`). If the primary answers it, run `kg needs set qN --status answered-internally --answer ... --source ...`. If not, run `kg needs set qN --status external-only --evidence "<the queries that came back empty>"`. `kg` refuses `external-only` without evidence. No `external-only` questions means no external curation.
-4. **Register the clone.** `kg external add <name> --path <local clone> --phi-glob <glob>...`, or `--no-phi` after the user confirms the external repo has no PHI paths. Ask them; do not reuse the primary's globs. The clone must already exist. `kg` never clones, fetches or writes into it, and warns if its tree is dirty.
-5. **Inventory, then pick.** `kg external inventory <name>` lists candidate files with sizes and first headings only, never PHI paths. Choose the files each `external-only` question needs and write `~/curated/<repo>/external/<name>/scope.yaml` (`repo_sha`, `files: [{path|glob, questions: [qN]}]`). Every file must serve a question.
-6. **Approve the scope.** `kg external scope <name>` validates it and prints the file count and token estimate. Ask the user one yes/no with those numbers. Over `external.max_files` (default 50) or `external.cost_cap_tokens`, say so and get a separate yes. Then run `kg external scope <name> --approve` (adding `--accept-over-cap` for an overage). Approval for an earlier scope does not carry over.
-7. **Build and review.** `kg external build <name>` runs docs-curator with `--scope` and the external PHI globs as `--no-extract`, and pins the clone's commit. Review queued clusters as in the main run (the work dir is `external/<name>/.docs-curator/`), then `kg external apply <name>`. There is no `link` step: the clone is never touched.
-8. **Graph it.** Ask the user to approve the graphify run with its cost, as in the main run. Run graphify from `external/<name>/` on its `staging/`, then `kg external finish <name>`, which checks for PHI and records the graph as **partial coverage**.
-9. **Answer.** Query the scoped graph and cite it as "scoped graph, partial coverage": a missing fact is not proof it is absent from the repo. Record each answer with `kg needs set qN --status answered-externally --answer ... --source <path>`.
-10. **Still unanswered?** You may propose added files for that question only, then repeat steps 6 to 8 for them. Each question gets at most two widening rounds; `kg external scope --approve` refuses a third. After that, run `kg needs set qN --status unanswered` and report it.
-
-Later: `kg external status <name>` reports drift only in scoped files. A refresh is `kg external build <name>`, which re-curates only the changed ones. After retiring a question, `kg external prune <name>` lists files that served only retired questions; rewrite the scope with `--yes` only after the user agrees.
-
-The primary's gates, snapshots and PHI hard stop still apply. External builds take their own snapshot in `external/<name>/backups/`.
+Use this when the primary repo's goals need facts that only another repo holds (`kg needs`, `kg external`). Read `references/external-repos.md` first and follow its ten steps in order; each waits for the user where it says so. Curate the primary first, and the external repo only as far as its questions require.
 
 ## Related repos
 
