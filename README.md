@@ -249,7 +249,8 @@ skills/
         ├── SKILL.md              # Skill definition
         ├── README.md             # Install, requirements, usage
         ├── references/           # Reference materials
-        │   └── delegate-addendum.md
+        │   ├── delegate-addendum.md
+        │   └── supervision.md
         └── scripts/              # Helper scripts
             ├── lib.sh
             ├── launch.sh
@@ -286,7 +287,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | page-testing-memory | 1.1.2 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
 | browser-qa | 1.0.2 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
 | plain-english-docs | 1.0.4 | Writes human-facing documentation in plain English: one documentation mode per section, terms defined where they first appear, steps as commands, failure coverage, a growing agent-English ban list, and a self-check with a script for em dashes and ban-list hits | `SKILL.md`, `README.md`, `banned-words.md`, `scripts/check.py` |
-| visible-delegation | 2.0.3 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
+| visible-delegation | 2.0.4 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
 | jira-archive | 1.0.0 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.1 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
 
@@ -855,6 +856,7 @@ Delegates a bounded task to another coding-agent session (Claude Code or opencod
 **Key Components:**
 - `SKILL.md`: Skill definition with supervision workflow, wake handling, approval policy, and reporting format
 - `references/delegate-addendum.md`: Supervision instructions appended to the delegate's goal prompt
+- `references/supervision.md`: Approval policy, when to step in, and how to intervene (loaded on demand)
 - `scripts/lib.sh`: Shared helpers sourced by the other scripts (run metadata, current Dispatch, worker state, screen reading, transcript path)
 - `scripts/launch.sh`: Opens a terminal tab in the workdir's Orca workspace, starts the agent (adds destructive-command deny rules, pre-approves Orca mail commands and a fixed session id for Claude), and assigns the goal with `orca orchestration worker-start --terminal`
 - `scripts/status.sh`: One-shot check of worker state, a pending person-only prompt, the screen, git status, and risky commands from Claude's transcript

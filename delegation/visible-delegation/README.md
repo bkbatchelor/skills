@@ -51,3 +51,4 @@ The earlier version of this skill used herdr instead of Orca. It is in this repo
 | `scripts/cleanup.sh` | Saves the delegate's record and closes its tab |
 | `scripts/lib.sh` | Helper code shared by the scripts |
 | `references/delegate-addendum.md` | Text added to the goal prompt for the delegate |
+| `references/supervision.md` | Approval policy and when and how to intervene, read when needed |
