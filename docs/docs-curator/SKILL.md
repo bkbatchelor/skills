@@ -24,7 +24,7 @@ Skip it for:
 
 ## Prerequisites
 
-The runtime needs only this folder's `SKILL.md`, `scripts/`, `references/` and `requirements.txt`. Set `SKILL=~/.claude/skills/docs-curator` (or wherever it is installed) and run everything through:
+The runtime needs only this folder's `SKILL.md`, `scripts/`, `references/` and `requirements.txt`. Set `SKILL=~/.claude/skills/docs-curator` (or wherever it is installed; for the plugin, `${CLAUDE_PLUGIN_ROOT}/skills/docs-curator`) and run everything through:
 
 ```bash
 RUN="uv run --no-project --python 3.12 --with-requirements $SKILL/requirements.txt"
@@ -33,7 +33,7 @@ $RUN bash $SKILL/scripts/check_env.sh        # exit 0 means ready; otherwise it 
 
 System: `uv` (it fetches Python 3.12 if needed; a pinned dependency, rapidfuzz, needs 3.11+). The embedding model (`BAAI/bge-small-en-v1.5`) downloads once on first use. If it cannot load, `analyze` stops; the user can set `embedding_backend: tfidf` in `config.yaml`.
 
-**Required: the `heavy-file-ingestion` skill.** `analyze` converts every `.pdf`, `.docx`, `.xlsx` and `.pptx` to Markdown by running that skill's `ingest.py` (found at `$HEAVY_FILE_INGESTION_SCRIPT`, else `~/.claude/skills/heavy-file-ingestion/scripts/ingest.py`). Do not convert these files any other way. If the skill is missing, stop and tell the user to install it; those files would otherwise be marked unreadable. It also needs `pdftotext` (poppler) for PDFs.
+**Required: the `heavy-file-ingestion` skill.** `analyze` converts every `.pdf`, `.docx`, `.xlsx` and `.pptx` to Markdown by running that skill's `ingest.py` (found at `$HEAVY_FILE_INGESTION_SCRIPT`, else the sibling `heavy-file-ingestion/scripts/ingest.py` next to this skill, else `~/.claude/skills/heavy-file-ingestion/scripts/ingest.py`). Do not convert these files any other way. If the skill is missing, stop and tell the user to install it; those files would otherwise be marked unreadable. It also needs `pdftotext` (poppler) for PDFs.
 
 ## Workflow
 

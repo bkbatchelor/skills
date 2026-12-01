@@ -230,13 +230,18 @@ def _decode_text(raw):
 
 def find_ingest_script():
     """Locate heavy-file-ingestion's ingest.py (required for PDF, Office and deck conversion)."""
+    here = Path(__file__).resolve()
     cands = [os.environ.get("HEAVY_FILE_INGESTION_SCRIPT"),
+             # sibling skill: a plugin install or any skills/ folder holding both skills
+             here.parents[2] / "heavy-file-ingestion/scripts/ingest.py",
              Path.home() / ".claude/skills/heavy-file-ingestion/scripts/ingest.py",
-             Path(__file__).resolve().parents[3] / "research/heavy-file-ingestion/scripts/ingest.py"]
+             # the bkbatchelor/skills monorepo layout
+             here.parents[3] / "research/heavy-file-ingestion/scripts/ingest.py"]
     for c in cands:
         if c and Path(c).is_file():
             return Path(c)
-    raise RuntimeError("heavy-file-ingestion skill not found (set HEAVY_FILE_INGESTION_SCRIPT or install it in ~/.claude/skills)")
+    raise RuntimeError("heavy-file-ingestion skill not found (set HEAVY_FILE_INGESTION_SCRIPT, "
+                       "install it next to docs-curator, or install it in ~/.claude/skills)")
 
 
 def ingest_to_markdown(full):
