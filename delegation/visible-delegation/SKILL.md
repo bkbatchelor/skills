@@ -3,7 +3,9 @@ name: visible-delegation
 description: >-
   Delegates a task to another coding-agent session (Claude Code or opencode) as a supervised Orca worker in a terminal tab the user can watch, then verifies its results and closes it. Use when the user asks to delegate, hand off work and get it back checked, or run a subtask in parallel with another agent, even without naming Orca. Never launch a delegate unasked. To only write the prompt, use goal-prompt-generator.
 metadata:
-  version: 2.0.1
+  version: 2.0.2
+  author: Brian Batchelor
+  tags: [delegation, orca, agents, supervision]
 ---
 
 # Visible Delegation

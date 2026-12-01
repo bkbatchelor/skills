@@ -3,7 +3,9 @@ name: docs-curator
 description: >-
   Curates a large, read-only folder of documents (Office, PDF, Markdown, text, JSON, CSV, YAML, XML) into a deduplicated Markdown tree for Graphify, dropping duplicates and superseded revisions and flagging contradictions. Use to dedupe, curate or prepare a document folder for Graphify or a knowledge graph. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion) or source code (use code-graph).
 metadata:
-  version: 1.14.2
+  version: 1.14.3
+  author: Brian Batchelor
+  tags: [documentation, deduplication, graphify, knowledge-graph]
 ---
 
 # Docs Curator

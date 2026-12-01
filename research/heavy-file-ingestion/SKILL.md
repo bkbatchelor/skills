@@ -3,7 +3,9 @@ name: heavy-file-ingestion
 description: >-
   Converts heavy or binary documents (PDF, PPTX, XLSX, DOCX, legacy Office, big CSV/TSV or text) into chunked Markdown/CSV plus an INDEX.md before any analysis. Use whenever the user asks anything about such a file, or a text/CSV file is over ~200 KB or ~2,000 lines; analyze the converted files, never the original. Skip for small text files and for creating or editing PDF, Word or PowerPoint files (use pdf, docx, pptx).
 metadata:
-  version: 1.2.3
+  version: 1.2.4
+  author: Brian Batchelor
+  tags: [pdf, office, document-conversion, markdown]
 ---
 
 # Heavy File Ingestion
