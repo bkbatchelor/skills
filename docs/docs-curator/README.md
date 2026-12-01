@@ -166,7 +166,7 @@ The thresholds were tuned only on a synthetic test set, which means made-up docu
 
 ## Requirements
 
-- The [heavy-file-ingestion](../../research/heavy-file-ingestion) skill, installed in `~/.claude/skills/`. Or set `HEAVY_FILE_INGESTION_SCRIPT` to the path of its `ingest.py`. That skill converts PDF, Word, Excel and PowerPoint files to Markdown. For PDFs it needs `pdftotext`, which comes from poppler (a set of PDF tools).
+- The [heavy-file-ingestion](https://github.com/bkbatchelor/skills/tree/main/research/heavy-file-ingestion) skill, installed next to this one or in `~/.claude/skills/`. Or set `HEAVY_FILE_INGESTION_SCRIPT` to the path of its `ingest.py`. That skill converts PDF, Word, Excel and PowerPoint files to Markdown. For PDFs it needs `pdftotext`, which comes from poppler (a set of PDF tools).
 - `uv`, a Python tool runner, and Python 3.11 or newer. Run the skill with `--python 3.12`, and uv downloads that version for you.
 - The embedding model, `BAAI/bge-small-en-v1.5`. It downloads the first time it is used. If the download fails, Claude asks whether to switch to `tfidf`.
 - The skill linked into Claude Code. Run this from the root of this repo:
