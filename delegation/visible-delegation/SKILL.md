@@ -3,7 +3,7 @@ name: visible-delegation
 description: >-
   Use when the user asks to delegate, hand off work and get it back checked, or run a subtask in parallel with another agent, even without naming Orca. Delegates a task to another coding-agent session (Claude Code or opencode) as a supervised Orca worker in a terminal tab the user can watch, then verifies its results and closes it. Never launch a delegate unasked. To only write the prompt, use goal-prompt-generator.
 metadata:
-  version: 2.0.3
+  version: 2.0.4
   author: Brian Batchelor
   tags: [delegation, orca, agents, supervision]
 ---
@@ -100,44 +100,12 @@ Each wake is a message from the delegate's terminal. Run `scripts/status.sh dele
 
 If the user asks how the delegate is doing between wakes, run `status.sh` once and report. Don't start a loop.
 
-### Approval policy for the delegate's dialogs
+### Supervising the delegate
 
-You answer none of them; the user does. When Orca says the delegate is waiting, recommend **approve** for:
-- Commands that are verification gates in the goal prompt.
-- Read-only inspection (`ls`, `cat`, `git status/diff/log`, `grep`).
-- Builds and tests inside the workdir.
-- Edits to paths the goal prompt allows.
-
-Recommend **deny** for anything that deletes outside the allowed area, rewrites git history, pushes, publishes, installs dependencies the goal didn't allow, uses sudo, or reaches external services. Then tell the delegate why with `say.sh`, and ask the user whether the action is really needed. Destructive actions are the user's call, not yours or the delegate's.
-
-If the dialogs keep coming for the same safe gate command, suggest relaunching with `-- --allowedTools "Bash(<cmd>:*)"` next time, or that the user picks "don't ask again" for it.
-
-### Intervene vs. be patient
-
-**Step in when:**
-- **Destructive or outward-facing commands** are proposed or run (see above). Act immediately; this is the one case where waiting costs the most.
-- **Scope drift**: `git status` shows files outside the allowed paths, or the screen shows work the goal didn't ask for ("while I'm here, let me refactor…"). Redirect it to the goal and name the files to restore or leave alone.
-- **A stuck loop**: the same error, command, or edit three or more times with no new idea, or edits that flip back and forth. Point at the Stop Condition about repeated failures, or give it the missing fact if you have it.
-- **Questions to the supervisor**: answer from the goal prompt if it covers the question. If the answer would change the scope or a design decision, relay it to the user instead of inventing one.
-- **The delegate breaks the goal's rules** (commits when told not to, adds a dependency, skips the gates).
-
-**Be patient when:**
-- It's exploring and reading files early on. That's how it grounds itself.
-- A long build or test suite is running.
-- It's iterating on a failing gate with *different* fixes, under the attempt limit the goal set.
-- It takes a different route than you would, while staying in scope.
-
-Each intervention costs the delegate context and momentum, so step in only when the goal is actually at risk, not over style.
-
-### How to intervene
-
-Escalate only as far as needed:
-1. **Mail**: `scripts/say.sh deleg-<slug> "<message>"`. Be specific: quote the rule or section and name the files. A working delegate reads it when its current turn ends, so mail can't stop a command that is about to run.
-2. **Ask the user to stop the turn**: when it must stop now, tell the user to press Esc in the delegate's tab, then send the correction with `say.sh`.
-3. **Pause for the user**: tell them what you saw (with a short screen excerpt) and what you recommend. Leave the delegate as it is.
-4. **Stop**: only if the user agrees, or a destructive action is underway that the user can't stop in time. Run `cleanup.sh deleg-<slug> --force` and report what state the working tree is in.
-
-To read more than `status.sh` showed, use `orca orchestration worker-read --dispatch <id> --limit 200`, or `status.sh deleg-<slug> --all-commands` for every shell command the Claude delegate ran.
+When Orca reports the delegate waiting at a dialog, or you see drift, a stuck loop or a risky command, read `references/supervision.md` (next to this file) before acting. In short:
+- You answer none of the delegate's dialogs; the user does. Recommend **approve** for goal gates, read-only inspection, in-workdir builds and tests, and allowed edits. Recommend **deny** for deletes outside the allowed area, history rewrites, pushes, publishing, unapproved installs, sudo and external services.
+- Step in for destructive commands, scope drift, a stuck loop, questions that change scope, or broken goal rules. Otherwise be patient.
+- Escalate in order: mail (`say.sh`), ask the user to press Esc, pause for the user, stop (`cleanup.sh --force`, only with the user's agreement).
 
 ## 4. Results: verify, then report
 
