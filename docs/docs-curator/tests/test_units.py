@@ -262,7 +262,7 @@ def test_cross_format_is_excluded_regardless_of_near_action():
     an = analysis(files, edges=[{"a": "a.pdf", "b": "a.pptx", "sim": 0.97, "kind": "cross"}],
                   dup_groups=[{"keeper": "a.pptx", "members": ["a.pdf", "a.pptx"]}])
     dec, _, _ = decide(an, CFG, {}, [])
-    assert dec["a.pdf"]["reason"] == "format_duplicate" and dec["a.pptx"]["action"] == "convert"
+    assert dec["a.pdf"]["reason"] == "format_duplicate" and dec["a.pptx"]["action"] == "include"
 
 
 def chain_analysis(deterministic):
@@ -341,10 +341,10 @@ def test_overrides_win_but_cannot_rescue_unreadable():
     assert dec["c.docx"]["action"] == "unreadable" and warns
 
 
-def test_kept_decks_convert_and_text_free_is_flagged():
+def test_kept_decks_are_included_and_text_free_is_flagged():
     files = [F("d.pptx", "pptx"), F("blank.pdf", "pdf", status="text_free")]
     dec, _, _ = decide(analysis(files), CFG, {}, [])
-    assert dec["d.pptx"]["action"] == "convert"
+    assert dec["d.pptx"]["action"] == "include"
     assert dec["blank.pdf"]["evidence"] == {"text_free": True} and dec["blank.pdf"]["action"] == "include"
 
 
@@ -427,20 +427,6 @@ def test_extract_yaml_and_yml_are_fenced_raw(tmp_path):
     with pytest.raises(Exception):
         curate.extract_text(bad, "yaml")
 
-
-def test_linked_code_lines_flags_missing_paths(tmp_path):
-    (tmp_path / "src").mkdir()
-    (tmp_path / "src/orders.py").write_text("x = 1\n", encoding="utf-8")
-    (tmp_path / "adr.md").write_text(
-        "---\napplies_to:\n  - src/orders.py\n  - src/gone.py\n  - OrderService.retry\n---\n# ADR 7\nRetries are capped.\n", encoding="utf-8")
-    dec = {"adr.md": {"action": "include"}}
-    files = {"adr.md": {"format": "md"}}
-    rows = curate.linked_code_lines(dec, files, tmp_path)
-    assert rows == [
-        "- `adr.md` -> `src/orders.py`",
-        "- `adr.md` -> `src/gone.py` **[path not found in source]**",
-        "- `adr.md` -> `OrderService.retry`",
-    ]
 
 
 def test_extract_jsonl_is_fenced_raw_and_checks_every_line(tmp_path):

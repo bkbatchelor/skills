@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""docs-curator: curate a read-only document folder into a Graphify staging tree.
+"""docs-curator: curate a read-only document folder into a deduplicated Markdown tree.
 
   curate.py analyze --source SRC --out OUT   deterministic analysis, writes the LLM queue
+  curate.py update  --source SRC --out OUT   re-analyze after the source changed
   curate.py apply   --source SRC --out OUT   applies verdicts, builds OUT/staging, REPORT.md
-  curate.py link    --source SRC --out OUT   symlinks SRC/graphify-out and SRC/.docs-curator into OUT
 
---out defaults to ~/curated/<basename of SRC>. The source is only ever read, except that
-`link` creates the graphify-out and .docs-curator symlinks (and a .gitignore entry if asked). Graphify is not run by this script; the skill asks the user before building any graph.
+--out defaults to ~/curated/<basename of SRC>. The source is only ever read; nothing is written under it.
 Code is kept 3.10-compatible.
 """
 from __future__ import annotations
@@ -1469,9 +1468,6 @@ def decide(an, cfg, overrides, verdicts):
             continue
         put(p, "include" if o["action"] == "include" else "exclude", f"override_{o['action']}", evidence={"note": o["note"]})
 
-    for p, d in dec.items():
-        if d["action"] == "include" and files[p]["format"] == "pptx":
-            d["action"] = "convert"
     return dec, warnings, verdict_rev
 
 
@@ -1506,41 +1502,6 @@ def make_doc(rel, fmt, sha, status, text, warnings):
     if meta:
         fields["source_front_matter"] = meta
     return front_matter(fields) + ("\n" + body.lstrip("\n") if body.strip() else "")
-
-
-def pptx_notes(path):
-    from pptx import Presentation
-
-    prs = Presentation(str(path))
-    parts = []
-    for i, slide in enumerate(prs.slides, 1):
-        if slide.has_notes_slide:
-            t = slide.notes_slide.notes_text_frame.text.strip() if slide.notes_slide.notes_text_frame else ""
-            if t:
-                parts.append(f"## Slide {i}\n\n{t}\n")
-    return "\n".join(parts)
-
-
-def convert_pptx(src, dest):
-    """Convert one deck to PDF with LibreOffice. Serial, private profile, works on a copy."""
-    soffice = shutil.which("soffice") or shutil.which("libreoffice")
-    if not soffice:
-        raise RuntimeError("soffice not found")
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        copy = tmp / "deck.pptx"
-        shutil.copyfile(src, copy)
-        outdir = tmp / "out"
-        outdir.mkdir()
-        proc = subprocess.run(
-            [soffice, "--headless", f"-env:UserInstallation=file://{tmp / 'profile'}", "--convert-to", "pdf", "--outdir", str(outdir), str(copy)],
-            capture_output=True, text=True, timeout=300,
-        )
-        pdf = outdir / "deck.pdf"
-        if proc.returncode != 0 or not pdf.exists():
-            raise RuntimeError((proc.stderr or proc.stdout or "no output").strip()[:300])
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(pdf, dest)
 
 
 def norm_ws(s):
@@ -1582,7 +1543,6 @@ def cmd_apply(args):
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
-    pdf_cache = work / "pdf"
     written, sidecars, used = {}, [], set()
 
     def claim(rel, sha):
@@ -1598,33 +1558,14 @@ def cmd_apply(args):
         dest = staging / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         if content and not content.endswith("\n"):
-            content += "\n"  # line counters (wc -l, graphify coverage) miss an unterminated last line
+            content += "\n"  # line counters (wc -l) miss an unterminated last line
         dest.write_text(content, encoding="utf-8")
 
     for p in sorted(files):
         d, f = dec[p], files[p]
-        if d["action"] not in ("include", "convert"):
+        if d["action"] not in ("include",):
             continue
         status = "unique" if d["reason"] == "unique" else d["reason"]
-        if f["format"] == "pptx":
-            pdf = pdf_cache / f"{f['sha256']}.pdf"
-            try:
-                if not pdf.exists():
-                    convert_pptx(source / p, pdf)
-            except Exception as exc:
-                d.update(action="unreadable", reason="conversion_failed", evidence={"error": str(exc)})
-                continue
-            shutil.copyfile(pdf, _prep(staging / claim(p + ".pdf", f["sha256"])))
-            try:
-                notes = pptx_notes(source / p)
-            except Exception as exc:
-                notes = ""
-                warnings.append(f"{p}: speaker notes unreadable ({exc})")
-            desc = describe(text_of(p), Path(p).stem)
-            fm = front_matter({"source_path": p, "source_format": "pptx", "sha256": f["sha256"], "status": status, "description": desc})
-            emit(claim(p + ".notes.md", f["sha256"]), fm + ("\n" + notes if notes else "\nNo speaker notes.\n"))
-            written[p] = p + ".pdf"
-            continue
         rel = claim(staged_name(p), f["sha256"])
         emit(rel, make_doc(p, f["format"], f["sha256"], status, text_of(p), warnings))
         written[p] = rel
@@ -1715,66 +1656,10 @@ def cmd_apply(args):
     (work / "REPORT.md").write_text(report, encoding="utf-8")
     counts = collections.Counter(d["action"] for d in dec.values())
     write_state(work, cfg, {"apply": {"run_id": run_id, "counts": dict(counts), "overrides": len(overrides), "warnings": len(warnings)}})
-    print(f"apply complete: {counts.get('include', 0) + counts.get('convert', 0)} staged, {counts.get('exclude', 0)} excluded, "
+    print(f"apply complete: {counts.get('include', 0)} staged, {counts.get('exclude', 0)} excluded, "
           f"{counts.get('unreadable', 0)} unreadable, {counts.get('not_ingestible', 0)} not ingestible")
     print(f"report: {work / 'REPORT.md'}")
-    print(f"next: curate.py link --source {source} --out {out}   (graphify-out/ then lands in {out}, not the project)")
-    print(f"then: cd {source} && /graphify {staging}")
-
-
-def cmd_link(args):
-    """Point <source>/graphify-out at <out>/graphify-out so Graphify's output stays out of the project.
-
-    This is the only write the skill makes under --source: one symlink.
-    """
-    source = Path(args.source).expanduser().resolve()
-    out = resolve_out(args)
-    check_paths(source, out)
-    target = out / "graphify-out"
-    target.mkdir(parents=True, exist_ok=True)
-    _symlink(source / "graphify-out", target)
-    _symlink(source / ".docs-curator", out / ".docs-curator")
-    if args.gitignore:
-        _gitignore(source, args.gitignore)
-    print(f"next: cd {source} && /graphify {out / 'staging'}")
-
-
-def _symlink(link, target):
-    target.mkdir(parents=True, exist_ok=True)
-    if link.is_symlink():
-        if Path(os.readlink(link)).resolve() == target.resolve():
-            print(f"link already in place: {link} -> {target}")
-            return
-        die(f"{link} is a symlink to {os.readlink(link)}; remove it yourself if you want it repointed")
-    if link.exists():
-        die(f"{link} already exists and is not a symlink; move it aside (it may be an earlier graph) and re-run")
-    link.symlink_to(target, target_is_directory=True)
-    print(f"linked: {link} -> {target}")
-
-
-def _gitignore(source, scope):
-    """Add `.docs-curator` to the project's .gitignore or to the global git excludes file.
-
-    No trailing slash: git treats a symlink as a file, so `.docs-curator/` would not match it.
-    """
-    entry = ".docs-curator"
-    if scope == "project":
-        path = source / ".gitignore"
-    else:
-        res = subprocess.run(["git", "config", "--global", "core.excludesFile"], capture_output=True, text=True)
-        configured = res.stdout.strip()
-        if configured:
-            path = Path(configured).expanduser()
-        else:
-            path = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "git" / "ignore"
-    lines = path.read_text().splitlines() if path.exists() else []
-    if entry in (ln.strip().rstrip("/") for ln in lines):
-        print(f"gitignore already lists {entry}: {path}")
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = path.read_text() if path.exists() else ""
-    path.write_text(text + ("" if not text or text.endswith("\n") else "\n") + entry + "\n")
-    print(f"added {entry} to {path}")
+    print(f"staging: {staging}")
 
 
 def _prep(path):
@@ -1790,32 +1675,6 @@ def cap(items, limit):
 
 CODE_EXTS = {".py", ".java", ".kt", ".kts", ".scala", ".go", ".rs", ".js", ".jsx", ".ts", ".tsx", ".rb", ".php",
              ".cs", ".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".swift", ".lua", ".sh"}
-
-
-def linked_code_lines(dec, files, source):
-    """Report kept Markdown docs whose source front matter has `applies_to` (code paths or symbols).
-
-    A value that looks like a path (has a '/' or a code extension) and does not exist under the source is flagged.
-    Symbols are listed as-is; they are checked by the code-graph skill, not here.
-    """
-    rows = []
-    for p in sorted(dec):
-        if dec[p]["action"] not in ("include", "convert") or files[p].get("format") != "md":
-            continue
-        try:
-            meta, _, ok = split_front_matter((Path(source) / p).read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
-        targets = (meta or {}).get("applies_to") if ok else None
-        if isinstance(targets, str):
-            targets = [targets]
-        if not isinstance(targets, list):
-            continue
-        for t in map(str, targets):
-            pathlike = "/" in t or Path(t).suffix.lower() in CODE_EXTS
-            missing = pathlike and not (Path(source) / t.split("::")[0]).exists()
-            rows.append(f"- `{p}` -> `{t}`" + (" **[path not found in source]**" if missing else ""))
-    return rows
 
 
 def build_report(an, cfg, dec, files, verdicts, conflicts, sidecars, warnings, out, source, checks=()):
@@ -1878,9 +1737,7 @@ def build_report(an, cfg, dec, files, verdicts, conflicts, sidecars, warnings, o
     L += ["", "## Not ingestible", ""]
     L += [f"- `{p}`" for p in by_reason.get("not_ingestible", [])] or ["- none"]
     code_skipped = [p for p in by_reason.get("not_ingestible", []) if Path(p).suffix.lower() in CODE_EXTS]
-    L += ["", f"Code files are never staged; {len(code_skipped)} of the files above are source code. Map code with the `code-graph` skill.", ""]
-    L += ["## Linked code (applies_to)", ""]
-    L += linked_code_lines(dec, files, source) or ["- none"]
+    L += ["", f"Code files are never staged; {len(code_skipped)} of the files above are source code. ", ""]
     L += ["", "## Requirements and ADRs", ""]
     typed = an.get("doc_types", {})
     by_src = collections.Counter(d.get("type_source") for d in typed.values())
@@ -1912,8 +1769,8 @@ def build_report(an, cfg, dec, files, verdicts, conflicts, sidecars, warnings, o
     if warnings:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in warnings]
     L += ["", "## Staging method", "",
-          "Generated. Markdown is written from the Phase 1 cached extraction, with front matter. Kept `.pptx` decks are converted to PDF with LibreOffice (serial, private profile) and paired with a `.notes.md` sidecar. Nothing is copied or linked from the source.",
-          "", "## Next step", "", f"Build the docs graph (the skill asks for approval first): `cd {source} && /graphify {out / 'staging'}`. For code, use the `code-graph` skill.", ""]
+          "Generated. Markdown is written from the Phase 1 cached extraction, with front matter. Kept `.pptx` decks are written as one Markdown file each (slide text and speaker notes). Nothing is copied or linked from the source.",
+          "", "## Next step", "", f"The curated tree is in `{out / 'staging'}`.", ""]
     return "\n".join(L)
 
 
@@ -1921,13 +1778,12 @@ def build_report(an, cfg, dec, files, verdicts, conflicts, sidecars, warnings, o
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="curate.py", description="Curate a read-only document folder into a Graphify staging tree.")
+    ap = argparse.ArgumentParser(prog="curate.py", description="Curate a read-only document folder into a deduplicated Markdown tree.")
     sub = ap.add_subparsers(dest="command", required=True)
     for name, fn, help_ in (
         ("analyze", cmd_analyze, "inventory, extract, group duplicates, find revision chains and clusters, write the LLM queue"),
         ("update", cmd_update, "re-analyze after files were added, modified or removed; report the changes and queue only the affected clusters"),
         ("apply", cmd_apply, "apply verdicts and overrides, build staging/, REPORT.md and decisions.jsonl"),
-        ("link", cmd_link, "symlink <source>/graphify-out and <source>/.docs-curator into <out> (the only writes under --source, plus .gitignore if asked)"),
     ):
         p = sub.add_parser(name, help=help_, description=help_)
         p.add_argument("--source", required=True, help="read-only source folder")
@@ -1939,8 +1795,6 @@ def build_parser():
                            help="scope.yaml listing the only files to curate ({repo_sha, files: [path|{path|glob, questions}]}); other files are never hashed, opened or staged")
             p.add_argument("--no-extract", action="append", metavar="GLOB",
                            help="source-relative glob (repeatable); matching files are hashed but never opened or staged, e.g. PHI folders")
-        if name == "link":
-            p.add_argument("--gitignore", choices=("project", "global"), help="also add .docs-curator to <source>/.gitignore or to the global git excludes file")
         p.set_defaults(fn=fn)
     return ap
 

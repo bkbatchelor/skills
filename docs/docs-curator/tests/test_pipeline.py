@@ -38,13 +38,7 @@ def test_staging_front_matter_and_pairs(pipeline):
     dec = decisions(out)
     assert not list(staging.rglob("*.pptx"))
     for path, (action, reason, _) in dec.items():
-        if action not in ("include", "convert"):
-            continue
-        if path.endswith(".pptx"):
-            assert (staging / (path + ".pdf")).is_file()
-            sidecar = staging / (path + ".notes.md")
-            meta, _, ok = curate.split_front_matter(sidecar.read_text(encoding="utf-8"))
-            assert ok and {"source_path", "sha256", "status"} <= set(meta)
+        if action != "include":
             continue
         name = path if path.endswith(".md") else path + ".md"
         meta, _, ok = curate.split_front_matter((staging / name).read_text(encoding="utf-8"))
@@ -54,20 +48,11 @@ def test_staging_front_matter_and_pairs(pipeline):
         assert "tags" not in meta
 
 
-def test_staging_extensions_come_from_installed_graphify(pipeline):
-    import graphify.detect as detect
-
-    accepted = set()
-    for name in dir(detect):
-        if name.endswith("_EXTENSIONS") and not name.startswith("_"):
-            accepted |= set(getattr(detect, name))
-    assert ".md" in accepted and ".pdf" in accepted
-    # stop condition: if Graphify ever accepts .pptx the staging design needs review
-    assert ".pptx" not in accepted, "Graphify now supports .pptx: review the pptx -> pdf design"
+def test_staging_is_markdown_only(pipeline):
     _, out, _ = pipeline
     for p in (out / "staging").rglob("*"):
         if p.is_file():
-            assert p.suffix.lower() in accepted, p
+            assert p.suffix.lower() == ".md", p
 
 
 def test_conflicts_and_historical_sidecars(pipeline):
@@ -78,9 +63,10 @@ def test_conflicts_and_historical_sidecars(pipeline):
     assert "status: superseded" in hist and "Antarctic" in hist
 
 
-def test_pptx_notes_sidecar_carries_speaker_notes(pipeline):
+def test_pptx_is_one_markdown_file_with_speaker_notes(pipeline):
     _, out, _ = pipeline
-    assert "customer outage story" in (out / "staging/decks/platform_roadmap.pptx.notes.md").read_text(encoding="utf-8")
+    assert "customer outage story" in (out / "staging/decks/platform_roadmap.pptx.md").read_text(encoding="utf-8")
+    assert not list((out / "staging").rglob("*.pdf"))
 
 
 def test_source_front_matter_is_nested(pipeline):
@@ -93,12 +79,11 @@ def test_report_sections(pipeline):
     _, out, _ = pipeline
     report = (out / ".docs-curator/REPORT.md").read_text(encoding="utf-8")
     for section in ("Totals", "Excluded duplicates", "Filed under conflicting names", "Identifier collisions", "Superseded",
-                    "Other exclusions", "Flagged but kept", "Unreadable", "Not ingestible", "Linked code (applies_to)", "Sidecars written into staging",
+                    "Other exclusions", "Flagged but kept", "Unreadable", "Not ingestible", "Sidecars written into staging",
                     "LLM queue", "Staging method", "Next step"):
         assert f"## {section}" in report
-    assert "/graphify" in report
+    assert "graphify" not in report.lower()
     assert "code_graph.sh" not in report
-    assert "`code-graph` skill" in report
 
 
 def test_state_records_backend_and_config(pipeline):
@@ -114,7 +99,7 @@ def test_decisions_schema(pipeline):
     assert len(rows) == 40
     for r in rows:
         assert set(r) == {"run_id", "path", "sha256", "action", "reason", "kept_instead", "evidence", "confidence"}
-        assert r["action"] in {"include", "exclude", "convert", "unreadable", "not_ingestible"}
+        assert r["action"] in {"include", "exclude", "unreadable", "not_ingestible"}
 
 
 def test_second_run_is_idempotent(pipeline):
@@ -264,31 +249,6 @@ def test_fixture_cluster_ids_match_the_current_corpus(pipeline):
     analysis = json.loads((out / ".docs-curator/analysis.json").read_text(encoding="utf-8"))
     ids = {c["id"] for c in analysis["clusters"]}
     assert {f.stem for f in FIXTURES.glob("*.json")} == ids
-
-
-def test_link_points_source_graphify_out_at_out(corpus, tmp_path):
-    out = tmp_path / "out"
-    run("analyze", "--source", str(corpus), "--out", str(out))
-    run("link", "--source", str(corpus), "--out", str(out))
-    link = corpus / "graphify-out"
-    assert link.is_symlink() and link.resolve() == (out / "graphify-out").resolve()
-    assert (corpus / ".docs-curator").resolve() == (out / ".docs-curator").resolve()
-    run("link", "--source", str(corpus), "--out", str(out))  # idempotent
-
-
-def test_link_gitignore_project_and_global(corpus, tmp_path, monkeypatch):
-    src = tmp_path / "src"
-    shutil.copytree(corpus, src, symlinks=True, ignore=shutil.ignore_patterns("graphify-out", ".docs-curator"))
-    corpus = src
-    out = tmp_path / "out"
-    run("analyze", "--source", str(corpus), "--out", str(out))
-    run("link", "--source", str(corpus), "--out", str(out), "--gitignore", "project")
-    run("link", "--source", str(corpus), "--out", str(out), "--gitignore", "project")  # no duplicate
-    assert (corpus / ".gitignore").read_text().splitlines().count(".docs-curator") == 1
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
-    run("link", "--source", str(corpus), "--out", str(out), "--gitignore", "global")
-    assert ".docs-curator" in (tmp_path / "xdg/git/ignore").read_text().splitlines()
 
 
 def test_default_out_is_curated_basename(corpus, monkeypatch, tmp_path):

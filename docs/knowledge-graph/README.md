@@ -190,7 +190,7 @@ graph:
   excludes:                          # which staged files reach the graph; last match wins
     - "*.xlsx.md"                    # spreadsheets: mostly rows, costly
     - "*.json.md"
-    - "*.pptx.pdf"                   # decks; their .pptx.notes.md speaker notes stay in
+    - "*.pptx.md"                    # decks (slide text and speaker notes); leave out if too costly
     - "/docs/form-library/**/*.pdf.md"
     - "!/specs/api/openapi.yaml.md"  # but the API contract does go in
 

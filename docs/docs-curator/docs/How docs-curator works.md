@@ -41,7 +41,7 @@ flowchart TD
         direction TB
         B1["Staleness check<br/>size and modified time still match?"]
         B2["decide()<br/>apply the precedence rules"]
-        B3["Write staging<br/>Markdown with front matter<br/>PPTX as PDF, plus notes.md"]
+        B3["Write staging<br/>Markdown with front matter<br/>decks as one .md with notes"]
         B4["Write sidecars<br/>historical copies and CONFLICTS.md"]
         B5["REPORT.md, decisions.jsonl, state.json"]
         B1 --> B2 --> B3 --> B4 --> B5
@@ -49,8 +49,6 @@ flowchart TD
 
     OVR[/"config.yaml and overrides.yaml"/]
     STG[("OUT/staging")]
-    LINK["link: SRC/graphify-out points to OUT/graphify-out"]
-    GFY(["/graphify staging<br/>you run this"])
 
     SRC --> A1
     A1 -.-> CLS
@@ -62,14 +60,11 @@ flowchart TD
     OVR -.-> A
     OVR -.-> B2
     B3 --> STG
-    B5 --> LINK
-    LINK --> GFY
-    STG --> GFY
 ```
 
 Two folders matter here:
 
-- **SRC** is the source folder, the documents you want to curate. The script never changes it, except for two symlinks (explained in section 6).
+- **SRC** is the source folder, the documents you want to curate. The script never changes it.
 - **OUT** is the output folder. You pass it with `--out`. If you leave it out, the default is `~/curated/<name of the source folder>`.
 
 The script refuses to run if OUT is inside SRC, or SRC is inside OUT. That stops the output from being read as input.
@@ -81,7 +76,7 @@ The OUT folder holds these files and folders:
 - `work/queue` and `work/verdicts`: the hand-off to the agent. `work/routing.json` groups the queued clusters by model.
 - `work/classify/queue` and `work/classify/labels`: the hand-off for the optional classifier.
 - `state.json`, `changes.json`, `decisions.jsonl`, `REPORT.md`, and `pdf/<sha>.pdf`.
-- `staging/` and `graphify-out/`.
+- `staging/`.
 
 ## 2. `analyze`
 
@@ -338,7 +333,6 @@ The rules run in this order. Each file gets the first decision that applies to i
 8. **Subsumed flag.** The same rule applies. It is set only when the container file, the longer file, is kept.
 9. **Default.** Everything else is `include`, with the reason `unique`.
 10. **Overrides.** An entry in `overrides.yaml` wins over all the rules above. The exception is `unreadable` and `not_ingestible`, which overrides cannot change.
-11. **Decks.** Kept `.pptx` files change from `include` to `convert`.
 
 The pattern is cautious. Removing a file needs strong evidence. Any file where the evidence is unclear is kept and flagged.
 
@@ -358,14 +352,7 @@ The pattern is cautious. Removing a file needs strong evidence. Any file where t
   The description is the first H1 or H2 heading in the file. If there is none, it is the first non-empty line. If there is none, it is the filename without its extension. It is cut to 160 characters.
 
   For `.md` sources, the existing front matter is read and moved under `source_front_matter`. If it cannot be read, the script adds a warning and leaves the front matter in the body.
-- **Decks.** PowerPoint files are converted to PDF with LibreOffice, using the command `soffice --headless --convert-to pdf`. Here is how the conversion is kept safe:
-  - Conversions run one at a time.
-  - Each one works on a temporary copy of the file, so the source is never touched.
-  - Each one uses its own LibreOffice profile folder (`-UserInstallation`). This stops it from clashing with a LibreOffice window that you have open.
-  - A conversion that runs longer than 300 seconds is stopped.
-  - The PDF is cached by fingerprint.
-
-  Speaker notes come from python-pptx. They go into a file named `<deck>.notes.md`. If a conversion fails, the file is marked `unreadable` with the reason `conversion_failed`.
+- **Decks.** A kept `.pptx` is written like any other document, as `<deck>.pptx.md`. Its text comes from the same extraction as the other formats, so the slide text and the speaker notes are both in the file.
 - **Name collisions.** When two files would get the same output name, the file that loses gets a suffix: `.dup-<sha8>`. The `sha8` is the first 8 characters of its fingerprint. The script also adds a warning.
 - **Historical sidecars.** A sidecar is an extra file written next to the main output. When a superseded file's verdict lists `unique_content`, the file is written to `_curated/historical/`. This way, nothing unique is lost.
 - **Conflict check.** Each conflict in a verdict lists statements, and each statement has a file path and a quote. The script checks that the quote appears in the cached text. Before comparing, it ignores differences in spacing and capital letters. A quote that does not appear is marked `[quote not verified]` in `_curated/CONFLICTS.md`. This catches quotes the agent made up.
@@ -374,36 +361,16 @@ The pattern is cautious. Removing a file needs strong evidence. Any file where t
   - `REPORT.md` is written by `build_report`.
   - `state.json` holds the counts.
 
-  At the end, `apply` prints the `link` and `/graphify` commands for you to run next.
+  At the end, `apply` prints the staging path.
 
-## 6. `link`
-
-`link` creates two symlinks. A symlink is a shortcut that points to another folder. The two symlinks are:
-
-- `SRC/graphify-out` points to `OUT/graphify-out/`.
-- `SRC/.docs-curator` points to `OUT/.docs-curator/`.
-
-`link` creates `OUT/graphify-out/` if it does not exist yet. It can also add `.docs-curator` to a `.gitignore` file, if you ask for that.
-
-These two symlinks are the only changes the tool makes inside the source folder. The rest of the source stays unchanged.
-
-`link` is safe to run again. If a symlink already points to the right place, nothing happens. `link` refuses to do two things:
-
-- replace a real folder or file that is already there, or
-- replace a symlink that points somewhere else.
-
-In both cases, it stops and tells you what to move or remove.
-
-The walker skips both `graphify-out` and `.docs-curator`. So the symlinks are never read back in as input.
-
-## 7. Design properties and limits
+## 6. Design properties and limits
 
 **Properties**
 
 - Caches keyed by fingerprint make reruns quick. A run that stopped can pick up where it left off.
 - Stable cluster IDs let verdicts be reused. A verdict stops matching when its cluster changes.
 - Several separate signals must agree before any file is excluded.
-- The source folder is never deleted or changed. The only changes are the two symlinks from section 6.
+- The source folder is never deleted or changed. Nothing is ever written under it.
 
 **Limits**
 

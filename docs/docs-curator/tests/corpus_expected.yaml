@@ -19,7 +19,7 @@ files:
   finance/copy_of_expense_policy.txt: {action: exclude, reason: exact_duplicate, kept_instead: finance/expense_policy.txt}
   finance/expense_policy.txt: {action: include, reason: unique}
   # deck and its PDF export
-  decks/platform_roadmap.pptx: {action: convert, reason: unique}
+  decks/platform_roadmap.pptx: {action: include, reason: unique}
   decks/platform_roadmap.pdf: {action: exclude, reason: format_duplicate, kept_instead: decks/platform_roadmap.pptx}
   # near duplicate: flagged and kept by default
   notes/release_notes.md: {action: include, reason: unique}
