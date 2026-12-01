@@ -1,9 +1,9 @@
 ---
 name: commit-staged-changes
 description: >-
-  Commits only already-staged changes with a conventional message (Type(Scope): Summary), never staging files. Use only when the user explicitly asks to commit what is staged. Never trigger proactively or after finishing work. Not for staging, `git commit -a`, amending, pushing or opening a PR (use commit-commands:commit or commit-commands:commit-push-pr).
+  Use only when the user explicitly asks to commit what is staged. Commits only already-staged changes with a conventional message (Type(Scope): Summary), never staging files. Never trigger proactively or after finishing work. Not for staging, `git commit -a`, amending, pushing or opening a PR (use commit-commands:commit or commit-commands:commit-push-pr).
 metadata:
-  version: 1.0.8
+  version: 1.0.9
   author: Brian Batchelor
   tags: [git, commit, conventional-commits]
 ---

@@ -1,9 +1,9 @@
 ---
 name: docs-curator
 description: >-
-  Curates a large, read-only folder of documents (Office, PDF, Markdown, text, JSON, CSV, YAML, XML) into a deduplicated Markdown tree, dropping duplicates and superseded revisions and flagging contradictions. Use to dedupe or curate a document folder. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion), source code (use code-graph) or building a graph (use graphify).
+  Use to dedupe or curate a large, read-only folder of documents. Curates Office, PDF, Markdown, text, JSON, CSV, YAML and XML files into a deduplicated Markdown tree, dropping duplicates and superseded revisions and flagging contradictions. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion), source code (use code-graph) or building a graph (use graphify).
 metadata:
-  version: 2.0.0
+  version: 2.0.1
   author: Brian Batchelor
   tags: [documentation, deduplication, curation]
 ---

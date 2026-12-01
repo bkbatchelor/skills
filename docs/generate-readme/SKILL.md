@@ -1,8 +1,9 @@
 ---
 name: generate-readme
-description: Writes or updates a project README.md at BASIC, STANDARD or ADVANCE level. Use when asked to write, refresh or rewrite a README or project docs. Not for changelogs, API sites or one-section edits.
+description: >-
+  Use when asked to write, refresh or rewrite a README or project docs. Writes or updates a project README.md at BASIC, STANDARD or ADVANCE level. Not for changelogs, API sites or one-section edits.
 metadata:
-  version: 1.1.2
+  version: 1.1.3
   author: Brian Batchelor
   tags: [readme, documentation, mermaid, markdown]
 ---
