@@ -3,7 +3,7 @@ name: knowledge-graph
 description: >-
   Runs a repo's knowledge-graph pipeline through one `kg` script: curates docs with docs-curator, builds the graphify docs graph, and syncs the codegraph code graph, with snapshots and restore. Use to rebuild, refresh, check or restore a repo's graphs, set one up, or curate another repo as far as open questions need (`kg needs`, `kg external`). Skip for one-off questions (use graphify or code-graph) and non-git folders.
 metadata:
-  version: 1.7.9
+  version: 1.7.10
   author: Brian Batchelor
   tags: [knowledge-graph, graphify, codegraph, pipeline]
 ---

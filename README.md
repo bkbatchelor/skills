@@ -86,7 +86,7 @@ skills/
 │   │   └── scripts/              # Helper scripts
 │   │       ├── check_env.sh      # codegraph installed? repo indexed?
 │   │       └── diff_links.sh     # Changed files -> documents that constrain them, docs graph freshness
-│   ├── docs-curator/             # Document curation skill for Graphify
+│   ├── docs-curator/             # Document curation skill (deduplicated Markdown tree)
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Skill overview, usage, and output layout
 │   │   ├── docs/                 # Supporting documentation
@@ -275,7 +275,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | heavy-file-ingestion | 1.2.4 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
 | html-artifacts | 1.1.3 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.4 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
-| docs-curator | 1.14.3 | Curates a read-only document folder into a deduplicated Markdown staging tree for Graphify, with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py` |
+| docs-curator | 2.0.0 | Curates a read-only document folder into a deduplicated Markdown staging tree (curation only, no graph building), with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py` |
 | knowledge-graph | 1.7.9 | Repeatable docs-graph and code-graph pipeline around docs-curator, Graphify and codegraph: one `kg` script with a branch and clean-tree gate, PHI hard stop, snapshots and restore, verdict and community-label carry-forward, a stop for docs-curator's classifier labels and deep re-reviews before `apply`, node-loss check and token-cost estimate, plus goal-scoped curation of an external repo (`kg needs`, `kg external`), and an optional on-request docs graph (`graph.refresh: on_request`) | `SKILL.md`, `README.md`, `docs/workflows.md`, `references/graphify-run.md`, `references/docs-graph-value.md`, `references/external-repos.md`, `scripts/kg.py`, `tests/test_kg.py` |
 | kg-benchmark | 1.1.2 | Measures whether a docs graph, code graph, curated text or an agent-instructions change helps an agent answer repository questions: isolated headless runs per setup, blind grading against written keys, an independent audit of flagged false claims, paired bootstrap intervals and a report | `SKILL.md`, `README.md`, `references/arms.md`, `references/questions.md`, `references/audit-prompt.md`, `references/lessons.md`, `scripts/bench.py`, `tests/test_bench.py` |
 | mermaid-to-image | 1.2.3 | Renders Mermaid diagrams to validated SVG, PNG, or PDF files, with an optional modern Archify-style look (rounded frame, background canvases), using mermaid-cli | `SKILL.md`, `README.md`, `references/troubleshooting.md`, `scripts/render.sh`, `styles/modern-{dark,light}.json`, `styles/canvases.json` |
@@ -521,38 +521,37 @@ Converts Markdown files to PDF, HTML, PNG or JPEG, reproducing the features of t
 
 ---
 
-Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`) into a staging tree ready for [Graphify](https://pypi.org/project/graphifyy/). It removes byte-identical, cross-format, and near duplicates, excludes superseded revisions, and flags contradictions, conflicting filenames, and identifier collisions. Output defaults to `~/curated/<project-name>/`, and `graphify-out` and `.docs-curator` symlinks in the project point there so Graphify's output and the working files stay out of it. Apart from those symlinks (and an optional `--gitignore project|global` entry) it never modifies the source. At the end it asks before building the docs graph with Graphify, per run; it never starts Graphify without that approval. Code is not staged or mapped here: the [code-graph](#code-graph) skill covers it, and a doc can link to code with `applies_to:` front matter, listed in the report.
+Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`) into a deduplicated Markdown staging tree. It does only that: it builds no graph and never writes under the source folder. Use the `graphify` or `knowledge-graph` skill on `staging/` if you want a graph. It removes byte-identical, cross-format, and near duplicates, excludes superseded revisions, and flags contradictions, conflicting filenames, and identifier collisions. Output defaults to `~/curated/<project-name>/`. Code is not staged or mapped here: the [code-graph](#code-graph) skill covers it, and a document's own front matter (for example `applies_to:`) is kept whole under `source_front_matter` for other skills to read.
 
 **Key Components:**
 - `SKILL.md`: Skill definition with triggers, the analyze, review, apply workflow, and hard rules
 - `README.md`: User-facing guide to invoking the skill, what Claude does at each phase, the output layout (where `.docs-curator/` and `staging/` are written), and how to adjust results
-- `docs/How docs-curator works.md`: Technical walkthrough of `curate.py` (analyze, update, decide, apply, link), with a Mermaid architecture diagram
-- `scripts/curate.py`: `analyze` (deterministic inventory, extraction, grouping, clustering, queue), `update` (re-analyze after files were added, modified or removed, report the changes, queue only affected clusters), `apply` (verdicts and overrides to `staging/`, `REPORT.md`, `decisions.jsonl`), and `--scope scope.yaml` on `analyze`/`update` (curate only listed files and write `scope.json`), and `link` (symlinks `<source>/graphify-out` and `<source>/.docs-curator` into `<out>`; `--gitignore project|global` adds `.docs-curator` to a gitignore)
+- `docs/How docs-curator works.md`: Technical walkthrough of `curate.py` (analyze, update, decide, apply), with a Mermaid architecture diagram
+- `scripts/curate.py`: `analyze` (deterministic inventory, extraction, grouping, clustering, queue), `update` (re-analyze after files were added, modified or removed, report the changes, queue only affected clusters), `apply` (verdicts and overrides to `staging/`, `REPORT.md`, `decisions.jsonl`), and `--scope scope.yaml` on `analyze`/`update` (curate only listed files and write `scope.json`)
 - `references/verdict-schema.md`: JSON schema for the per-cluster verdict files the assistant writes between the two phases
 - `scripts/check_env.sh`: Exits 0 when provisioned, otherwise names what is missing
-- `requirements.txt`: Pinned Python dependencies (`graphifyy==0.9.103` is installed only to check its accepted extensions in tests)
-- `docker/Dockerfile`: Reference image (Python 3.11, LibreOffice, cached embedding model)
+- `requirements.txt`: Pinned Python dependencies
+- `docker/Dockerfile`: Reference image (Python 3.11, cached embedding model)
 - `tests/`: Dev-only synthetic corpus generator with an answer key, `score.py`, fixture verdicts, and a pytest suite, including `test_requirement_adr.py` for the requirement-versus-ADR check and `test_routing.py` for classification and review routing (not needed at runtime)
 
 **Requirements:**
 - `uv` and Python 3.11+ (pass `--python 3.12` so uv fetches it); run through `uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/curate.py ...`
 - The `heavy-file-ingestion` skill (required: converts PDF, Word, Excel and PowerPoint files to Markdown during `analyze`) and `pdftotext` (poppler)
-- `soffice` (LibreOffice) to convert kept `.pptx` decks to PDF
 - First run downloads the `BAAI/bge-small-en-v1.5` embedding model; `embedding_backend: tfidf` in `config.yaml` avoids it
 
 **Features:**
-- Three phases: `analyze`, a per-cluster LLM review that writes verdict files, then `apply`; an approval-gated docs-graph step follows
+- Three phases: `analyze`, a per-cluster LLM review that writes verdict files, then `apply`
 - Exact, cross-format (for example a deck and its PDF export, caught at a lower similarity when the PDF sits beside its source under the same name), and near-duplicate detection with MinHash and rapidfuzz; near duplicates are flagged and kept unless `near_duplicate_action: exclude`
 - Revision chains from filename markers, in-text versions and dates, document properties, and mtime; a file is excluded as superseded only with two agreeing signals or a confident verdict
-- Every kept document except `.pptx` is staged as Markdown with front matter (`source_path`, `source_format`, `sha256`, `status`, `description`); decks become a PDF plus a speaker-notes sidecar
+- Every kept document is staged as Markdown with front matter (`source_path`, `source_format`, `sha256`, `status`, `description`); a deck becomes one `<name>.pptx.md` holding slide text and speaker notes
 - `_curated/CONFLICTS.md` for contradictions (quotes are checked against the text) and `_curated/historical/` for superseded files with unique content
 - Requirement-versus-ADR check: documents typed by front matter or path globs are paired by id and by similarity; conflicts go to `CONFLICTS.md`, gaps and unlinked items to the report; report only, no winner picked
 - Optional classification pre-step (`classify_untyped: true`): untyped documents are queued in batches for a small model (Haiku by default) to label as requirement, ADR or other; labels are keyed by content hash, applied above `classify_min_confidence`, and never override front matter or globs
 - Per-cluster review routing: each queue item names a tier and model alias (Sonnet for ordinary clusters; Opus for requirement-vs-ADR checks, unorderable revision chains and large clusters), `work/routing.json` groups them, and a standard-tier verdict that finds a conflict or an unsure supersession is re-queued once at the deep tier. The script only records the aliases; it never calls a model
-- `applies_to:` front matter ties a document to code paths or symbols; the report lists the links and flags paths missing from the source
+- A Markdown source's own front matter is kept whole under `source_front_matter` (the curator does not interpret or check it)
 - Optional `config.yaml` and `overrides.yaml` in the output folder; a second run on an unchanged corpus processes nothing new
 - `--no-extract <glob>` on `analyze`/`update`: matching files (e.g. PHI folders) are hashed but never opened, and excluded in a way no override can undo
-- Every staged text file ends with a newline, so graphify's coverage check never flags it as partly read
+- Every staged text file ends with a newline, so line counters read it in full
 - `update` handles a corpus that changed after a finished run: it reports added, modified and removed files in `changes.json` and queues only the clusters containing a new or modified file
 - Thresholds are tuned on a synthetic corpus only; spot-check the first real run
 
@@ -562,14 +561,13 @@ RUN="uv run --no-project --python 3.12 --with-requirements docs/docs-curator/req
 $RUN python docs/docs-curator/scripts/curate.py analyze --source ~/docs --out ~/curated/docs
 # review each cluster in ~/curated/docs/.docs-curator/work/queue/, write verdicts, then:
 $RUN python docs/docs-curator/scripts/curate.py apply --source ~/docs --out ~/curated/docs
-$RUN python docs/docs-curator/scripts/curate.py link --source ~/docs --out ~/curated/docs   # ~/docs/graphify-out and ~/docs/.docs-curator -> ~/curated/docs/
 ```
 
 #### code-graph
 
 ---
 
-Maps source code with [codegraph](https://github.com/colbymchenry/codegraph), a code knowledge graph, and keeps it separate from the document graph that [docs-curator](#docs-curator) and Graphify build. It also checks a code change against the documents that constrain it, such as ADRs, by reading the docs graph read-only. The check is advisory and reports each candidate as consistent, possibly conflicting, or can't tell.
+Maps source code with [codegraph](https://github.com/colbymchenry/codegraph), a code knowledge graph, and keeps it separate from the document graph that Graphify builds (from documents [docs-curator](#docs-curator) curates). It also checks a code change against the documents that constrain it, such as ADRs, by reading the docs graph read-only. The check is advisory and reports each candidate as consistent, possibly conflicting, or can't tell.
 
 **Key Components:**
 - `SKILL.md`: Skill definition with the setup gate, how to answer code questions, the change-check procedure, and hard rules
@@ -579,7 +577,7 @@ Maps source code with [codegraph](https://github.com/colbymchenry/codegraph), a 
 
 **Requirements:**
 - `codegraph` on the PATH (the skill never installs it)
-- For the change check, optionally the `graphify` CLI and a docs graph built by docs-curator
+- For the change check, optionally the `graphify` CLI and a docs graph built by Graphify
 
 **Features:**
 - Runs `codegraph init` only after the user approves in that turn; falls back to grep and Read if declined

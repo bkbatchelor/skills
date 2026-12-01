@@ -8,7 +8,7 @@ Answers questions about code with [codegraph](https://github.com/colbymchenry/co
 - **Code questions:** answers questions such as "what calls X", "how does Y work", and "what breaks if I change Z". It reads the index first, before it searches text with grep (a text search tool) or opens files.
 - **Change check:** lists the documents that may limit your changes, which is your diff. It reads the docs graph without changing it. Then it gives each document a verdict: consistent, possibly conflicting, or can't tell. This check gives advice only. It never blocks a commit.
 
-The docs graph is a map of your documents. [docs-curator](../docs-curator/README.md) and Graphify, a tool that builds knowledge graphs from documents, build it. The code graph and the docs graph stay separate. This skill never builds or edits the docs graph.
+The docs graph is a map of your documents. Graphify, a tool that builds knowledge graphs from documents, builds it, usually from documents that [docs-curator](../docs-curator/README.md) cleaned up first. The code graph and the docs graph stay separate. This skill never builds or edits the docs graph.
 
 ## Linking an ADR to code
 
@@ -33,4 +33,4 @@ Without `applies_to`, the check still finds documents that name the changed file
 ## Requirements
 
 - `codegraph`, installed and on your PATH. PATH is the list of folders your terminal searches for commands.
-- For the change check, optionally the `graphify` command-line tool and a docs graph from docs-curator.
+- For the change check, optionally the `graphify` command-line tool and a docs graph built by Graphify (for example through the knowledge-graph skill).

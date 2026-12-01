@@ -1,24 +1,24 @@
 ---
 name: docs-curator
 description: >-
-  Curates a large, read-only folder of documents (Office, PDF, Markdown, text, JSON, CSV, YAML, XML) into a deduplicated Markdown tree for Graphify, dropping duplicates and superseded revisions and flagging contradictions. Use to dedupe, curate or prepare a document folder for Graphify or a knowledge graph. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion) or source code (use code-graph).
+  Curates a large, read-only folder of documents (Office, PDF, Markdown, text, JSON, CSV, YAML, XML) into a deduplicated Markdown tree, dropping duplicates and superseded revisions and flagging contradictions. Use to dedupe or curate a document folder. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion), source code (use code-graph) or building a graph (use graphify).
 metadata:
-  version: 1.14.3
+  version: 2.0.0
   author: Brian Batchelor
-  tags: [documentation, deduplication, graphify, knowledge-graph]
+  tags: [documentation, deduplication, curation]
 ---
 
 # Docs Curator
 
-Three phases: a script analyzes, you judge the clusters, a script applies. Then, with the user's approval, the docs graph is built. Code is not this skill's job: it is never staged, and the `code-graph` skill maps it. The source folder is only ever read.
+Three phases: a script analyzes, you judge the clusters, a script applies. This skill only curates documents. It builds no graph, and code is never staged. The source folder is only ever read.
 
 ## Triggers
 
-Run this skill when the user wants a folder of documents deduplicated, cleaned up, or prepared for Graphify: "curate these docs", "dedupe this repo before graphify", "which of these files are duplicates or outdated".
+Run this skill when the user wants a folder of documents deduplicated, cleaned up: "curate these docs", "dedupe this folder", "which of these files are duplicates or outdated".
 
 Skip it for:
 - One file or a handful of files: use `heavy-file-ingestion`.
-- Querying a graph, or building one with no curation step: use `graphify`. This skill builds the docs graph only at the end of a curation run, and only after the user approves.
+- Querying or building a graph: use `graphify` (or `knowledge-graph` for a repo's repeatable pipeline). This skill never builds a graph.
 - Questions about source code (symbols, callers, dependencies): use `code-graph`.
 - Editing, moving, or deleting the user's documents. Nothing under `--source` is created, changed, or removed.
 
@@ -31,15 +31,13 @@ RUN="uv run --no-project --python 3.12 --with-requirements $SKILL/requirements.t
 $RUN bash $SKILL/scripts/check_env.sh        # exit 0 means ready; otherwise it names what is missing
 ```
 
-System: `uv` (it fetches Python 3.12 if needed; a pinned dependency, rapidfuzz, needs 3.11+) and `soffice` (LibreOffice, for `.pptx` to PDF). The embedding model (`BAAI/bge-small-en-v1.5`) downloads once on first use. If it cannot load, `analyze` stops; the user can set `embedding_backend: tfidf` in `config.yaml`.
+System: `uv` (it fetches Python 3.12 if needed; a pinned dependency, rapidfuzz, needs 3.11+). The embedding model (`BAAI/bge-small-en-v1.5`) downloads once on first use. If it cannot load, `analyze` stops; the user can set `embedding_backend: tfidf` in `config.yaml`.
 
 **Required: the `heavy-file-ingestion` skill.** `analyze` converts every `.pdf`, `.docx`, `.xlsx` and `.pptx` to Markdown by running that skill's `ingest.py` (found at `$HEAVY_FILE_INGESTION_SCRIPT`, else `~/.claude/skills/heavy-file-ingestion/scripts/ingest.py`). Do not convert these files any other way. If the skill is missing, stop and tell the user to install it; those files would otherwise be marked unreadable. It also needs `pdftotext` (poppler) for PDFs.
 
-Building the docs graph (steps 6 and 7) also needs Graphify (`uv tool install graphifyy`) and the `graphify` skill. If either is missing, say so and skip the graph.
-
 ## Workflow
 
-The output folder defaults to `~/curated/<project-name>/`, where `<project-name>` is the basename of `--source`. Omit `--out` to use it; a different `--out` must still be outside `--source`. Everything generated lives there: `staging/`, `.docs-curator/` and `graphify-out/`. Nothing generated goes in the project folder.
+The output folder defaults to `~/curated/<project-name>/`, where `<project-name>` is the basename of `--source`. Omit `--out` to use it; a different `--out` must still be outside `--source`. Everything generated lives there: `staging/` and `.docs-curator/`. Nothing generated goes in the project folder.
 
 1. **Analyze.** `$RUN python $SKILL/scripts/curate.py analyze --source <src> --out <out>`. It inventories and hashes the files, extracts text (converting binary documents with `heavy-file-ingestion`), groups duplicates, finds revision chains and topic clusters, and writes one queue item per cluster to `<out>/.docs-curator/work/queue/<cluster_id>.json`. Files an override excludes still count for duplicate detection (they can be the keeper of a tracked copy) but are left out of topic clusters, since they can never reach staging. Re-running costs nothing for unchanged files. Pass `--no-extract <glob>` (repeatable, source-relative) for folders whose text must never be read, such as PHI. Matching files are hashed for change detection but never opened, and `apply` excludes them with reason `no_extract`, which no override can rescue. Pass the same globs to `update`.
    - **Classify first, if asked.** Only when `classify_untyped: true` in `config.yaml` (offer it when the user wants requirement-versus-ADR checks but the documents have no `type` front matter and no globs). `analyze` then queues untyped documents in `<out>/.docs-curator/work/classify/queue/`. Label each batch with a subagent on the model named in the batch (`classify_model`, default Haiku), passing it the batch file and the label rules in `references/verdict-schema.md`; it writes `work/classify/labels/<batch_id>.json`. Then run `analyze` again so the labels type the documents and the requirement/ADR clusters form. Do this before any review: typing changes the clusters, so a review written earlier would go stale. Labels are guesses: they are reported as "typed by the classifier", and anything under `classify_min_confidence` is ignored. If `analysis.json` says `classification.deferred` is above 0, repeat until none are left.
@@ -52,12 +50,9 @@ The output folder defaults to `~/curated/<project-name>/`, where `<project-name>
    - Unique content in a superseded file goes in `unique_content`; that file also gets a copy under `_curated/historical/`.
    - If the queue item has `"decision_check": true`, it holds business requirements and ADRs. Check each requirement against the ADRs in the cluster and write `decision_checks[]` (see the schema): `conflict`, `gap`, or `cant_tell`, with verbatim quotes from both sides and the ADR's status. A superseded ADR is not binding. Do not pick a winner; report both sides. If a member has no `doc_type` but is plainly a requirement or an ADR, record it in `doc_type_guesses[]`.
 3. **Apply.** `$RUN python $SKILL/scripts/curate.py apply --source <src> --out <out>`. It builds `<out>/staging/`, writes `REPORT.md`, `decisions.jsonl` and `state.json` under `<out>/.docs-curator/`, and prints the next steps.
-4. **Link.** `$RUN python $SKILL/scripts/curate.py link --source <src> --out <out>`. It creates `<out>/graphify-out/` and two symlinks in the project root: `<src>/graphify-out` and `<src>/.docs-curator`, pointing at `<out>/graphify-out` and `<out>/.docs-curator` (the working directory). Graphify writes `graphify-out/` into the directory it runs from, so running it from `<src>` sends its output to `<out>` instead of filling the project. It refuses to replace an existing `graphify-out` that is not that symlink; tell the user. Offer `--gitignore project` (appends `.docs-curator` to `<src>/.gitignore`) or `--gitignore global` (appends it to the global git excludes file: `core.excludesFile`, else `~/.config/git/ignore`); only pass it if the user says yes. The entry has no trailing slash because git treats a symlink as a file.
-5. **Report to the user:** the totals, the report path, anything under "Flagged but kept", "Filed under conflicting names", "Identifier collisions", the conflicts found, the `applies_to` links (and any marked `[path not found in source]`), and the printed `cd <src> && /graphify <out>/staging` line. Mention that code files are not staged and that the `code-graph` skill covers them.
-6. **Ask before running Graphify.** Never start it without the user's explicit approval in this turn; approval for an earlier run does not carry over. Ask one yes/no question: build the docs graph from `staging/`? State the cost: it uses AI agents and costs tokens, and when `<out>/graphify-out/graph.json` already exists only changed files are re-extracted (`--update`). If the user declines, stop after the report.
-7. **Run the docs graph.** From `<src>`, invoke the `graphify` skill on `<out>/staging`, adding `--update` if `<out>/graphify-out/graph.json` exists. Because of the `link` symlink, the output lands in `<out>/graphify-out/`. Follow the graphify skill's own steps, including its corpus-size warning. Report the node, edge and community counts, the path, and the query line (`graphify query "<q>" --graph <out>/graphify-out/graph.json`).
+4. **Report to the user:** the totals, the report path, the staging path (`<out>/staging`), anything under "Flagged but kept", "Filed under conflicting names", "Identifier collisions", the conflicts found, and the requirement-versus-ADR findings. Mention that code files are not staged. Stop there: the skill does not build a graph. If the user wants one, point to the `graphify` skill (or `knowledge-graph` for a repo they refresh regularly).
 
-For a repository whose docs and code graphs are refreshed regularly, the `knowledge-graph` skill wraps this workflow in a repeatable `kg` script (gating, PHI checks, snapshots, verdict carry-forward). Use it when it is installed and the user is refreshing a repo's graphs.
+For a repository whose graphs are refreshed regularly, the `knowledge-graph` skill wraps this workflow in a repeatable `kg` script (gating, PHI checks, snapshots, verdict carry-forward) and runs the later graph steps. Use it when it is installed and the user is refreshing a repo's graphs.
 
 If the queue was capped (`max_llm_clusters_per_run`, default 25, largest clusters first), `analyze` prints a `deferred:` line, marks those clusters `deferred` in `analysis.json`, and lists them in the report. Tell the user, and run analyze, review, and apply again to pick them up; existing verdicts are kept.
 
@@ -74,14 +69,14 @@ files:
     questions: [q2]
 ```
 
-Files outside the list are never hashed, opened, converted or staged. `--no-extract` still applies inside the scope. `<out>/.docs-curator/scope.json` records each file with its question ids, and any entry that matched nothing. When the list changes, `update` reports the new files as added and dropped ones as removed. Do not run `link` for a scoped run on a repo you do not own: it writes symlinks under `--source`. Run graphify from `<out>` instead. The `knowledge-graph` skill builds the scope from questions (`kg external`); use it when the files are chosen to answer a primary repo's questions.
+Files outside the list are never hashed, opened, converted or staged. `--no-extract` still applies inside the scope. `<out>/.docs-curator/scope.json` records each file with its question ids, and any entry that matched nothing. When the list changes, `update` reports the new files as added and dropped ones as removed. The `knowledge-graph` skill builds the scope from questions (`kg external`); use it when the files are chosen to answer a primary repo's questions.
 
 ## Updating after the source changed
 
 When files were added, modified or removed after a finished run, use `update` instead of a full re-run: `$RUN python $SKILL/scripts/curate.py update --source <src> --out <out>`. It requires an earlier `analyze`, re-runs it, and writes `<out>/.docs-curator/changes.json` with `added`, `modified`, `removed`, `affected_clusters`, `queued_clusters` and `stale_verdicts`. Only clusters containing a new or modified file get a new id, so only they are queued; every other verdict is kept.
 
 1. Run `update` and tell the user the added, modified and removed counts.
-2. Review the queued clusters exactly as in step 2 above, then run `apply` and `link` (if needed), then ask about Graphify as in steps 6 and 7.
+2. Review the queued clusters exactly as in step 2 above, then run `apply` and report as in step 4.
 3. `stale_verdicts` are verdicts for clusters that no longer exist (a member changed or was removed). Leave the files in place; `apply` warns about them. Mention them to the user.
 4. A removed source file disappears from `staging/` when `apply` rebuilds it.
 
@@ -102,22 +97,22 @@ The curator can check business requirements against ADRs. It only runs when it c
 
 Reviewed clusters produce conflicts (in `_curated/CONFLICTS.md`, tagged `[requirement vs ADR]`), and gaps and "can't tell" findings in the report's "Requirements and ADRs" section. The "Unlinked" list there names requirements with no ADR in their cluster and ADRs with no requirement; those are gaps, not conflicts, and appear only when the corpus has both types. The check only reports. It never picks a winner and never changes a document. Tell the user the thresholds are untuned on real data.
 
-## Linking docs to code
+## Front matter
 
-A Markdown doc (an ADR, a design note) can declare which code it constrains with `applies_to:` in its front matter, a list of source-relative paths or symbol names. `apply` keeps the front matter under `source_front_matter`, lists every link in the report under "Linked code (applies_to)", and flags a path that does not exist in the source as `[path not found in source]`. Symbols are not checked here. The `code-graph` skill reads these links when it checks a code change against the docs. This skill never touches the code graph.
+A Markdown document's own front matter is kept, whole, under `source_front_matter` in the staged file. The curator never interprets fields other than `type`, `id`, `satisfies` and `decided_by`, and never checks them against code. Other skills (for example `code-graph`, which reads `applies_to`) use what is kept.
 
 ## What staging looks like
 
-- Every staged text file ends with a newline, so line counters (graphify's coverage check, `wc -l`) read it in full.
-- Every kept document except `.pptx` becomes Markdown named `<source path>.md` (a source `.md` keeps its name), with front matter: `source_path`, `source_format`, `sha256`, `status`, `description`. Text only: layout, images and formatting of PDF, Word and Excel files are not carried over; XML, JSON, CSV and YAML are kept verbatim in a fenced block (structure preserved).
-- A kept `.pptx` becomes `<name>.pptx.pdf` plus `<name>.pptx.notes.md` (speaker notes).
+- Every staged text file ends with a newline, so line counters (`wc -l`) read it in full.
+- Every kept document becomes Markdown named `<source path>.md` (a source `.md` keeps its name), with front matter: `source_path`, `source_format`, `sha256`, `status`, `description`. Text only: layout, images and formatting of PDF, Word and Excel files are not carried over; XML, JSON, CSV and YAML are kept verbatim in a fenced block (structure preserved).
+- A kept `.pptx` becomes one Markdown file, `<name>.pptx.md`, holding the slide text and the speaker notes.
 - `_curated/CONFLICTS.md` lists contradictions; `_curated/historical/` holds superseded files that had unique content.
 - Text-free documents (scans) are staged with an empty body and listed under "Flagged but kept"; there is no OCR. Corrupt or password-protected files are `unreadable`; other extensions are `not_ingestible`.
 
 ## Hard rules
 
-- Never write under `--source`, except the `graphify-out` and `.docs-curator` symlinks that `link` creates (and the `.gitignore` entry, if the user opts in). Never pass an `--out` inside it. The source documents are not yours to change.
-- Never run Graphify without the user's explicit approval for this run (step 6). Never build a code graph; that is the `code-graph` skill.
+- Never write anything under `--source`. Never pass an `--out` inside it. The source documents are not yours to change.
+- Never build a graph of any kind (docs or code). Graphs belong to `graphify`, `code-graph` and `knowledge-graph`.
 - If `apply` says the source changed since analyze, run analyze again; do not edit the analysis files.
-- Stop and ask if: Graphify starts accepting `.pptx` (this design assumes it does not), the embedding model will not load and the user has not chosen tfidf, or a requirement is ambiguous in a way that would change which documents reach staging.
+- Stop and ask if: the embedding model will not load and the user has not chosen tfidf, or a requirement is ambiguous in a way that would change which documents reach staging.
 - Thresholds were tuned on a synthetic corpus only. After the first real run, suggest the user spot-check "Flagged but kept" and the superseded list.

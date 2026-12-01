@@ -2287,7 +2287,6 @@ def cmd_preflight(args):
     check(bool(gv and gv >= MIN_GRAPHIFY), f"graphify CLI >= {'.'.join(map(str, MIN_GRAPHIFY))} (found {'.'.join(map(str, gv)) if gv else 'none'})",
           "uv tool upgrade graphifyy")
     check(bool(shutil.which("codegraph")), "codegraph on PATH", "install codegraph (kg never installs it)")
-    check(bool(shutil.which("soffice")), "soffice (LibreOffice) for .pptx", blocking=False)
     check(bool(shutil.which("pdftotext")), "pdftotext (poppler) for PDFs", blocking=False)
     tel = codegraph_telemetry()
     if tel == "enabled":

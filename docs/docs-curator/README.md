@@ -1,20 +1,20 @@
 # docs-curator
 
-docs-curator is a Claude Code skill, a set of instructions that Claude follows for one kind of task. This one cleans up a large folder of documents before you build a knowledge graph from them. A knowledge graph is a map of your documents that shows how they connect, and you can ask it questions. The skill works with the file types `.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`. You build the graph with [Graphify](https://pypi.org/project/graphifyy/), a tool that builds knowledge graphs.
+docs-curator is a Claude Code skill, a set of instructions that Claude follows for one kind of task. This one cleans up a large folder of documents: it curates them and does nothing else. It builds no graph. The skill works with the file types `.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`.
 
-The skill finds duplicates and outdated revisions. It flags documents that contradict each other. It writes the documents worth keeping into a separate, tidy folder. Your original folder is never changed. At the end, the skill offers to build the knowledge graphs. It runs Graphify only if you say yes.
+The skill finds duplicates and outdated revisions. It flags documents that contradict each other. It writes the documents worth keeping into a separate, tidy folder of Markdown files. Your original folder is never changed. Use that folder however you like, for example as the input to a knowledge graph built with the `graphify` skill.
 
 ## Using the skill
 
 Ask Claude in plain language:
 
-- "Curate the docs in `~/docs` before I run Graphify."
+- "Curate the docs in `~/docs`."
 - "Dedupe this repo and tell me which files are outdated."
-- "Prepare `~/handbook` for a knowledge graph. Put the result in `~/curated/handbook`."
+- "Curate `~/handbook`. Put the result in `~/curated/handbook`."
 
-The skill puts everything it makes in `~/curated/<project-name>/` by default. `<project-name>` is the name of the source folder. So `~/docs/handbook` becomes `~/curated/handbook/`. To use another folder, name it in your request. It must be outside the source folder. The working files, the staging folder and the graph all go there, so your project folder stays clean. Staging is the folder of cleaned copies of the documents that Graphify reads.
+The skill puts everything it makes in `~/curated/<project-name>/` by default. `<project-name>` is the name of the source folder. So `~/docs/handbook` becomes `~/curated/handbook/`. To use another folder, name it in your request. It must be outside the source folder. The working files and the staging folder both go there, so your project folder stays clean. Staging is the folder of cleaned copies of the documents.
 
-Do not use the skill for a single file. Do not use it to build or query the graph. Use `graphify` for that. Do not use it to edit or delete your originals.
+Do not use the skill for a single file. Do not use it to build or query a graph. Use `graphify` for that. Do not use it to edit or delete your originals.
 
 ## Ways to run it
 
@@ -28,7 +28,7 @@ Do not use the skill for a single file. Do not use it to build or query the grap
 | Re-apply after overrides | "I want `policies/travel_2022.docx` kept. Re-apply." | Changing one file's result without repeating the review. |
 | Watched delegate | "Delegate the curation of `~/docs` to another session" | Long runs. It uses the `visible-delegation` skill, so you can watch the session in a herdr pane. |
 | Headless | `claude -p "Curate ~/docs into ~/curated/docs"` | Scripts and scheduled jobs. `claude -p` runs Claude once from the command line, with no chat. Nobody is there to answer questions, so name both folders and any settings. |
-| Docker | Build the [reference image](docker/Dockerfile) and run Claude inside it | A machine without LibreOffice or uv (see Requirements), or an offline run. The embedding model is cached in the image. |
+| Docker | Build the [reference image](docker/Dockerfile) and run Claude inside it | A machine without uv (see Requirements), or an offline run. The embedding model is cached in the image. |
 
 ### Slash command examples
 
@@ -60,13 +60,12 @@ Whichever way you run it, Claude needs the source folder. If you leave it out, C
 
 ## What happens
 
-The run has five steps:
+The run has four steps:
 
 1. **Analyze.** Claude scans the folder and reads every file. It groups files that look alike. A group can hold exact duplicates, copies in different formats (a deck and its PDF export), near-identical text, revision chains (such as `v1`, `v2`, `final`, or dated copies), and files on related topics.
 2. **Classify (optional).** Turn this on with `classify_untyped`. A small, low-cost model labels each document that has no type. The label is requirement, ADR or other. Claude then runs the analysis again, so those documents join the requirement-versus-ADR check. Labels with less than 0.8 confidence are ignored.
 3. **Review.** Claude reads each group. It decides whether one document replaces another, which is called superseding it. It also decides whether any documents contradict each other. Each contradiction is quoted word for word, and the quotes are checked against the documents afterwards. Claude marks a file as superseded only when the text supports it.
-4. **Apply.** Claude builds the curated folder and a report, then gives you a summary.
-5. **Docs graph (with your approval).** Claude asks whether to build the docs graph from `staging/`. Nothing runs until you say yes. Code is mapped by the separate `code-graph` skill.
+4. **Apply.** Claude builds the curated folder and a report, then gives you a summary. The skill stops there.
 
 > **Background (skip if you only need to run it).** The review step sends each group to a model that fits its difficulty. Sonnet and Opus are Claude models. Sonnet reviews ordinary groups. Opus reviews the harder ones: requirement-versus-ADR checks, revision chains whose order the file signals could not work out, and large groups. If a Sonnet review finds a contradiction or an unsure supersession, Opus reviews that group again. Haiku, a smaller model, is the default for the optional classify step. You can change these model names in `config.yaml`.
 >
@@ -80,11 +79,8 @@ Running the skill again on an unchanged folder is cheap, and earlier reviews are
 
 ```text
 <out>/                       # default ~/curated/<project-name>/
-├── graphify-out/            # the docs graph; see "Running Graphify"
-├── staging/                 # give this to Graphify
-│   ├── <original path>.md   # each kept document, as Markdown with front matter
-│   ├── <name>.pptx.pdf      # kept decks, as a PDF
-│   ├── <name>.pptx.notes.md #   plus their speaker notes
+├── staging/                 # the curated tree
+│   ├── <original path>.md   # each kept document, as Markdown with front matter (decks include speaker notes)
 │   └── _curated/
 │       ├── CONFLICTS.md     # contradictions between documents
 │       └── historical/      # superseded files that had unique content
@@ -125,47 +121,13 @@ The skill gives you these results:
 - Gaps and "can't tell" findings go in the report's "Requirements and ADRs" section. That section has an "Unlinked" list. It names requirements with no ADR, and ADRs with no requirement. Those are gaps, not conflicts.
 - The skill never picks a winner and never edits a document. The people who own the documents decide.
 
-## Running Graphify
+## After curation
 
-Graphify writes `graphify-out/` into the folder you run it from. To keep that folder out of your project, the skill's last step does two things:
+The skill makes no graph. `staging/` is plain Markdown, so you can read it, search it, or hand it to another tool. To build a knowledge graph from it, ask Claude to use the `graphify` skill on `<out>/staging`, or use the `knowledge-graph` skill if you refresh a repo's graphs regularly.
 
-- It creates `<out>/graphify-out/`.
-- It creates two symlinks in the project root. A symlink is a shortcut. They are `<source>/graphify-out` and `<source>/.docs-curator` (the working folder). Both point into `<out>`.
+Code files are never staged. The report counts how many were skipped. Use the `code-graph` skill for code questions.
 
-Those links are the only things the skill writes to the source folder. The one exception is a `.gitignore` entry, which is added only if you ask for it. `.gitignore` is a file that tells git which files to leave out.
-
-To keep the `.docs-curator` link out of git, the version control system, ask for one of these:
-
-- `--gitignore project` adds `.docs-curator` to `<source>/.gitignore`.
-- `--gitignore global` adds it to your global git excludes file.
-
-The skill does neither unless you ask.
-
-When it finishes, the skill prints this command. It runs Graphify on the staged documents:
-
-```text
-cd <source> && /graphify <out>/staging
-```
-
-Because of the symlink, the graph lands in `<out>/graphify-out/`. The project folder holds only the link. If the project already has a real `graphify-out` folder, the skill will not replace it. Move that folder aside, then ask Claude to link again.
-
-Claude then asks whether to build the docs graph. The build uses AI tokens, the units of text that a model reads and writes. You pay for them. When a graph already exists, only the changed files are read again. Your yes covers one run only. Claude asks again next time.
-
-### Code is a separate graph
-
-Code files are never staged. The report counts how many were skipped. Use the `code-graph` skill for code questions, such as what calls what, what depends on what, and how the code is laid out. That skill builds its own index with `codegraph`. It never touches the docs graph, and it does not need this skill.
-
-To tie a document to code, add `applies_to` to its front matter:
-
-```yaml
----
-applies_to:
-  - src/orders/service.py
-  - OrderService.retry
----
-```
-
-The report lists each link under "Linked code (applies_to)". It flags any path that does not exist in the source. The `code-graph` skill uses these links to check a code change against the ADRs that limit it.
+A Markdown document's own front matter is kept, whole, under `source_front_matter` in the staged file. For example, the `code-graph` skill reads an `applies_to` list there to check a code change against the ADRs that limit it. The curator does not check those fields.
 
 ## Curating only some files
 
@@ -206,7 +168,6 @@ The thresholds were tuned only on a synthetic test set, which means made-up docu
 
 - The [heavy-file-ingestion](../../research/heavy-file-ingestion) skill, installed in `~/.claude/skills/`. Or set `HEAVY_FILE_INGESTION_SCRIPT` to the path of its `ingest.py`. That skill converts PDF, Word, Excel and PowerPoint files to Markdown. For PDFs it needs `pdftotext`, which comes from poppler (a set of PDF tools).
 - `uv`, a Python tool runner, and Python 3.11 or newer. Run the skill with `--python 3.12`, and uv downloads that version for you.
-- LibreOffice (`soffice`), a free office suite. The skill uses it to convert `.pptx` decks to PDF.
 - The embedding model, `BAAI/bge-small-en-v1.5`. It downloads the first time it is used. If the download fails, Claude asks whether to switch to `tfidf`.
 - The skill linked into Claude Code. Run this from the root of this repo:
 
