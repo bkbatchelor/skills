@@ -116,6 +116,9 @@ def render(*, an, dec, files, verdicts, conflicts, checks, sidecars, warnings, o
         f'<span class="num">{n}</span></div>'
         for r, n in sorted(counts.items())) or '<p class="muted">none</p>'
 
+    if counts:
+        reasons += f'\n<div class="bar-row total"><strong>Total</strong><span></span><span class="num">{sum(counts.values())}</span></div>'
+
     # file table ---------------------------------------------------------------------
     rows = []
     for p in sorted(files):

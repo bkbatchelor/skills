@@ -94,3 +94,4 @@ def test_reason_chart_matches_the_reason_filter(pipeline):
     options = re.findall("<option>(.*?)</option>", page.split('id="reason"')[1].split("</select>")[0])
     assert [r for r, _ in chart] == options
     assert sum(int(n) for _, n in chart) == len(decisions(out))
+    assert f'<strong>Total</strong><span></span><span class="num">{len(decisions(out))}</span>' in page

@@ -99,7 +99,7 @@ Read `<out>/.docs-curator/REPORT.md` first. Pay the most attention to these sect
 
 The Markdown files hold text only. Layout, images and formatting in PDF, Word and Excel files are not kept. Scanned documents with no text are kept with an empty body, and the report lists them. The skill has no OCR (optical character recognition, which reads text from a picture), so it cannot read them.
 
-**The dashboard.** `<out>/.docs-curator/dashboard.html` shows the same run as a web page. Open it in a browser; it works offline. It starts with the totals and the items that need your attention, then lists the removed files and counts the files under each reason, including the reasons for keeping them. At the end is a table of every file, which you can search, filter and sort, 50 rows to a page. Unlike the report, it does not cut long lists short. It shows the latest run only. It holds quotes from your documents, so share it with the same care as the documents themselves.
+**The dashboard.** `<out>/.docs-curator/dashboard.html` shows the same run as a web page. Open it in a browser; it works offline. It starts with the totals and the items that need your attention, then lists the removed files and counts the files under each reason, including the reasons for keeping them, with a total. At the end is a table of every file, which you can search, filter and sort, 50 rows to a page. Unlike the report, it does not cut long lists short. It shows the latest run only. It holds quotes from your documents, so share it with the same care as the documents themselves.
 
 ## Requirements versus ADRs
 
