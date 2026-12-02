@@ -96,6 +96,8 @@ skills/
 │   │   │   └── verdict-schema.md
 │   │   ├── scripts/              # Helper scripts
 │   │   │   ├── curate.py         # analyze, update, apply and link commands
+│   │   │   ├── dashboard.py      # Renders the HTML dashboard of an apply run
+│   │   │   ├── dashboard_template.html  # Dashboard page template
 │   │   │   └── check_env.sh      # Dependency check
 │   │   ├── docker/               # Reference image
 │   │   │   └── Dockerfile
@@ -109,6 +111,7 @@ skills/
 │   │       ├── test_scope.py
 │   │       ├── test_requirement_adr.py
 │   │       ├── test_routing.py
+│   │       ├── test_dashboard.py
 │   │       ├── test_no_extract.py
 │   │       ├── test_exports_and_queue.py
 │   │       └── fixtures/verdicts/    # Hand-written verdicts, one per cluster
@@ -276,7 +279,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | heavy-file-ingestion | 1.2.5 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
 | html-artifacts | 1.1.4 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.6 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
-| docs-curator | 2.0.1 | Curates a read-only document folder into a deduplicated Markdown staging tree (curation only, no graph building), with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py` |
+| docs-curator | 2.1.0 | Curates a read-only document folder into a deduplicated Markdown staging tree (curation only, no graph building), with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty; writes an offline HTML dashboard of each run | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/dashboard.py`, `scripts/dashboard_template.html`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py`, `tests/test_dashboard.py` |
 | knowledge-graph | 1.7.11 | Repeatable docs-graph and code-graph pipeline around docs-curator, Graphify and codegraph: one `kg` script with a branch and clean-tree gate, PHI hard stop, snapshots and restore, verdict and community-label carry-forward, a stop for docs-curator's classifier labels and deep re-reviews before `apply`, node-loss check and token-cost estimate, plus goal-scoped curation of an external repo (`kg needs`, `kg external`), and an optional on-request docs graph (`graph.refresh: on_request`) | `SKILL.md`, `README.md`, `docs/workflows.md`, `references/graphify-run.md`, `references/docs-graph-value.md`, `references/external-repos.md`, `scripts/kg.py`, `tests/test_kg.py` |
 | kg-benchmark | 1.1.3 | Measures whether a docs graph, code graph, curated text or an agent-instructions change helps an agent answer repository questions: isolated headless runs per setup, blind grading against written keys, an independent audit of flagged false claims, paired bootstrap intervals and a report | `SKILL.md`, `README.md`, `references/arms.md`, `references/questions.md`, `references/audit-prompt.md`, `references/lessons.md`, `scripts/bench.py`, `tests/test_bench.py` |
 | mermaid-to-image | 1.2.4 | Renders Mermaid diagrams to validated SVG, PNG, or PDF files, with an optional modern Archify-style look (rounded frame, background canvases), using mermaid-cli | `SKILL.md`, `README.md`, `references/troubleshooting.md`, `scripts/render.sh`, `styles/modern-{dark,light}.json`, `styles/canvases.json` |
@@ -529,6 +532,7 @@ Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx
 - `README.md`: User-facing guide to invoking the skill, what Claude does at each phase, the output layout (where `.docs-curator/` and `staging/` are written), and how to adjust results
 - `docs/How docs-curator works.md`: Technical walkthrough of `curate.py` (analyze, update, decide, apply), with a Mermaid architecture diagram
 - `scripts/curate.py`: `analyze` (deterministic inventory, extraction, grouping, clustering, queue), `update` (re-analyze after files were added, modified or removed, report the changes, queue only affected clusters), `apply` (verdicts and overrides to `staging/`, `REPORT.md`, `decisions.jsonl`), and `--scope scope.yaml` on `analyze`/`update` (curate only listed files and write `scope.json`)
+- `scripts/dashboard.py` and `scripts/dashboard_template.html`: Render each `apply` run as `.docs-curator/dashboard.html`
 - `references/verdict-schema.md`: JSON schema for the per-cluster verdict files the assistant writes between the two phases
 - `scripts/check_env.sh`: Exits 0 when provisioned, otherwise names what is missing
 - `requirements.txt`: Pinned Python dependencies
@@ -554,6 +558,7 @@ Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx
 - `--no-extract <glob>` on `analyze`/`update`: matching files (e.g. PHI folders) are hashed but never opened, and excluded in a way no override can undo
 - Every staged text file ends with a newline, so line counters read it in full
 - `update` handles a corpus that changed after a finished run: it reports added, modified and removed files in `changes.json` and queues only the clusters containing a new or modified file
+- `apply` writes an offline `dashboard.html` beside `REPORT.md`: totals, items needing attention, removed files, exclusion reasons, and a searchable, sortable table of every file, 50 rows per page; latest run only
 - Thresholds are tuned on a synthetic corpus only; spot-check the first real run
 
 **Usage:**

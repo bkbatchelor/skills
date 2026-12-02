@@ -3,7 +3,7 @@
 
   curate.py analyze --source SRC --out OUT   deterministic analysis, writes the LLM queue
   curate.py update  --source SRC --out OUT   re-analyze after the source changed
-  curate.py apply   --source SRC --out OUT   applies verdicts, builds OUT/staging, REPORT.md
+  curate.py apply   --source SRC --out OUT   applies verdicts, builds OUT/staging, REPORT.md, dashboard.html
 
 --out defaults to ~/curated/<basename of SRC>. The source is only ever read; nothing is written under it.
 Code is kept 3.10-compatible.
@@ -1659,12 +1659,29 @@ def cmd_apply(args):
             fh.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
     report = build_report(an, cfg, dec, files, verdicts, conflicts, sidecars, warnings, out, source, checks)
     (work / "REPORT.md").write_text(report, encoding="utf-8")
+    page = write_dashboard(work / "dashboard.html", an=an, dec=dec, files=files, verdicts=verdicts, conflicts=conflicts,
+                           checks=checks, sidecars=sidecars, warnings=warnings, out=out, source=source, run_id=run_id)
     counts = collections.Counter(d["action"] for d in dec.values())
     write_state(work, cfg, {"apply": {"run_id": run_id, "counts": dict(counts), "overrides": len(overrides), "warnings": len(warnings)}})
     print(f"apply complete: {counts.get('include', 0)} staged, {counts.get('exclude', 0)} excluded, "
           f"{counts.get('unreadable', 0)} unreadable, {counts.get('not_ingestible', 0)} not ingestible")
     print(f"report: {work / 'REPORT.md'}")
+    if page:
+        print(f"dashboard: {page}")
     print(f"staging: {staging}")
+
+
+def write_dashboard(path, **data):
+    """Write the HTML view of this run. A failure only warns, and removes any older page so it cannot pass as current."""
+    try:
+        import dashboard
+
+        path.write_text(dashboard.render(code_exts=CODE_EXTS, staged_name=staged_name, **data), encoding="utf-8")
+        return path
+    except Exception as exc:
+        path.unlink(missing_ok=True)
+        print(f"warning: dashboard not written: {exc}", file=sys.stderr)
+        return None
 
 
 def _prep(path):
@@ -1788,7 +1805,7 @@ def build_parser():
     for name, fn, help_ in (
         ("analyze", cmd_analyze, "inventory, extract, group duplicates, find revision chains and clusters, write the LLM queue"),
         ("update", cmd_update, "re-analyze after files were added, modified or removed; report the changes and queue only the affected clusters"),
-        ("apply", cmd_apply, "apply verdicts and overrides, build staging/, REPORT.md and decisions.jsonl"),
+        ("apply", cmd_apply, "apply verdicts and overrides, build staging/, REPORT.md, dashboard.html and decisions.jsonl"),
     ):
         p = sub.add_parser(name, help=help_, description=help_)
         p.add_argument("--source", required=True, help="read-only source folder")

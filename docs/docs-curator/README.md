@@ -84,7 +84,7 @@ Running the skill again on an unchanged folder is cheap, and earlier reviews are
 │   └── _curated/
 │       ├── CONFLICTS.md     # contradictions between documents
 │       └── historical/      # superseded files that had unique content
-└── .docs-curator/           # working files; REPORT.md is the one to read
+└── .docs-curator/           # working files; REPORT.md and dashboard.html are the ones to read
 ```
 
 Front matter is the block of settings at the top of a Markdown file. `<out>` is the output folder you chose.
@@ -98,6 +98,8 @@ Read `<out>/.docs-curator/REPORT.md` first. Pay the most attention to these sect
 - **Requirements and ADRs:** business requirements that conflict with an ADR, gaps, and unlinked items (see below).
 
 The Markdown files hold text only. Layout, images and formatting in PDF, Word and Excel files are not kept. Scanned documents with no text are kept with an empty body, and the report lists them. The skill has no OCR (optical character recognition, which reads text from a picture), so it cannot read them.
+
+**The dashboard.** `<out>/.docs-curator/dashboard.html` shows the same run as a web page. Open it in a browser; it works offline. It starts with the totals and the items that need your attention, then lists the removed files and the reasons for them. At the end is a table of every file, which you can search, filter and sort, 50 rows to a page. Unlike the report, it does not cut long lists short. It shows the latest run only. It holds quotes from your documents, so share it with the same care as the documents themselves.
 
 ## Requirements versus ADRs
 
