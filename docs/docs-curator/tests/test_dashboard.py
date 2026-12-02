@@ -85,3 +85,12 @@ def test_apply_survives_a_dashboard_failure_and_drops_the_old_page(tmp_path, mon
     assert "dashboard not written: boom" in io.err and "dashboard:" not in io.out
     assert not (out / ".docs-curator/dashboard.html").exists()
     assert (out / ".docs-curator/REPORT.md").exists()
+
+
+def test_reason_chart_matches_the_reason_filter(pipeline):
+    _, out, _ = pipeline
+    page = page_of(out)
+    chart = re.findall(r'<div class="bar-row"><code>(.*?)</code>.*?<span class="num">(\d+)</span>', page)
+    options = re.findall("<option>(.*?)</option>", page.split('id="reason"')[1].split("</select>")[0])
+    assert [r for r, _ in chart] == options
+    assert sum(int(n) for _, n in chart) == len(decisions(out))

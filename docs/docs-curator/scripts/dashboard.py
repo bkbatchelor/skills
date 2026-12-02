@@ -108,12 +108,13 @@ def render(*, an, dec, files, verdicts, conflicts, checks, sidecars, warnings, o
                group("Other exclusions", others, "info")]
 
     # reasons ------------------------------------------------------------------------
-    counts = collections.Counter(d["reason"] for d in dec.values() if d["action"] != "include")
+    # the same reasons, in the same order, as the file table's reason filter
+    counts = collections.Counter(d["reason"] for d in dec.values())
     top = max(counts.values(), default=0)
     reasons = "\n".join(
         f'<div class="bar-row"><code>{esc(r)}</code><div class="bar" aria-hidden="true"><i style="width:{100 * n / top:.1f}%"></i></div>'
         f'<span class="num">{n}</span></div>'
-        for r, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))) or '<p class="muted">none</p>'
+        for r, n in sorted(counts.items())) or '<p class="muted">none</p>'
 
     # file table ---------------------------------------------------------------------
     rows = []
