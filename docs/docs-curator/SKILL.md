@@ -3,7 +3,7 @@ name: docs-curator
 description: >-
   Use to dedupe or curate a large, read-only folder of documents. Curates Office, PDF, Markdown, text, JSON, CSV, YAML and XML files into a deduplicated Markdown tree, dropping duplicates and superseded revisions and flagging contradictions. Needs heavy-file-ingestion. Skip for one file (use heavy-file-ingestion), source code (use code-graph) or building a graph (use graphify).
 metadata:
-  version: 2.0.1
+  version: 2.1.0
   author: Brian Batchelor
   tags: [documentation, deduplication, curation]
 ---
@@ -50,7 +50,8 @@ The output folder defaults to `~/curated/<project-name>/`, where `<project-name>
    - Unique content in a superseded file goes in `unique_content`; that file also gets a copy under `_curated/historical/`.
    - If the queue item has `"decision_check": true`, it holds business requirements and ADRs. Check each requirement against the ADRs in the cluster and write `decision_checks[]` (see the schema): `conflict`, `gap`, or `cant_tell`, with verbatim quotes from both sides and the ADR's status. A superseded ADR is not binding. Do not pick a winner; report both sides. If a member has no `doc_type` but is plainly a requirement or an ADR, record it in `doc_type_guesses[]`.
 3. **Apply.** `$RUN python $SKILL/scripts/curate.py apply --source <src> --out <out>`. It builds `<out>/staging/`, writes `REPORT.md`, `decisions.jsonl` and `state.json` under `<out>/.docs-curator/`, and prints the next steps.
-4. **Report to the user:** the totals, the report path, the staging path (`<out>/staging`), anything under "Flagged but kept", "Filed under conflicting names", "Identifier collisions", the conflicts found, and the requirement-versus-ADR findings. Mention that code files are not staged. Stop there: the skill does not build a graph. If the user wants one, point to the `graphify` skill (or `knowledge-graph` for a repo they refresh regularly).
+4. **Dashboard (optional, on request).** `python3 $SKILL/scripts/dashboard.py --out <out>` writes `<out>/dashboard.html`: totals, review progress, conflicts, requirement-versus-ADR findings, collisions and a filterable file list. Standard library only, offline, read-only on the source; works after `analyze` (review progress) or `apply`.
+5. **Report to the user:** the totals, the report path, the staging path (`<out>/staging`), anything under "Flagged but kept", "Filed under conflicting names", "Identifier collisions", the conflicts found, and the requirement-versus-ADR findings. Mention that code files are not staged. Stop there: the skill does not build a graph. If the user wants one, point to the `graphify` skill (or `knowledge-graph` for a repo they refresh regularly).
 
 For a repository whose graphs are refreshed regularly, the `knowledge-graph` skill wraps this workflow in a repeatable `kg` script (gating, PHI checks, snapshots, verdict carry-forward) and runs the later graph steps. Use it when it is installed and the user is refreshing a repo's graphs.
 

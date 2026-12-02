@@ -133,6 +133,10 @@ A Markdown document's own front matter is kept, whole, under `source_front_matte
 
 Pass `--scope scope.yaml` to `analyze` or `update` to curate a short list of files and leave the rest of the folder unread. The file lists `files:`, each a `path` or a `glob`, with the `questions` it serves. Files outside the list are not hashed, opened or staged. The run writes `.docs-curator/scope.json`, which records why each file is in. Use this when you need a few documents from a repo you do not own. The knowledge-graph skill writes the scope for you from a list of questions.
 
+## Dashboard
+
+Ask Claude for a dashboard, or run `python3 scripts/dashboard.py --out <out>`. It writes `<out>/dashboard.html`, one page that works offline. The page shows the totals, which groups are reviewed, the conflicts with their quotes, the requirement and ADR findings, name collisions, and a file list you can search and sort. It reads only the output folder and needs nothing beyond Python. Run it after `analyze` to watch review progress, or after `apply` for the full picture.
+
 ## Adjusting the result
 
 Both files below are optional. They go in the output folder. Ask Claude to create them, or write them yourself. Then ask Claude to run apply again. Apply is the step that builds the curated folder from the reviews.
@@ -184,6 +188,7 @@ Claude checks the environment before it starts, and it names anything missing. A
 | [SKILL.md](SKILL.md) | The instructions Claude follows: triggers, workflow, hard rules |
 | [references/verdict-schema.md](references/verdict-schema.md) | The format of Claude's review result for each group |
 | [docs/How docs-curator works.md](<docs/How docs-curator works.md>) | A technical walkthrough of how `curate.py` works, with an architecture diagram |
+| `scripts/dashboard.py` | Writes the offline HTML dashboard for a run |
 | `scripts/`, `requirements.txt`, `docker/`, `tests/` | The code, its dependencies, the reference image, and tests for developers |
 
 For contributors: branch off `main`, use Conventional Commits (a standard format for commit messages), and update the repository's top-level `README.md` when this skill changes.
