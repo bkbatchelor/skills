@@ -65,7 +65,7 @@ The run has four steps:
 1. **Analyze.** Claude scans the folder and reads every file. It groups files that look alike. A group can hold exact duplicates, copies in different formats (a deck and its PDF export), near-identical text, revision chains (such as `v1`, `v2`, `final`, or dated copies), and files on related topics.
 2. **Classify (optional).** Turn this on with `classify_untyped`. A small, low-cost model labels each document that has no type. The label is requirement, ADR or other. Claude then runs the analysis again, so those documents join the requirement-versus-ADR check. Labels with less than 0.8 confidence are ignored.
 3. **Review.** Claude reads each group. It decides whether one document replaces another, which is called superseding it. It also decides whether any documents contradict each other. Each contradiction is quoted word for word, and the quotes are checked against the documents afterwards. Claude marks a file as superseded only when the text supports it.
-4. **Apply.** Claude builds the curated folder and a report, then gives you a summary. The skill stops there.
+4. **Apply.** Claude builds the curated folder, a report and a [dashboard](#the-dashboard), then gives you a summary with their locations. The skill stops there.
 
 > **Background (skip if you only need to run it).** The review step sends each group to a model that fits its difficulty. Sonnet and Opus are Claude models. Sonnet reviews ordinary groups. Opus reviews the harder ones: requirement-versus-ADR checks, revision chains whose order the file signals could not work out, and large groups. If a Sonnet review finds a contradiction or an unsure supersession, Opus reviews that group again. Haiku, a smaller model, is the default for the optional classify step. You can change these model names in `config.yaml`.
 >
@@ -99,7 +99,34 @@ Read `<out>/.docs-curator/REPORT.md` first. Pay the most attention to these sect
 
 The Markdown files hold text only. Layout, images and formatting in PDF, Word and Excel files are not kept. Scanned documents with no text are kept with an empty body, and the report lists them. The skill has no OCR (optical character recognition, which reads text from a picture), so it cannot read them.
 
-**The dashboard.** `<out>/.docs-curator/dashboard.html` shows the same run as a web page. Open it in a browser; it works offline. It starts with the totals and the items that need your attention, then lists the removed files and counts the files under each reason, including the reasons for keeping them, with a total. At the end is a table of every file, which you can search, filter and sort, 50 rows to a page. Unlike the report, it does not cut long lists short. It shows the latest run only. It holds quotes from your documents, so share it with the same care as the documents themselves.
+## The dashboard
+
+The dashboard shows the same results as the report, as a web page. Every apply run writes it to `<out>/.docs-curator/dashboard.html`.
+
+To open it:
+
+1. Find the dashboard path in Claude's summary.
+2. Open that file in your web browser. It works without an internet connection.
+
+The page has these parts, from top to bottom:
+
+| Part | What it shows |
+|------|---------------|
+| Totals | How many files were scanned, staged (kept), excluded, unreadable, and not ingestible (a file type the skill does not read) |
+| Needs attention | Contradictions with their quotes, requirement and ADR findings, flagged files, ID collisions, conflicting names, unreadable files, groups still waiting for review, and warnings |
+| Removed files | Duplicates, outdated files and other exclusions, with the file kept instead where there is one |
+| Reasons | How many files have each reason, for kept and excluded files, with a total |
+| All files | Every file with its action, reason, the file kept instead, and Claude's confidence where there is one |
+| Run details | Counts for the run, files that were not ingestible, and extra files written into `staging/` |
+
+In the All files table you can search, filter by action or reason, and sort by selecting a column heading. It shows 50 files to a page. If JavaScript is turned off, or you print the page, it shows every file.
+
+Keep these points in mind:
+
+- The dashboard shows the latest run only. The next apply run replaces it.
+- Unlike the report, it does not cut long lists short.
+- It holds quotes from your documents. Share it with the same care as the documents.
+- If the dashboard cannot be built, the run still finishes. You get a warning, and any older dashboard is deleted.
 
 ## Requirements versus ADRs
 
