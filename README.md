@@ -714,7 +714,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 - `README.md`: Install, usage, checks and output
 - `assets/report-template.html`: Fixed layout for the HTML report (house-style CSS, five sections, sortable tables)
 - `scripts/build-report.py`: Fills the template from one JSON data file; Python standard library only
-- `scripts/installed-targets.py`: Picks the `--installed` targets: catalog skills whose source is this repo and that agentic-library installed globally or in this project; prints targets and skipped skills with reasons as JSON; Python standard library only Run from the repo, or pass `--repo` and `--source owner/repo`, when the skill is an installed copy outside a git repo.
+- `scripts/installed-targets.py`: Picks the `--installed` targets: catalog skills whose source is this repo and that agentic-library installed globally or in this project; prints targets and skipped skills with reasons as JSON; Python standard library only. Run from the repo, or pass `--repo` and `--source owner/repo`, when the skill is an installed copy outside a git repo.
 - `scripts/local-checks.py`: Keyless context-cost estimate (listing tokens, description length, `SKILL.md` lines) and broken-reference and unknown-MCP check, as JSON; Python standard library only
 - `scripts/lib.sh`: Shared helpers that the four `tier-*` scripts source: repo detection, skill-name lookup, usage errors, and the filtered scan copy
 - `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh`: SkillEvaluator wrappers, described under [Checking the collection for duplicates](#checking-the-collection-for-duplicates) and the sections after it
