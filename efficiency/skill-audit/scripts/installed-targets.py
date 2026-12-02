@@ -11,9 +11,12 @@ Usage:
 
   --library  catalog file (default: $AGENTIC_LIBRARY_YAML, else
              ~/.agents/skills/agentic-library/library.yaml)
-  --repo     repo to audit (default: the git repo this script lives in)
-  --source   source URL prefix that marks a repo skill (default: built from the
-             repo's origin remote, e.g. https://github.com/<owner>/<repo>/blob/)
+  --repo     repo to audit (default: the git repo this script lives in; when the
+             script runs from an installed copy outside any repo, the git repo
+             of the current directory)
+  --source   source that marks a repo skill: a URL prefix, or owner/repo
+             (default: built from the repo's origin remote, e.g.
+             https://github.com/<owner>/<repo>/blob/)
 
 Prints one JSON document to stdout: targets (name, path, installed scopes) and
 skipped (name or path, reason). Reads files only; never edits anything.
@@ -92,10 +95,28 @@ def repo_skill_paths(repo):
     return found
 
 
+def find_repo(start):
+    """Nearest folder at or above start that holds .git, else None."""
+    d = start
+    while True:
+        if os.path.exists(os.path.join(d, ".git")):
+            return d
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+
+def git_toplevel(cwd):
+    try:
+        out = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out or None
+
+
 def main(argv):
-    repo = os.path.dirname(os.path.realpath(__file__))
-    while not os.path.exists(os.path.join(repo, ".git")) and os.path.dirname(repo) != repo:
-        repo = os.path.dirname(repo)
+    repo = find_repo(os.path.dirname(os.path.realpath(__file__))) or git_toplevel(os.getcwd())
     library = os.environ.get("AGENTIC_LIBRARY_YAML") or DEFAULT_LIBRARY
     prefix = None
     it = iter(argv)
@@ -114,6 +135,11 @@ def main(argv):
             repo = os.path.abspath(v)
         else:
             prefix = v
+    if not repo:
+        fail("this script is not inside a git repo and the current directory is not "
+             "one either; run it from the repo or pass --repo")
+    if prefix and re.fullmatch(r"[\w.-]+/[\w.-]+", prefix):
+        prefix = f"https://github.com/{prefix}/blob/"
     library = os.path.expanduser(library)
     if not os.path.isfile(library):
         fail(f"agentic-library catalog not found at {library}; "

@@ -57,7 +57,7 @@ efficiency/skill-audit/scripts/tier-1-validation-check.sh generate-readme
 efficiency/skill-audit/scripts/tier-2-context-optimization-check.sh --all
 efficiency/skill-audit/scripts/tier-2-similarity-check.sh
 python3 -I efficiency/skill-audit/scripts/local-checks.py --all
-python3 -I efficiency/skill-audit/scripts/installed-targets.py   # targets for --installed, as JSON
+python3 -I efficiency/skill-audit/scripts/installed-targets.py   # targets for --installed, as JSON   # run from the repo when using an installed copy, or add --repo DIR --source owner/repo
 ```
 
 ## Requirements
