@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>docs-curator dashboard</title>
+<style>
+/* ===== TOKENS: keep identical to SKILL.md ===== */
+:root {
+  --font-sans: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-sm: 0.875rem; --fs-base: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.75rem; --fs-2xl: 2.5rem;
+  --lh-body: 1.6; --lh-tight: 1.2;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 64px;
+  --radius: 10px; --radius-sm: 6px;
+  --w-prose: 72ch; --w-wide: 1100px;
+  --bg: #0b1220; --surface: #121a2b; --surface-2: #19233a; --border: #26324a;
+  --text: #e6ebf5; --muted: #93a0b8;
+  --accent: #2dd4bf; --accent-ink: #04201c;
+  --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --info: #60a5fa;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f7; --border: #d8e0ea;
+    --text: #0f172a; --muted: #536179;
+    --accent: #0f766e; --accent-ink: #ffffff;
+    --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --info: #1d4ed8;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f7; --border: #d8e0ea;
+  --text: #0f172a; --muted: #536179;
+  --accent: #0f766e; --accent-ink: #ffffff;
+  --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --info: #1d4ed8;
+}
+
+/* ===== BASE ===== */
+* { box-sizing: border-box; }
+html { color-scheme: dark light; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-base)/var(--lh-body) var(--font-sans); }
+.page { max-width: var(--w-wide); margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); }
+@media (min-width: 720px) { .page { padding-inline: var(--s5); } }
+h1, h2, h3 { line-height: var(--lh-tight); letter-spacing: -0.01em; margin: var(--s6) 0 var(--s3); }
+h1 { font-size: var(--fs-xl); margin-top: 0; }
+@media (min-width: 720px) { h1 { font-size: var(--fs-2xl); } }
+h2 { font-size: var(--fs-lg); }
+h3 { font-size: var(--fs-base); }
+p, ul, ol { max-width: var(--w-prose); margin: 0 0 var(--s4); }
+a { color: var(--accent); }
+code, pre, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--surface-2); padding: 1px var(--s2); border-radius: var(--radius-sm); }
+pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4); overflow-x: auto; margin: 0 0 var(--s4); }
+pre code { background: none; padding: 0; }
+.muted { color: var(--muted); }
+
+/* ===== COMPONENTS ===== */
+.top { display: flex; justify-content: space-between; align-items: start; gap: var(--s4); }
+.meta { color: var(--muted); font-size: var(--fs-sm); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4) var(--s5); margin: 0 0 var(--s4); }
+.card > :last-child { margin-bottom: 0; }
+.tldr { border-left: 3px solid var(--accent); }
+.callout { border-left: 3px solid var(--info); }
+.callout.warn { border-left-color: var(--warn); }
+.callout.bad { border-left-color: var(--bad); }
+.chip { display: inline-block; font-size: var(--fs-sm); padding: 0 var(--s2); border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+.chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); } .chip.info { color: var(--info); }
+button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--s1) var(--s3); cursor: pointer; transition: border-color 150ms; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* table / comparison */
+.scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 0 0 var(--s4); }
+table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+th, td { text-align: left; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--surface-2); }
+tbody th { position: sticky; left: 0; background: var(--surface); font-weight: 600; }
+tr:last-child > * { border-bottom: 0; }
+th.pick, td.pick { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+td.num { font-family: var(--font-mono); text-align: right; }
+th[data-sort] { cursor: pointer; }
+
+/* dashboard */
+.grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0 0 var(--s4); }
+.tile { margin: 0; }
+.tile .label { color: var(--muted); font-size: var(--fs-sm); }
+.tile .value { font: 600 var(--fs-xl)/var(--lh-tight) var(--font-mono); margin: var(--s1) 0; }
+.page, .meta span { overflow-wrap: anywhere; }
+#theme { white-space: nowrap; overflow-wrap: normal; flex-shrink: 0; }
+.items { max-width: none; padding-left: var(--s5); }
+.items li { margin-bottom: var(--s2); }
+blockquote { margin: var(--s1) 0; padding-left: var(--s3); border-left: 2px solid var(--border); white-space: pre-wrap; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 14rem) 1fr 4rem; gap: var(--s3); align-items: center; margin-bottom: var(--s2); }
+.bar { height: 10px; background: var(--surface-2); border-radius: var(--radius-sm); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.bar-row .num { font-family: var(--font-mono); text-align: right; }
+.bar-row.total { border-top: 1px solid var(--border); padding-top: var(--s2); }
+
+/* file table */
+.controls, .pager { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-bottom: var(--s3); }
+.controls[hidden], .pager[hidden] { display: none; }
+input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--s1) var(--s3); max-width: 100%; }
+#files { min-width: 640px; }
+#files { overflow-wrap: normal; }
+#files td:first-child, #files td:nth-child(4) { overflow-wrap: anywhere; min-width: 12rem; }
+th button { border: 0; background: none; padding: 0; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+tr.off { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  :root, :root[data-theme] { --bg: #fff; --surface: #fff; --surface-2: #f3f4f6; --border: #d1d5db; --text: #111; --muted: #555; --accent: #0f766e; --warn: #b45309; --bad: #b91c1c; --ok: #15803d; --info: #1d4ed8; }
+  #theme, .controls, .pager { display: none; }
+  tr.off { display: table-row; }
+  .tile, tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+  <div class="top">
+    <h1>docs-curator dashboard</h1>
+    <button id="theme" type="button" aria-label="Toggle theme">Theme</button>
+  </div>
+  <p class="meta">{{META}}</p>
+</header>
+<section class="grid" aria-label="Totals">{{TILES}}</section>
+<section>
+  <h2>Needs attention</h2>
+{{ATTENTION}}
+</section>
+<section>
+  <h2>Removed files</h2>
+{{REMOVED}}
+</section>
+<section>
+  <h2>Reasons</h2>
+{{REASONS}}
+</section>
+<section>
+  <h2>All files</h2>
+  <div class="controls" hidden>
+    <input id="q" type="search" placeholder="Search files" aria-label="Search files">
+    <select id="action" aria-label="Filter by action"><option value="">All actions</option>{{ACTIONS}}</select>
+    <select id="reason" aria-label="Filter by reason"><option value="">All reasons</option>{{REASON_OPTIONS}}</select>
+  </div>
+  <div class="scroll"><table id="files">
+    <thead><tr><th>Path</th><th>Action</th><th>Reason</th><th>Kept instead</th><th>Confidence</th></tr></thead>
+    <tbody>
+{{ROWS}}
+    </tbody>
+  </table></div>
+  <div class="pager" hidden>
+    <button id="prev" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+    <span id="status" class="muted" role="status"></span>
+  </div>
+</section>
+<section>
+  <h2>Run details</h2>
+{{DETAILS}}
+</section>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+
+  var PAGE_SIZE = 50, page = 0;
+  var table = document.getElementById("files"), body = table.tBodies[0];
+  var rows = Array.prototype.slice.call(body.rows);
+  var q = document.getElementById("q"), action = document.getElementById("action"), reason = document.getElementById("reason");
+  var prev = document.getElementById("prev"), next = document.getElementById("next"), status = document.getElementById("status");
+
+  function show() {
+    var needle = q.value.toLowerCase();
+    var hits = rows.filter(function (r) {
+      return (!action.value || r.cells[1].textContent === action.value) &&
+        (!reason.value || r.cells[2].textContent === reason.value) &&
+        (!needle || r.textContent.toLowerCase().indexOf(needle) !== -1);
+    });
+    var pages = Math.max(1, Math.ceil(hits.length / PAGE_SIZE));
+    page = Math.min(page, pages - 1);
+    rows.forEach(function (r) { r.classList.add("off"); });
+    hits.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach(function (r) { r.classList.remove("off"); });
+    prev.disabled = page === 0;
+    next.disabled = page === pages - 1;
+    status.textContent = "Page " + (page + 1) + " of " + pages + ", " + hits.length + " of " + rows.length + " files";
+  }
+  function restart() { page = 0; show(); }
+
+  q.addEventListener("input", restart);
+  action.addEventListener("change", restart);
+  reason.addEventListener("change", restart);
+  prev.addEventListener("click", function () { page -= 1; show(); });
+  next.addEventListener("click", function () { page += 1; show(); });
+  Array.prototype.forEach.call(table.tHead.rows[0].cells, function (th, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = th.textContent;
+    th.textContent = "";
+    th.appendChild(b);
+    b.addEventListener("click", function () {
+      var dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+      Array.prototype.forEach.call(th.parentNode.cells, function (c) { c.removeAttribute("aria-sort"); });
+      th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
+      rows.sort(function (a, b) {
+        return dir * a.cells[i].textContent.localeCompare(b.cells[i].textContent, undefined, { numeric: true });
+      });
+      rows.forEach(function (r) { body.appendChild(r); });
+      restart();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".controls, .pager"), function (el) { el.hidden = false; });
+  show();
+})();
+</script>
+</body>
+</html>

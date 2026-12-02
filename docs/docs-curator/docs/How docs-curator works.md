@@ -43,7 +43,7 @@ flowchart TD
         B2["decide()<br/>apply the precedence rules"]
         B3["Write staging<br/>Markdown with front matter<br/>decks as one .md with notes"]
         B4["Write sidecars<br/>historical copies and CONFLICTS.md"]
-        B5["REPORT.md, decisions.jsonl, state.json"]
+        B5["REPORT.md, dashboard.html,<br/>decisions.jsonl, state.json"]
         B1 --> B2 --> B3 --> B4 --> B5
     end
 
@@ -75,7 +75,7 @@ The OUT folder holds these files and folders:
 - `analysis.json`: the full analysis.
 - `work/queue` and `work/verdicts`: the hand-off to the agent. `work/routing.json` groups the queued clusters by model.
 - `work/classify/queue` and `work/classify/labels`: the hand-off for the optional classifier.
-- `state.json`, `changes.json`, `decisions.jsonl`, `REPORT.md`, and `pdf/<sha>.pdf`.
+- `state.json`, `changes.json`, `decisions.jsonl`, `REPORT.md`, `dashboard.html`, and `pdf/<sha>.pdf`.
 - `staging/`.
 
 ## 2. `analyze`
@@ -360,6 +360,7 @@ The pattern is cautious. Removing a file needs strong evidence. Any file where t
   - `decisions.jsonl` is a JSON Lines file. JSON Lines means one JSON record per line. It has one line per file. Each line holds `run_id`, the action, the reason, `kept_instead`, the evidence, and the confidence.
   - `REPORT.md` is written by `build_report`.
   - `state.json` holds the counts.
+  - `dashboard.html` is written by `dashboard.py`, which fills `dashboard_template.html`. It gets the same data as `build_report`, so the two agree, and it does not cut lists short. All text from the documents is escaped, so it cannot run as code. The page loads nothing from the network. The file table holds every row and shows 50 per page; without JavaScript, or when printed, it shows them all. If building it fails, `apply` warns, deletes any older dashboard, and still succeeds.
 
   At the end, `apply` prints the staging path.
 
