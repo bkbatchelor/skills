@@ -3,7 +3,7 @@ name: commit-changes
 description: >-
   Use only when the user explicitly asks to commit, including `git commit -a`. Commits all changes (--staged: only what is staged; --split: several commits after approval) with a conventional message (Type(Scope): Summary). Never trigger proactively or after finishing work. Not for amending, pushing or opening a PR (use commit-commands:commit-push-pr).
 metadata:
-  version: 2.0.0
+  version: 2.0.1
   author: Brian Batchelor
   tags: [git, commit, conventional-commits]
 ---
@@ -170,9 +170,13 @@ Run every command from the repository root (`git rev-parse --show-toplevel`).
 ```bash
 git status --porcelain --untracked-files=all
 git ls-files -u
-git rev-parse -q --verify MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD
+for h in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
+  git rev-parse -q --verify "$h" >/dev/null && echo "$h"
+done
 ls -d "$(git rev-parse --git-path rebase-merge)" "$(git rev-parse --git-path rebase-apply)" 2>/dev/null
 ```
+
+Check each name separately: `git rev-parse --verify` accepts only one at a time.
 
 Report and stop if there are conflicts, if a merge, rebase, cherry-pick or revert is in progress, or if there is nothing to commit. With `--staged`, "nothing to commit" means `git diff --cached --quiet` exits 0.
 
@@ -189,7 +193,7 @@ Before staging or committing, look at the files that are about to go in (`--stag
 - looks like a secret (`.env`, private keys, `credentials.json`, tokens inside the content)
 - is new and unexpectedly large (over 5 MB) or an unexpected binary
 
-If the user says to leave a file out, unstage it with `git restore --staged -- <path>` if it is staged (with `--staged`, ask first), and exclude it in step 4.
+If the user says to leave a file out, unstage it if it is staged (with `--staged`, ask first), and exclude it in step 4. Unstage with `git restore --staged -- <path>`, or `git rm --cached -f -- <path>` in a repository with no commits yet. Both keep the working file.
 
 ### 4. Stage
 
@@ -218,7 +222,7 @@ Afterwards, list the commits made and the files in each.
 
 ### Plan
 
-1. List the files: `git diff --cached --name-status --no-renames`
+1. List the files: `git -c core.quotePath=false diff --cached --name-status --no-renames`. If a path is still shown in double quotes (it contains a quote, backslash, tab or newline), report it and stop before changing the stage.
 2. Group them by purpose: one feature or fix per commit, with its tests and docs.
 3. Order the commits so that changes others depend on come first.
 4. Use whole files only. Each file goes into exactly one commit. A file with mixed changes goes with its main purpose; say so in the plan.
@@ -231,7 +235,10 @@ Save the staged content as a snapshot first. Each commit takes its files from th
 
 ```bash
 git write-tree          # prints the snapshot ID; keep it as <snapshot>
+git -c core.quotePath=false diff --name-only --diff-filter=A   # keep as <intent-to-add>
 ```
+
+The second command lists files marked with `git add -N`. They are not in the snapshot, and emptying the stage removes the mark.
 
 Then, for each commit in the plan:
 
@@ -245,7 +252,13 @@ In a repository with no commits yet, use `git read-tree --empty` in place of `gi
 
 Do not use `git add` inside this loop: it would pull in unstaged edits.
 
-### If a commit fails
+After the last commit, if `<intent-to-add>` is not empty, mark those files again:
+
+```bash
+git --literal-pathspecs add -N -- <intent-to-add>
+```
+
+### If a commit or restore fails
 
 Stop. Keep the commits already made. Put the files not yet committed back on the stage:
 
@@ -253,7 +266,7 @@ Stop. Keep the commits already made. Put the files not yet committed back on the
 git --literal-pathspecs restore --staged --source=<snapshot> -- <remaining files>
 ```
 
-Report the error and what is left.
+Then mark any `<intent-to-add>` files again, as above. Report the error and what is left.
 
 ## Constraints
 
