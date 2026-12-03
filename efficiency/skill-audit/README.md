@@ -18,7 +18,7 @@ Then ask Claude:
 
 ```text
 /skill-audit generate-readme                          # one skill
-/skill-audit generate-readme commit-staged-changes    # several skills
+/skill-audit generate-readme commit-changes    # several skills
 /skill-audit --all                                    # every skill in the repo
 /skill-audit --installed                              # repo skills installed by agentic-library
 ```
