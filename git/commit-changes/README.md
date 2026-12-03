@@ -18,7 +18,15 @@ It asks before it continues if:
 - you staged only part of your changes and did not use `--staged`
 - a file looks like a secret, or a new file is unexpectedly large or binary
 
+It stops without committing if there are conflicts, or if a merge, rebase, cherry-pick or revert is unfinished. A merge or rebase combines work from two lines of history. A cherry-pick copies a commit from one line to another, and a revert undoes a commit.
+
+## Splitting
+
 Splitting works on whole files. It cannot put parts of one file into different commits.
+
+If one of the commits fails, it stops. The commits already made are kept, and the remaining files are staged again.
+
+Some repositories have hooks (scripts that git runs at set points, such as during a commit) that change files for you. After a failed split, the staged copy of such a file can undo the hook's change, for example by putting back an old version number. The skill names these files so you can check them before you commit.
 
 ## Triggers
 
@@ -42,4 +50,4 @@ ln -s ~/Projects/skills/git/commit-changes ~/.claude/skills/commit-changes
 
 | Path | Purpose |
 |------|---------|
-| `SKILL.md` | The instructions: options, commit message rules, workflow, splitting, limits, and how it handles repository hooks (scripts that git runs at set points, such as before a commit) |
+| `SKILL.md` | The instructions: options, commit message rules, workflow, splitting, limits, and how it handles repository hooks |
