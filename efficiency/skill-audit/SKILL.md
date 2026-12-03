@@ -3,7 +3,7 @@ name: skill-audit
 description: >-
   Use when the user asks to audit skills or harness config, check skill integrity, or cut skill context cost. Read-only audit of agent skills and harness config ending in one HTML report: skill loading, structure, broken references, duplicates, listing token cost, settings, CLAUDE.md, hooks, MCP servers and permissions, ranked fixes. Skip for fixing findings (it never edits) or benchmarking answers (use kg-benchmark).
 metadata:
-  version: 1.4.3
+  version: 1.4.4
   author: Brian Batchelor
   tags: [audit, skills, config, token-cost]
 ---
@@ -19,7 +19,7 @@ Accept names or paths, as the scripts do (`generate-readme`, `docs/generate-read
 | Mode | Invocation |
 |------|------------|
 | Single | `/skill-audit generate-readme` |
-| Multiple | `/skill-audit generate-readme commit-staged-changes` |
+| Multiple | `/skill-audit generate-readme commit-changes` |
 | All | `/skill-audit --all` (every folder in the repo that holds a `SKILL.md`) |
 | Installed | `/skill-audit --installed` (repo skills in the agentic-library catalog that are installed) |
 

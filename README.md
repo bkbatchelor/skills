@@ -63,7 +63,7 @@ skills/
 │   └── bump-version.sh           # Version bump logic and manual bumps
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
-│   └── commit-staged-changes/    # Git commit skill
+│   └── commit-changes/           # Git commit skill
 │       ├── SKILL.md              # Skill definition, with the commit message rules
 │       └── README.md             # Install and usage
 ├── docs/                     # Documentation skills
@@ -270,7 +270,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 
 | Skill | Version | Description | Key Files |
 |-------|---------|-------------|-----------|
-| commit-staged-changes | 1.0.9 | Commits staged changes using conventional commit format | `SKILL.md`, `README.md` |
+| commit-changes | 2.0.0 | Commits all changes, or only staged ones, using conventional commit format, optionally split into several commits | `SKILL.md`, `README.md` |
 | generate-readme | 1.1.3 | Generates or updates README files at three fidelity levels, verifying commands and diagrams against the repo | `SKILL.md`, `README.md`, `references/basic-level-template.md`, `references/standard-level-template.md`, `references/advance-level-template.md` |
 | goal-prompt-generator | 1.0.9 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
 | current-info-search | 1.1.1 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
@@ -285,7 +285,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | mermaid-to-image | 1.2.4 | Renders Mermaid diagrams to validated SVG, PNG, or PDF files, with an optional modern Archify-style look (rounded frame, background canvases), using mermaid-cli | `SKILL.md`, `README.md`, `references/troubleshooting.md`, `scripts/render.sh`, `styles/modern-{dark,light}.json`, `styles/canvases.json` |
 | markdown-pdf | 1.0.7 | Converts Markdown to PDF, HTML, PNG or JPEG with the feature set of the VS Code extension Markdown PDF: highlighting, emoji, task lists, containers, includes, KaTeX math, locally drawn Mermaid, front matter, custom CSS, page size, margins, header and footer templates, clip and quality, raw-HTML sanitizing | `SKILL.md`, `README.md`, `package.json`, `package-lock.json`, `scripts/convert.sh`, `scripts/convert.mjs`, `styles/default.css`, `tests/convert.test.mjs` |
 | token-saver | 1.1.1 | Keeps the rest of a job cheap: local code before a model, bounded passage search, one accepted result to revise from, minimal tools, answers sized to the request | `SKILL.md`, `README.md`, `scripts/tokensaver.py` |
-| skill-audit | 1.4.3 | Read-only audit of one, several, all or agentic-library-installed skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/installed-targets.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
+| skill-audit | 1.4.4 | Read-only audit of one, several, all or agentic-library-installed skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/installed-targets.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
 | testing-runbook-creator | 1.1.2 | Keeps a repo-local testing runbook (`docs/testing-runbook.md` by default): read before any testing, record discoveries as you go, fix the entry when reality differs; entries hold steps, safe vs destructive actions, seed, cleanup and exact verification commands | `SKILL.md`, `README.md` |
 | page-testing-memory | 1.1.2 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
 | browser-qa | 1.0.2 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
@@ -298,20 +298,29 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 
 ### Skill Details
 
-#### commit-staged-changes
+#### commit-changes
 
 ---
 
-Commits only staged changes using a specific commit message template. Never stages new files or modifies the working directory.
+Commits all changes using a specific commit message template. Options limit the commit to staged content or split the work into several commits.
 
 **Key Components:**
-- `SKILL.md`: Skill definition with the commit message rules, commit types, examples and workflow
+- `SKILL.md`: Skill definition with the options, commit message rules, commit types, examples and workflow
+- `README.md`: Plain-English guide and install steps
+
+**Requirements:** git 2.23 or later
 
 **Features:**
 - Enforces Conventional Commits format
-- Supports type/scope/summary format
 - Validates subject line rules (uppercase, imperative mood, no period)
-- Never runs `git add` or `git commit -a`
+- Asks before overriding a partial stage, or committing likely secrets or large files
+- Never pushes, amends or uses `--no-verify`
+
+**Usage:**
+- `/commit-changes`: one commit with all changes
+- `/commit-changes --staged`: only staged changes
+- `/commit-changes --split`: several commits, after you approve the plan
+- `/commit-changes --staged --split`: several commits from staged content only
 
 #### generate-readme
 
@@ -743,7 +752,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 
 ```text
 /skill-audit generate-readme
-/skill-audit generate-readme commit-staged-changes
+/skill-audit generate-readme commit-changes
 /skill-audit --all
 /skill-audit --installed
 ```
@@ -972,7 +981,7 @@ Examples:
 ```
 feat(skill): Add new skill for code review
 docs(skill): Update generate-readme documentation
-fix(skill): Resolve commit-staged-changes validation
+fix(skill): Resolve commit-changes validation
 ```
 
 The `commit-msg` hook rejects messages that don't match this format: a known type, optional lowercase scope, capitalized summary, no trailing period, and a subject of at most 50 characters.
