@@ -3,7 +3,7 @@ name: commit-changes
 description: >-
   Use only when the user explicitly asks to commit, including `git commit -a`. Commits all changes (--staged: only what is staged; --split: several commits after approval) with a conventional message (Type(Scope): Summary). Never trigger proactively or after finishing work. Not for amending, pushing or opening a PR (use commit-commands:commit-push-pr).
 metadata:
-  version: 2.0.2
+  version: 2.0.3
   author: Brian Batchelor
   tags: [git, commit, conventional-commits]
 ---
@@ -173,10 +173,10 @@ git ls-files -u
 for h in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
   git rev-parse -q --verify "$h" >/dev/null && echo "$h"
 done
-ls -d "$(git rev-parse --git-path rebase-merge)" "$(git rev-parse --git-path rebase-apply)" 2>/dev/null
+ls -d "$(git rev-parse --git-path rebase-merge)" "$(git rev-parse --git-path rebase-apply)" "$(git rev-parse --git-path sequencer)" 2>/dev/null
 ```
 
-Check each name separately: `git rev-parse --verify` accepts only one at a time. A rebase is detected by its folder, not by `REBASE_HEAD`, which can remain after the rebase ends.
+Check each name separately: `git rev-parse --verify` accepts only one at a time. A rebase is detected by its folder, not by `REBASE_HEAD`, which can remain after the rebase ends. A `sequencer` folder means a cherry-pick or revert of several commits is unfinished, even without its `_HEAD`.
 
 Report and stop if there are conflicts, if a merge, rebase, cherry-pick or revert is in progress, or if there is nothing to commit. With `--staged`, "nothing to commit" means `git diff --cached --quiet` exits 0.
 
@@ -235,6 +235,7 @@ Save the staged content as a snapshot first. Each commit takes its files from th
 
 ```bash
 git write-tree          # prints the snapshot ID; keep it as <snapshot>
+git rev-parse -q --verify HEAD   # keep as <start>; prints nothing if there are no commits yet
 git -c core.quotePath=false diff --no-renames --name-only --diff-filter=A   # keep as <intent-to-add>
 ```
 
@@ -266,13 +267,24 @@ Stop. Keep the commits already made. Put the files not yet committed back on the
 git --literal-pathspecs restore --staged --source=<snapshot> -- <remaining files>
 ```
 
-If that command fails too, put the whole snapshot back instead, and tell the user to check what is staged, because this can also stage a reversal of changes a hook made:
+If that command fails too, put the whole snapshot back instead:
 
 ```bash
 git read-tree <snapshot>
 ```
 
-Then mark any `<intent-to-add>` files again, as above. Report the error and what is left.
+Then mark any `<intent-to-add>` files again, as above.
+
+Either restore can stage a reversal of changes that a hook made during the earlier commits, such as an old version number. Check the files those commits touched:
+
+```bash
+git -c core.quotePath=false log --format= --name-only <start>..HEAD
+git --literal-pathspecs diff --cached -- <those files>
+```
+
+If there were no commits before this run, use `HEAD` in place of `<start>..HEAD`. If no commit was made, skip this check: with no files listed, `diff` would show everything.
+
+Report the error and what is left. If the second command shows anything, name those files and tell the user that their staged content undoes a hook's change, so they should check it before committing.
 
 ## Constraints
 
