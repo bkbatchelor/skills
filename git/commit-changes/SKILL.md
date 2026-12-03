@@ -3,7 +3,7 @@ name: commit-changes
 description: >-
   Use only when the user explicitly asks to commit, including `git commit -a`. Commits all changes (--staged: only what is staged; --split: several commits after approval) with a conventional message (Type(Scope): Summary). Never trigger proactively or after finishing work. Not for amending, pushing or opening a PR (use commit-commands:commit-push-pr).
 metadata:
-  version: 2.0.1
+  version: 2.0.2
   author: Brian Batchelor
   tags: [git, commit, conventional-commits]
 ---
@@ -170,13 +170,13 @@ Run every command from the repository root (`git rev-parse --show-toplevel`).
 ```bash
 git status --porcelain --untracked-files=all
 git ls-files -u
-for h in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
+for h in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
   git rev-parse -q --verify "$h" >/dev/null && echo "$h"
 done
 ls -d "$(git rev-parse --git-path rebase-merge)" "$(git rev-parse --git-path rebase-apply)" 2>/dev/null
 ```
 
-Check each name separately: `git rev-parse --verify` accepts only one at a time.
+Check each name separately: `git rev-parse --verify` accepts only one at a time. A rebase is detected by its folder, not by `REBASE_HEAD`, which can remain after the rebase ends.
 
 Report and stop if there are conflicts, if a merge, rebase, cherry-pick or revert is in progress, or if there is nothing to commit. With `--staged`, "nothing to commit" means `git diff --cached --quiet` exits 0.
 
@@ -235,7 +235,7 @@ Save the staged content as a snapshot first. Each commit takes its files from th
 
 ```bash
 git write-tree          # prints the snapshot ID; keep it as <snapshot>
-git -c core.quotePath=false diff --name-only --diff-filter=A   # keep as <intent-to-add>
+git -c core.quotePath=false diff --no-renames --name-only --diff-filter=A   # keep as <intent-to-add>
 ```
 
 The second command lists files marked with `git add -N`. They are not in the snapshot, and emptying the stage removes the mark.
@@ -264,6 +264,12 @@ Stop. Keep the commits already made. Put the files not yet committed back on the
 
 ```bash
 git --literal-pathspecs restore --staged --source=<snapshot> -- <remaining files>
+```
+
+If that command fails too, put the whole snapshot back instead, and tell the user to check what is staged, because this can also stage a reversal of changes a hook made:
+
+```bash
+git read-tree <snapshot>
 ```
 
 Then mark any `<intent-to-add>` files again, as above. Report the error and what is left.
