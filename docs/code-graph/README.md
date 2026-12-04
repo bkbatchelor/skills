@@ -2,6 +2,12 @@
 
 Answers questions about code with [codegraph](https://github.com/colbymchenry/codegraph). Codegraph builds an index, which is a stored map of the code's functions, files and calls. The skill also checks a code change against the design records that limit it. Design records are architecture decision records (ADRs), which are short documents that record a design choice and why it was made, and other design docs.
 
+## Intro video
+
+A 2 minute 13 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/dd003540-cce6-4591-8fc8-bb8818ae0fcc
+
 ## What it does
 
 - **Setup check:** confirms that codegraph is installed and that the repo has an index. It never installs codegraph. It runs `codegraph init`, which builds the index, only when you say yes.
