@@ -4,6 +4,10 @@ Measures whether a knowledge graph, curated documents, or a change to your agent
 
 It is the test that the [knowledge-graph](../knowledge-graph/README.md) skill's best practice refers to. Run it before you decide whether a docs graph is worth rebuilding, or before you change the instructions your agents follow.
 
+## Intro video
+
+https://github.com/user-attachments/assets/c74d4a16-b656-4b58-aabb-1b140ccc5db3
+
 ## What it does
 
 - **Runs each question as a fresh agent session** in several setups, called arms. An arm is one combination of sources and instructions, such as "repo files only" or "curated text plus the code graph". Each session answers one question and ends, so no session sees another's work.
