@@ -2,6 +2,12 @@
 
 Turns dense or visual output into one web page file. You open the file in a browser. The output can be a plan, report, research explainer, review summary, comparison, timeline, diagram, walkthrough or dashboard. The page uses one fixed look, called the house style. The chat then gets a short summary and the file path, instead of a long reply.
 
+## Intro video
+
+A 2 minute 15 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/8653e993-2014-4cc0-8012-197095b369a6
+
 ## Triggers
 
 It makes the page when you ask for one of the outputs above. It offers one in a single line when an answer would run past about 40 lines or hold a table wider than 3 columns. It skips short answers, code edits, and requests for another file type. `SKILL.md` has the full list.
