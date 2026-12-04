@@ -269,7 +269,7 @@ Checking for changes, refreshing and pruning a scope (`kg external status`, `bui
 
 Never rebuild that graph, run `--update` on it, or write to it from this repo.
 
-**Background (skip if you only need the steps).** An entry can have an optional `mapper` script in the curated folder. The mapper gets `KG_SOURCE`, `KG_RELATED_PATH`, `KG_RELATED_NAME` and `KG_OUT` in its environment. `kg apply` runs it.
+**Background (skip if you only need the steps).** An entry can have an optional `mapper` script in the curated folder. The mapper gets `KG_SOURCE`, `KG_RELATED_PATH`, `KG_RELATED_NAME` and `KG_OUT` in its environment. Of your other environment variables it inherits only `PATH`, `HOME`, `TMPDIR` and the locale ones (`LANG`, `LANGUAGE`, `LC_*`), so API keys are not passed on. It is not sandboxed: it can read and write whatever your user account can. `kg apply` runs it.
 
 ## 6. Query priority
 

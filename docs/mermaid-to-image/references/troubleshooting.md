@@ -47,7 +47,7 @@ When you can't see the error, cut the diagram in half and re-render each half un
 
 | Message | Fix |
 |---------|-----|
-| `Failed to launch the browser process` / `No usable sandbox!` | Run with `MERMAID_NO_SANDBOX=1` (the script does this automatically as root). This is common in containers and on Ubuntu 23.10+ with AppArmor's user-namespace restriction. |
+| `Failed to launch the browser process` / `No usable sandbox!` | Run with `MERMAID_NO_SANDBOX=1` (the script does this automatically as root). A puppeteer config passed with `-p` reaches only `mmdc`, not the direct Chrome calls that make styled PDF and PNG files, so those need the variable. This is common in containers and on Ubuntu 23.10+ with AppArmor's user-namespace restriction. |
 | `Could not find Chrome (ver. ...)` | No system browser was found and puppeteer's download was skipped or failed. Install Chromium with the system package manager (ask the user first), or set `PUPPETEER_EXECUTABLE_PATH=/path/to/chrome`. |
 | `npx` hangs or fails offline | The first run needs the npm registry. Install once with `npm i -g @mermaid-js/mermaid-cli@12.0.0` (ask first) so that `mmdc` is on `PATH`, or use the Docker image below. |
 | Shared-library errors such as `libnss3.so`, `libatk-1.0.so` | Puppeteer's Chrome is missing system libraries. Using the distro's `chromium` package avoids this. |

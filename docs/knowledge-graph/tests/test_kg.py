@@ -450,6 +450,20 @@ def test_carry_forward_subset_below_threshold(env):
     assert kg.review_state(ctx)["needs_verdict"] == []
 
 
+def test_mapper_gets_only_allowlisted_env(env, monkeypatch):
+    (env.out / "map.py").write_text(
+        "import json, os\nfrom pathlib import Path\n"
+        "Path(os.environ['KG_OUT'], 'env.json').write_text(json.dumps(dict(os.environ)))\n")
+    monkeypatch.setenv("SOME_API_KEY", "secret")
+    monkeypatch.setenv("LC_TIME", "C")
+    kg.run_mapper(env.ctx(), {"name": "other", "path": str(env.repo), "mapper": "map.py"})
+    seen = kg.read_json(env.out / "env.json")
+    assert "SOME_API_KEY" not in seen and "KG_CURATED_ROOT" not in seen
+    assert seen["LC_TIME"] == "C" and seen["PATH"] and seen["HOME"]
+    assert seen["KG_SOURCE"] == str(env.ctx().repo) and seen["KG_RELATED_NAME"] == "other"
+    assert seen["KG_RELATED_PATH"] == str(env.repo) and seen["KG_OUT"] == str(env.ctx().out)
+
+
 def test_readme_example_kg_yaml_is_valid():
     import re
     import yaml

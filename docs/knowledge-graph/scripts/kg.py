@@ -1096,6 +1096,10 @@ def cmd_apply(args, ctx=None):
     return 0
 
 
+# The only variables a mapper inherits (plus LC_* and the KG_* ones), so API keys are not passed on.
+MAPPER_ENV = ("PATH", "HOME", "LANG", "LANGUAGE", "TMPDIR")
+
+
 def run_mapper(ctx, repo, skip=False):
     if not repo.get("mapper"):
         return
@@ -1110,9 +1114,10 @@ def run_mapper(ctx, repo, skip=False):
     if not rpath.is_dir():
         warn(f"related repo {repo['name']}: {rpath} not found; mapper skipped")
         return
-    env = {**os.environ, "KG_SOURCE": str(ctx.repo), "KG_RELATED_NAME": repo["name"],
-           "KG_RELATED_PATH": str(rpath), "KG_OUT": str(ctx.out)}
-    print(f"related: running {script.name} for {repo['name']} (read-only on both repos)")
+    env = {k: v for k, v in os.environ.items() if k in MAPPER_ENV or k.startswith("LC_")}
+    env.update(KG_SOURCE=str(ctx.repo), KG_RELATED_NAME=repo["name"],
+               KG_RELATED_PATH=str(rpath), KG_OUT=str(ctx.out))
+    print(f"related: running {script.name} for {repo['name']} (reduced environment, not sandboxed)")
     run([sys.executable, "-I", script], cwd=ctx.out, env=env)
 
 
