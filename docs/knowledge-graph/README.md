@@ -7,6 +7,10 @@ Runs a repeatable process that keeps two knowledge graphs for a repository (repo
 
 `kg` is a script that runs every routine step. It includes the workarounds that people used to do by hand. The skill handles the steps that need judgment. It always asks you before it spends tokens, the units of text that AI models read and write. You pay for them.
 
+## Intro video
+
+https://github.com/user-attachments/assets/be91b663-0ee4-4b26-ac03-2366fe385901
+
 ## What kg does for you
 
 kg turns a repository's documents and code into two searchable knowledge graphs. It keeps them up to date as the repo changes. Each point below says what you get, then how kg delivers it.
