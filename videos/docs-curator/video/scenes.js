@@ -79,7 +79,7 @@ export default {
     heading(s, 'Just ask', -1);
     s.text('"curate these docs"', { y: 270, size: 56, font: 'mono', color: 'blue', at: 'curate' });
     s.text('YOU NEED', { y: 410, size: 40, color: 'muted', at: '#needs' });
-    [['uv', 'terminal', 'teal', 'uv'], ['heavy-file-ingestion skill', 'puzzle', 'purple', 'heavy-file-ingestion'], ['pdftotext (poppler), for PDFs', 'file-text', 'orange', 'pdftotext'], ['embedding model downloads on first use', 'download', 'green', '#model']].forEach(([label, icon, c, at], i) => {
+    [['uv', 'terminal', 'teal', 'uv'], ['heavy-file-ingestion skill', 'puzzle', 'purple', 'heavy-file-ingestion'], ['pdftotext (poppler), for PDFs', 'file-text', 'orange', 'pdftotext'], ['small text embedding model', 'download', 'green', '#model']].forEach(([label, icon, c, at], i) => {
       const y = 510 + i * 130;
       node(s, label, c, { x: 960, y, w: 1000, h: 100, size: 38, maxWidth: 960, at });
       s.icon(icon, { x: 520, y, size: 46, color: c, at, overlap: true });

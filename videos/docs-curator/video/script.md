@@ -1,7 +1,7 @@
 # docs-curator
 
 ## hook
-Which of these files is current? [#copies] Big document folders collect duplicates, old revisions, and facts that contradict each other.
+Which of these files is current? [#copies] Big document folders collect {duplicates,|duplickits,} old revisions, and facts that contradict each other.
 
 ## intro
 Meet {docs-curator|docs curator}, a skill, which is a set of instructions your coding agent follows. [#types] It turns Office, PDF, Markdown, text and data files into a deduplicated set of Markdown files. [#lock] Your originals are only ever read.
