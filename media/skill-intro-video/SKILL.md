@@ -1,0 +1,103 @@
+---
+name: skill-intro-video
+description: >-
+  Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval, and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
+metadata:
+  version: 1.0.0
+  author: Brian Batchelor
+  tags: [video, explainer, documentation, skills]
+---
+
+# Skill Intro Video
+
+One narrated introduction video for one skill, for junior developers and managers, in any skills repo.
+
+## Triggers
+
+Use when the user asks for an intro, introduction or explainer video for a skill, directly or through an issue.
+
+Skip when the video is about a whole project or another topic (use `explainroo`), or the user only wants a README written.
+
+## Requirements
+
+- The `explainroo` plugin. Load its skill (`explainroo:explainroo`) for how voicing, scenes and checks work. If it is not available, stop and tell the user to install it.
+- Node.js (`npx`), `ffmpeg`, `ffprobe` and ImageMagick (`magick`).
+- `gh`, only for reading issues and opening a pull request.
+
+`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
+
+## Workflow
+
+### 1. Read before asking
+
+- The target skill's `SKILL.md`, README **and the scripts it runs**: keys, costs, services, data sent, files changed.
+- The issue, if one was given. An issue is optional.
+- An existing "Intro video" section, and earlier videos in the output folder.
+- How the repo handles skill READMEs, versions (a number in frontmatter, a hook that bumps it, a table in the root README), branches and commits. Follow what exists and skip what does not.
+
+### 2. Ask one round of questions
+
+Number them and give a recommended answer to each, worded so "yes" accepts it. Cover:
+
+1. The one message a viewer should remember.
+2. Two made-up examples.
+3. What appears on screen. Real screenshots when the skill produces something visual (a page, image or report); otherwise labeled cards or short made-up terminal output.
+4. Anything unclear about scope.
+
+Wait for the answers.
+
+### 3. Write the script
+
+```bash
+scripts/video.sh new <skill-name> <host/owner/repo>
+```
+
+It prints the new `video` folder under `~/.ai_videos/` (set `SKILL_VIDEO_DIR` to change that). An existing folder is never reused: the next one is `<skill-name>-v2`.
+
+Fill in `script.md`, following the rules at its top. Check the length with `npx --yes explainroo@0.6.2 voice <folder> --estimate`.
+
+**Gate: show the full script and wait for approval.** Voice nothing before that.
+
+### 4. Make the visuals and scenes
+
+Keep examples in an `example/` folder beside `video/`, and pictures in `video/assets/`. All data is invented and labeled on screen (`madeUp`).
+
+**Ask first** if making an example would run the target skill in a way that costs money, sends data off the computer, or changes files outside the example folder. Never show real secrets, names or private data.
+
+Read every screenshot before using it. Then replace the placeholders in `scenes.js`, keeping its scene names and `[#markers]` in step with `script.md`. `format.js` has `shots` for wide and phone, light and dark screenshots.
+
+### 5. Render and review
+
+```bash
+scripts/video.sh render <folder>
+scripts/video.sh sheet <folder>
+```
+
+Read the contact sheet for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand. An overlap warning between two pictures that replace each other in one scene is expected. Older renders are kept as `video.prev-N.mp4`.
+
+**Gate: give the user the MP4 path, its length, and the times of any words the speech check was unsure of. Wait for approval.** A contact sheet is not the same as watching the video; say so.
+
+### 6. Hand over for upload
+
+```bash
+scripts/video.sh shrink <folder>
+```
+
+Ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
+
+### 7. Publish
+
+Without an issue, first ask whether to publish. Then:
+
+1. In the skill's README, add an "Intro video" section: one sentence with the length and what it covers, then the link on its own line. If the section exists, **replace its link** and say so before editing.
+2. Bump the version the way the repo does. If a commit hook bumps it, do not bump it twice. Update any version table.
+3. Commit on a feature branch, push, and open a pull request that closes the issue, if there is one.
+
+**Merge only when the user asks.** Afterwards report what was changed and what was not checked, such as whether the video plays on the rendered README.
+
+## Rules
+
+- Every claim in the narration and on screen comes from a file you read. "Screenshots checked" is not "facts checked".
+- Plain words, no code walkthroughs. Aim for about 2 minutes and cut scenes that add nothing.
+- Never overwrite an existing video or video folder.
+- The user's own git, attribution and output-folder instructions take precedence over this file.

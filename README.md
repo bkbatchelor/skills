@@ -178,6 +178,20 @@ skills/
 │   │   │   └── api.md
 │   │   └── scripts/              # Helper scripts
 │   │       └── generate.sh
+│   ├── skill-intro-video/        # Skill introduction video skill
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, requirements, usage
+│   │   ├── references/           # Reference materials
+│   │   │   └── template/         # Video template
+│   │   │       ├── script.md         # Narration outline
+│   │   │       ├── scenes.js         # Scene drawings
+│   │   │       ├── format.js         # Shared look and screenshot layout
+│   │   │       ├── video.json        # Voice, size and music settings
+│   │   │       └── skill-intro.json  # Colors and fonts
+│   │   ├── scripts/              # Helper scripts
+│   │   │   └── video.sh          # Create, render, contact sheet, smaller copy
+│   │   └── tests/
+│   │       └── test_video.py
 │   └── media-transcription/      # Audio/video transcription skill
 │       ├── SKILL.md              # Skill definition
 │       ├── README.md             # Install, usage, output package
@@ -276,6 +290,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | current-info-search | 1.1.1 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.4 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.3 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
+| skill-intro-video | 1.0.0 | Makes a narrated introduction video for one skill with explainroo, with script and video approval, and can add it to the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/`, `scripts/video.sh`, `tests/test_video.py` |
 | heavy-file-ingestion | 1.2.5 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
 | html-artifacts | 1.1.5 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.7 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
@@ -473,6 +488,33 @@ Generates or edits images with one command, using saved defaults so routine requ
 ```bash
 media/image-gateway/scripts/generate.sh -a 16:9 -o ./assets/hero.png "misty pine forest at sunrise, cinematic"
 media/image-gateway/scripts/generate.sh -i ./photo.jpg "remove the person on the left, keep everything else unchanged"
+```
+
+#### skill-intro-video
+
+---
+
+Makes a narrated introduction video of about 2 minutes for one agent skill, in any skills repo. It reads the skill and its scripts, asks one round of questions, and waits for approval of the script and of the finished video.
+
+**Key Components:**
+- `SKILL.md`: Trigger conditions, workflow, approval gates and rules
+- `references/template/`: Narration outline, scene drawings, shared look, settings and theme
+- `scripts/video.sh`: Creates the video folder, renders and verifies, makes a frame contact sheet and a copy under 10 MB
+- `tests/test_video.py`: Tests for the script
+
+**Requirements:**
+- The `explainroo` plugin (no API key)
+- Node.js, `ffmpeg`, `ffprobe` and ImageMagick
+- `gh`, only to read issues and open pull requests
+
+**Features:**
+- Never reuses a video folder or overwrites a render
+- Made-up, labeled example data; asks before an example would cost money, send data or change other files
+- Optionally adds or replaces the "Intro video" section and opens a pull request; merges only when asked
+
+**Usage:**
+```bash
+media/skill-intro-video/scripts/video.sh new token-saver github.com/bkbatchelor/skills
 ```
 
 #### mermaid-to-image

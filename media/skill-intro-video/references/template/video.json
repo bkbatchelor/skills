@@ -1,0 +1,11 @@
+{
+  "title": "SKILL-NAME",
+  "theme": "skill-intro.json",
+  "size": "16:9",
+  "voice": "af_heart",
+  "music": { "volume": 0.35 },
+  "captions": "auto",
+  "defaults": "0.6",
+  "watermark": false,
+  "camera": "still"
+}

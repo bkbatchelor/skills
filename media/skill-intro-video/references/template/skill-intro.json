@@ -1,0 +1,36 @@
+{
+  "extends": "midnight",
+  "name": "skill-intro",
+  "dark": true,
+  "bg": "#0f172a",
+  "ink": "#e0e0e0",
+  "muted": "#9ca3af",
+  "surface": "#0f172a",
+  "accent": "purple",
+  "colors": {
+    "purple": "#8b5cf6",
+    "blue": "#6366f1",
+    "green": "#10b981",
+    "orange": "#f59e0b",
+    "pink": "#f43f5e",
+    "teal": "#06b6d4",
+    "red": "#ef4444"
+  },
+  "fonts": {
+    "display": {
+      "family": "Inter",
+      "weight": 700
+    },
+    "body": {
+      "family": "Inter",
+      "weight": 700
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "weight": 500
+    }
+  },
+  "background": "dots",
+  "radius": 14,
+  "transition": "fade"
+}
