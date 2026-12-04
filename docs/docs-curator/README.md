@@ -4,6 +4,12 @@ docs-curator is a Claude Code skill, a set of instructions that Claude follows f
 
 The skill finds duplicates and outdated revisions. It flags documents that contradict each other. It writes the documents worth keeping into a separate, tidy folder of Markdown files. Your original folder is never changed. Use that folder however you like, for example as the input to a knowledge graph built with the `graphify` skill.
 
+## Intro video
+
+A 2 minute 14 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/fe72b61f-4e57-4bd7-adcc-23d097907d55
+
 ## Using the skill
 
 Ask Claude in plain language:
