@@ -4,6 +4,12 @@ A read-only audit of agent skills and harness configuration. It checks how each 
 
 The harness is the program that runs Claude and loads its skills.
 
+## Intro video
+
+A 2 minute 30 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/4306712a-cd21-4975-8d3d-06227b67c3fa
+
 ## Quick Start
 
 Run these in a terminal. They download (clone) the repo with git, then create a symlink. A symlink is a shortcut that makes the skill appear where your harness loads skills.
