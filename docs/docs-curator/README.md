@@ -1,5 +1,7 @@
 # docs-curator
 
+**New here?** [Watch the introductory video](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.mp4) (MP4, 2 minutes 14 seconds). Subtitles: [SRT](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.srt), [VTT](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.vtt).
+
 docs-curator is a Claude Code skill, a set of instructions that Claude follows for one kind of task. This one cleans up a large folder of documents: it curates them and does nothing else. It builds no graph. The skill works with the file types `.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`.
 
 The skill finds duplicates and outdated revisions. It flags documents that contradict each other. It writes the documents worth keeping into a separate, tidy folder of Markdown files. Your original folder is never changed. Use that folder however you like, for example as the input to a knowledge graph built with the `graphify` skill.

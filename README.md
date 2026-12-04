@@ -242,6 +242,11 @@ skills/
 │       │   └── bug-resolution.md
 │       └── scripts/              # Helper scripts
 │           └── comment.mjs
+├── videos/                   # Sources for skill videos (rendered output is not committed)
+│   └── docs-curator/             # docs-curator introductory video
+│       ├── README.md             # How to render the video again
+│       ├── example-docs/         # Synthetic documents used in the demo run
+│       └── video/                # explainroo project: script, scenes, theme, dashboard image
 └── delegation/               # Agent delegation skills
     ├── goal-prompt-generator/    # Goal prompt generation skill
     │   ├── SKILL.md              # Skill definition
@@ -535,6 +540,8 @@ Converts Markdown files to PDF, HTML, PNG or JPEG, reproducing the features of t
 ---
 
 Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx .xml .json .jsonl .jsonc .csv .yaml .yml`) into a deduplicated Markdown staging tree. It does only that: it builds no graph and never writes under the source folder. Use the `graphify` or `knowledge-graph` skill on `staging/` if you want a graph. It removes byte-identical, cross-format, and near duplicates, excludes superseded revisions, and flags contradictions, conflicting filenames, and identifier collisions. Output defaults to `~/curated/<project-name>/`. Code is not staged or mapped here: the [code-graph](#code-graph) skill covers it, and a document's own front matter (for example `applies_to:`) is kept whole under `source_front_matter` for other skills to read.
+
+**New here?** [Watch the introductory video](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.mp4) (MP4, 2 minutes 14 seconds). Subtitles: [SRT](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.srt), [VTT](https://github.com/bkbatchelor/skills/releases/download/docs-curator-video-v1/docs-curator-intro.vtt). The video sources are in [`videos/docs-curator/`](videos/docs-curator/).
 
 **Key Components:**
 - `SKILL.md`: Skill definition with triggers, the analyze, review, apply workflow, and hard rules

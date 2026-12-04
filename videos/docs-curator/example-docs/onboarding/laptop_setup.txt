@@ -1,0 +1,4 @@
+Laptop setup
+1. Sign in with your work account.
+2. Turn on disk encryption.
+3. Install the password manager and the chat app.
