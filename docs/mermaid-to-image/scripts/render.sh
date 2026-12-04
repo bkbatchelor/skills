@@ -171,9 +171,13 @@ elif [[ -n $config ]]; then
   args+=(-c "$config")
 fi
 
+# Chrome keeps its sandbox unless asked or running as root. Applies to mmdc and the direct Chrome calls.
+sandbox=()
+[[ ${MERMAID_NO_SANDBOX:-} == 1 || $EUID -eq 0 ]] && sandbox=(--no-sandbox)
+
 has_puppeteer_cfg=0
 for a in "${extra[@]}"; do [[ $a == -p || $a == --puppeteerConfigFile ]] && has_puppeteer_cfg=1; done
-if [[ $has_puppeteer_cfg == 0 && ( ${MERMAID_NO_SANDBOX:-} == 1 || $EUID -eq 0 ) ]]; then
+if [[ $has_puppeteer_cfg == 0 && ${#sandbox[@]} -gt 0 ]]; then
   echo '{"args":["--no-sandbox"]}' > "$tmp/puppeteer.json"
   args+=(-p "$tmp/puppeteer.json")
 fi
@@ -253,7 +257,7 @@ if [[ -n $pdf_final ]]; then
   read -r w h <<< "$(svg_size "$output")"
   printf '<!doctype html><meta charset="utf-8"><style>@page{size:%spx %spx;margin:0}html,body{margin:0}svg{display:block;width:%spx;height:%spx;max-width:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>' "$w" "$h" "$w" "$h" > "$tmp/pdf.html"
   cat "$output" >> "$tmp/pdf.html"
-  "$PUPPETEER_EXECUTABLE_PATH" --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
+  "$PUPPETEER_EXECUTABLE_PATH" --headless "${sandbox[@]}" --disable-gpu --no-pdf-header-footer \
     --print-to-pdf="$pdf_final" "file://$tmp/pdf.html" >&2 || die "Chrome failed while rendering the PDF" 1
   [[ $(head -c4 "$pdf_final") == %PDF ]] || die "$pdf_final is not a PDF" 3
   echo "$pdf_final"
@@ -275,7 +279,7 @@ if [[ -n $style_file && -n ${PUPPETEER_EXECUTABLE_PATH:-} ]]; then
   # screenshot the finished SVG in headless Chrome instead (--size and extra args don't apply).
   for f in "${svgs[@]}"; do
     read -r w h <<< "$(svg_size "$f")"
-    "$PUPPETEER_EXECUTABLE_PATH" --headless --no-sandbox --disable-gpu --hide-scrollbars \
+    "$PUPPETEER_EXECUTABLE_PATH" --headless "${sandbox[@]}" --disable-gpu --hide-scrollbars \
       --default-background-color=00000000 --force-device-scale-factor="${scale:-2}" --window-size="$w,$h" \
       --screenshot="${f%.svg}.png" "file://$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" >&2 \
       || die "Chrome failed while rendering PNG of $f" 1

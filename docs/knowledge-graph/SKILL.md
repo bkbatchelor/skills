@@ -3,7 +3,7 @@ name: knowledge-graph
 description: >-
   Use to rebuild, refresh, check or restore a repo's graphs, set one up, or curate another repo as far as open questions need (`kg needs`, `kg external`). Runs a repo's knowledge-graph pipeline through one `kg` script: curates docs with docs-curator, builds the graphify docs graph, and syncs the codegraph code graph, with snapshots and restore. Skip for one-off questions (use graphify or code-graph) and non-git folders.
 metadata:
-  version: 1.7.12
+  version: 1.7.13
   author: Brian Batchelor
   tags: [knowledge-graph, graphify, codegraph, pipeline]
 ---
@@ -105,7 +105,7 @@ Use this when the primary repo's goals need facts that only another repo holds (
 
 ## Related repos
 
-A `related_repos` entry names another repo whose graph is read-only from here. Query it with `graphify query "<q>" --graph <graph>` and cite which graph each fact came from. Never rebuild it, run `--update` on it, or write to it from this repo. Its optional `mapper` script lives in the curated folder and gets `KG_SOURCE`, `KG_RELATED_PATH`, `KG_RELATED_NAME` and `KG_OUT` in its environment.
+A `related_repos` entry names another repo whose graph is read-only from here. Query it with `graphify query "<q>" --graph <graph>` and cite which graph each fact came from. Never rebuild it, run `--update` on it, or write to it from this repo. Its optional `mapper` script lives in the curated folder and gets `KG_SOURCE`, `KG_RELATED_PATH`, `KG_RELATED_NAME` and `KG_OUT` in its environment. Of your other environment variables it inherits only `PATH`, `HOME`, `TMPDIR` and the locale ones (`LANG`, `LANGUAGE`, `LC_*`), so API keys are not passed on. It is not sandboxed: it can read and write whatever your user account can.
 
 ## Hard rules
 

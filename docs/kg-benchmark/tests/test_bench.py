@@ -56,6 +56,13 @@ def test_graph_arm_keeps_graph_tools(b):
     assert not any(r.startswith("Bash(graphify") or r.startswith("Bash(codegraph") for r in deny)
 
 
+def test_read_preset_has_no_find(b):
+    # A `find` prefix rule would also allow `find -delete` and `find -exec`.
+    for arm in b.arms:
+        allow = bench.allow_rules(b, arm)
+        assert "Glob" in allow and not any(r.startswith("Bash(find") for r in allow)
+
+
 def test_own_instructions_copy_not_denied(b):
     deny = bench.deny_rules(b, "rulesnew")
     own, other = str(b.instructions_copy("rulesnew").parent), str(b.instructions_copy("rulesold").parent)

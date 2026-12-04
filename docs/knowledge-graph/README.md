@@ -208,6 +208,8 @@ related_repos:                       # other repos whose graphs are read-only fr
     mapper: map_config_refs.py       # optional script in this folder; run by `kg apply`
 ```
 
+A mapper gets four `KG_*` variables. Of your other environment variables it gets only `PATH`, `HOME`, `TMPDIR` and the locale ones (`LANG`, `LANGUAGE`, `LC_*`). It is not sandboxed: it can read and write whatever your user account can.
+
 ## Usage
 
 Run these commands in a terminal:

@@ -50,7 +50,7 @@ QID_RE = re.compile(r"^Q\d{2,3}$")
 TOOL_PRESETS = {
     "read": ["Read", "Grep", "Glob", "Agent", "Skill",
              "Bash(git log:*)", "Bash(git show:*)", "Bash(git diff:*)", "Bash(git grep:*)", "Bash(git blame:*)",
-             "Bash(ls:*)", "Bash(find:*)", "Bash(wc:*)"],
+             "Bash(ls:*)", "Bash(wc:*)"],
     "graphify": ["Bash(graphify query:*)", "Bash(graphify path:*)", "Bash(graphify explain:*)"],
     "codegraph": ["Bash(codegraph explore:*)", "Bash(codegraph node:*)", "Bash(codegraph query:*)",
                   "Bash(codegraph context:*)", "Bash(codegraph status:*)", "Bash(codegraph sync:*)"],
