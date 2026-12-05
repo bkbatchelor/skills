@@ -254,6 +254,7 @@ skills/
 │   │       ├── profile-format.md
 │   │       ├── profile-example.md
 │   │       ├── report-contract.md
+│   │       ├── document-questions.md
 │   │       ├── bug-report-template.md
 │   │       └── qa-request-template.md
 │   ├── _shared/                  # The one editable copy
@@ -261,6 +262,7 @@ skills/
 │   │   ├── profile-format.md         # .bugfix/profile.md fields and missing-value rules
 │   │   ├── profile-example.md        # Made-up profile
 │   │   ├── report-contract.md        # Report names, sections and status values
+│   │   ├── document-questions.md     # When to trust curated docs and docs graphs
 │   │   └── templates/
 │   │       ├── bug-report-template.md
 │   │       ├── qa-request-template.md
@@ -351,7 +353,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | visible-delegation | 2.0.4 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
 | jira-archive | 1.0.1 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.2 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
-| bug-triage | 1.0.0 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
+| bug-triage | 1.0.1 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
 
 ---
 
@@ -1035,7 +1037,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 
 **Key Components:**
 - `SKILL.md`: Intake, data-path tracing, analysis, report filling, limits and fallbacks
-- `references/`: Shared rules, project profile format and example, report contract and the two report templates (copied from `bugfix/_shared/`)
+- `references/`: Shared rules, project profile format and example, report contract, document-question rules and the two report templates (copied from `bugfix/_shared/`)
 
 **Requirements:**
 - A ticket folder from `jira-archive`, or a manual ticket export

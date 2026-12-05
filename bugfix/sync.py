@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the shared bug-skill files into each skill's references/ folder.
 
-Edit only bugfix/_shared/. Run `python3 bugfix/sync.py` after a change, and
+Edit only bugfix/_shared/ (and jira-comment's own comment template). Run `python3 bugfix/sync.py` after a change, and
 `python3 bugfix/sync.py --check` to find copies that differ. A skill folder is
 synced only once it has a SKILL.md.
 """
@@ -11,10 +11,14 @@ import sys
 
 SHARED = pathlib.Path(__file__).resolve().parent / "_shared"
 COMMON = ["rules.md", "profile-format.md", "profile-example.md", "report-contract.md"]
+# jira-comment owns its comment template; bug-resolution bundles a copy.
+COMMENT_TEMPLATE = "../../jira/jira-comment/templates/bug-resolution.md"
 SKILLS = {
-    "bug-triage": COMMON + ["templates/bug-report-template.md",
+    "bug-triage": COMMON + ["document-questions.md",
+                            "templates/bug-report-template.md",
                             "templates/qa-request-template.md"],
-    "bug-resolution": COMMON + ["templates/resolution-dev-template.md",
+    "bug-resolution": COMMON + ["document-questions.md", COMMENT_TEMPLATE,
+                                "templates/resolution-dev-template.md",
                                 "templates/resolution-qa-template.md"],
     "bug-fix": COMMON,
 }

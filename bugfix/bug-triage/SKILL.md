@@ -4,7 +4,7 @@ description: >-
   Use when asked to triage, analyse or investigate one Jira bug before it is fixed ('triage PROJ-123'). Analysis only: reads the archived ticket, traces the root cause, and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply. Not for fixing the bug (bug-fix), explaining how it was fixed (bug-resolution), GitHub issue triage or live debugging.
 allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(git show:*), Bash(git status:*), Bash(git rev-parse:*), Bash(codegraph explore:*), Bash(codegraph node:*), Bash(codegraph query:*), mcp__codegraph__codegraph_explore, Bash(graphify query:*)
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   author: Brian Batchelor
   tags: [bug, jira, triage]
 ---
@@ -61,20 +61,7 @@ Follow the profile's data-path checkpoints in order, from input to what the user
 
 **Code questions** go to the `code-graph` skill, without syncing. If it or the index is missing or stale, say so and use search and file reads.
 
-**Document questions** (docs, specs, decision records, config notes): decide this for this repo and for each related repo. The curated folder is `~/curated/<repo>/`; the docs graph is built from it, so check the folder first.
-
-*Is the curated copy current?*
-1. If `~/curated/<repo>/kg.yaml` exists and `kg` is installed, run `kg status --repo <path>`. Current means it was curated at the repo's HEAD and no document has uncommitted changes.
-2. Otherwise compare against `.docs-curator/analysis.json`: any source document (Markdown, text, Word, PDF and so on) added, changed or removed since it was written means outdated.
-3. If neither check can decide, treat it as outdated.
-
-| Curated folder | Docs graph | Do |
-|---|---|---|
-| Current | Current | `graphify query "<question>" --graph ~/curated/<repo>/graphify-out/graph.json`. Use the profile's graph path for a related repo if it gives one |
-| Current | Missing, older than the curated folder, or graphify not installed | Text search `~/curated/<repo>/staging/` |
-| Missing or outdated | Any | Use neither. Search the source docs and specs, converting relevant Word and PDF files into the scratchpad |
-
-When you fall back, say in the reply what was skipped and why, and suggest refreshing with the `knowledge-graph` skill.
+**Document questions** (docs, specs, decision records, config notes): follow [`references/document-questions.md`](references/document-questions.md) for this repo and for each related repo.
 
 Also check the profile's backlog, bugfix log and spec folder for existing entries on this bug. Use the ID the profile's `defect_id` rule gives; never invent one.
 
@@ -129,7 +116,7 @@ Do not offer to implement the fix in the same turn.
 |---|---|
 | `heavy-file-ingestion` | Read what you can open; list the rest as unavailable |
 | `code-graph` or its index | Search and file reads, and say so |
-| graphify or its graph | The document-question table in step 3 |
+| graphify or its graph | The table in `references/document-questions.md` |
 | `plain-english-docs` | Follow the template's plain-language rules |
 | `testing-runbook-creator` or a runbook | Take test commands from the profile |
 | `pdftoppm`, `tesseract` | Read pages visually, else list as missing |
