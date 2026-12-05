@@ -2,6 +2,12 @@
 
 Turns Mermaid diagrams into SVG files. Mermaid is a text format for describing diagrams. SVG is a picture format that stays sharp at any size. The skill uses [mermaid-cli](https://github.com/mermaid-js/mermaid-cli), a command-line renderer that runs as `mmdc`. It then checks that the SVG is valid and that it shows the diagram.
 
+## Intro video
+
+A 2 minute 11 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/3929f3f7-78ec-4020-aae3-6b4fe907b587
+
 ## Triggers
 
 It starts when you ask to render, convert or export Mermaid diagrams as SVG. It can also make PNG or PDF copies, which are picture and document formats. It can make a modern look, like the one the `archify` skill uses. It also handles Mermaid blocks inside Markdown files. `SKILL.md` lists every trigger phrase and when to skip the skill.
