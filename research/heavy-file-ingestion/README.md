@@ -60,6 +60,15 @@ uv run --no-project python scripts/ingest.py --check
 
 Output goes to `_ingested/<source-stem>/` next to the source. The source stem is the file name without its extension. If that folder is not writable, the output goes to `~/.cache/heavy-file-ingestion/<hash>/` instead. A cache folder holds files the tool can make again. An unchanged source is not converted again. The skill checks this with a SHA-256 fingerprint, a code made from the file's contents.
 
+### Choosing the output folder with `--out`
+
+`--out DIR` writes the converted files into `DIR` instead of the default folder. The folder is created if it does not exist. It may already hold your own files and subfolders:
+
+- The script never deletes a file it did not create. It records the files it creates in `DIR/.ingest-manifest.json`.
+- Converting again removes only the files from the previous run, then writes the new ones. Hand edits to those files, such as better summaries in `INDEX.md`, are lost.
+- If one of your files has the same name as a new output file (for example your own `INDEX.md`), the script stops with an error and changes nothing.
+- One folder holds one ingest. Converting a second source into the same folder replaces the first source's output.
+
 ```text
 _ingested/report/
   INDEX.md           source, hash, extent, tool, artifact table, warnings
@@ -85,3 +94,4 @@ A chunk is one of the smaller files that a source is split into. `INDEX.md` list
 |------|---------|
 | `SKILL.md` | The instructions: triggers, the hard rule, recipes, chunking and the index format |
 | `scripts/ingest.py` | The conversion and indexing command |
+| `tests/test_ingest.py` | Checks that ingest leaves other files alone. Run `python3 -m unittest discover tests` |

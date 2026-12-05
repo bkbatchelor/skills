@@ -211,8 +211,10 @@ skills/
 │   └── heavy-file-ingestion/     # PDF/Office/large text to chunked Markdown
 │       ├── SKILL.md              # Skill definition
 │       ├── README.md             # Install, requirements, output layout
-│       └── scripts/              # Helper scripts
-│           └── ingest.py
+│       ├── scripts/              # Helper scripts
+│       │   └── ingest.py
+│       └── tests/
+│           └── test_ingest.py
 ├── efficiency/               # Token and context discipline skills
 │   ├── token-saver/              # Token discipline skill
 │   │   ├── SKILL.md              # Skill definition
@@ -291,7 +293,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | media-transcription | 1.1.4 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.3 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | skill-intro-video | 1.0.0 | Makes a narrated introduction video for one skill with explainroo, with script and video approval, and can add it to the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/`, `scripts/video.sh`, `tests/test_video.py` |
-| heavy-file-ingestion | 1.2.5 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py` |
+| heavy-file-ingestion | 1.2.6 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py`, `tests/test_ingest.py` |
 | html-artifacts | 1.1.5 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.7 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
 | docs-curator | 2.1.2 | Curates a read-only document folder into a deduplicated Markdown staging tree (curation only, no graph building), with an `update` command for added or modified files: removes duplicates and superseded revisions, flags contradictions and conflicting names, checks business requirements against ADRs, and routes classification and cluster review to different models by difficulty; writes an offline HTML dashboard of each run | `SKILL.md`, `README.md`, `docs/How docs-curator works.md`, `requirements.txt`, `references/verdict-schema.md`, `scripts/curate.py`, `scripts/dashboard.py`, `scripts/dashboard_template.html`, `scripts/check_env.sh`, `docker/Dockerfile`, `tests/test_scope.py`, `tests/test_exports_and_queue.py`, `tests/test_dashboard.py` |
@@ -410,6 +412,7 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 **Key Components:**
 - `SKILL.md`: Skill definition with trigger conditions, the ingest command, and the rules for reading the artifacts
 - `scripts/ingest.py`: Converts the source and writes the chunked artifacts and `INDEX.md`
+- `tests/test_ingest.py`: Checks that ingest never deletes or overwrites other files
 
 **Requirements:**
 - `uv` and `python3`
@@ -421,6 +424,7 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 - Splits PDFs, decks, spreadsheets, CSVs, and text into chunks of about 25k characters or less
 - Writes output to `_ingested/<source-stem>/` next to the source, or `~/.cache/heavy-file-ingestion/<hash>/` if that folder is not writable
 - Skips re-ingesting a source whose SHA-256 is unchanged
+- `--out DIR` may point at a folder with other files: re-ingest removes only the previous run's files, and a name clash stops with an error before any change
 - `--check` reports which external tools are installed and what each missing one costs; a missing poppler also prints a stderr warning during PDF ingest
 
 #### media-transcription
