@@ -246,6 +246,18 @@ skills/
 │       ├── SKILL.md              # Skill definition
 │       └── README.md             # Install and coverage
 ├── bugfix/                   # Bug skills and their shared files
+│   ├── bug-resolution/           # Reconstruct how a bug was fixed and write two reports
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, usage, helpers
+│   │   └── references/           # Copied by sync.py
+│   │       ├── rules.md
+│   │       ├── profile-format.md
+│   │       ├── profile-example.md
+│   │       ├── report-contract.md
+│   │       ├── document-questions.md
+│   │       ├── resolution-dev-template.md
+│   │       ├── resolution-qa-template.md
+│   │       └── bug-resolution.md # From jira-comment's templates/
 │   ├── bug-triage/               # Analyse one Jira bug and write two reports
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, usage, helpers
@@ -254,6 +266,7 @@ skills/
 │   │       ├── profile-format.md
 │   │       ├── profile-example.md
 │   │       ├── report-contract.md
+│   │       ├── document-questions.md
 │   │       ├── bug-report-template.md
 │   │       └── qa-request-template.md
 │   ├── _shared/                  # The one editable copy
@@ -261,6 +274,7 @@ skills/
 │   │   ├── profile-format.md         # .bugfix/profile.md fields and missing-value rules
 │   │   ├── profile-example.md        # Made-up profile
 │   │   ├── report-contract.md        # Report names, sections and status values
+│   │   ├── document-questions.md     # When to trust curated docs and docs graphs
 │   │   └── templates/
 │   │       ├── bug-report-template.md
 │   │       ├── qa-request-template.md
@@ -269,6 +283,7 @@ skills/
 │   ├── sync.py                   # Copies _shared into each skill's references/
 │   └── tests/
 │       ├── test_sync.py
+│       ├── make_resolution_demo.py # Builds a made-up repo for trying bug-resolution
 │       └── fixtures/
 │           └── triage-demo/      # Made-up project and ticket for trying bug-triage
 ├── jira/                     # Jira Cloud skills (Playwright, saved browser login)
@@ -308,16 +323,17 @@ skills/
 
 ## Bug skill shared files
 
-The `bugfix/` folder holds [`bug-triage`](#bug-triage) and the files it will share with two planned skills, `bug-resolution` and `bug-fix`, which cannot be installed yet.
+The `bugfix/` folder holds [`bug-triage`](#bug-triage), [`bug-resolution`](#bug-resolution) and the files they share with a planned skill, `bug-fix`, which cannot be installed yet.
 
 - The skills read project details, such as folders and test commands, from a project profile: the file `.bugfix/profile.md` in the project you are working on. See [`bugfix/_shared/profile-format.md`](bugfix/_shared/profile-format.md) and the [made-up example](bugfix/_shared/profile-example.md).
-- Edit shared files only in `bugfix/_shared/`. Then copy them into the skills and run the test:
+- Edit shared files only in `bugfix/_shared/`, and the Jira comment template only in `jira/jira-comment/templates/`. Then copy them into the skills and run the test:
   ```bash
   python3 bugfix/sync.py
   python3 -m unittest discover -s bugfix/tests
   ```
   The copy script skips any skill folder that has no `SKILL.md` file.
 - To try `bug-triage` by hand, copy `bugfix/tests/fixtures/triage-demo/` to a temporary folder, run `git init` there, and ask your agent to triage `DEMO-7`. It should write only two files in `docs/bug-reports/`.
+- To try `bug-resolution` by hand, run `python3 bugfix/tests/make_resolution_demo.py <new folder>` and ask your agent how `DEMO-7` and `DEMO-8` were fixed. It should write only two files per ticket in `docs/bug-reports/`.
 
 ---
 
@@ -351,7 +367,8 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | visible-delegation | 2.0.4 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
 | jira-archive | 1.0.1 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.2 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
-| bug-triage | 1.0.0 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
+| bug-triage | 1.0.1 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
+| bug-resolution | 1.0.0 | Reconstructs how one or more Jira bugs were fixed from the ticket and git history without changing code, labels every claim, and writes a DEV resolution report and a QA resolution request per ticket, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/resolution-dev-template.md`, `references/resolution-qa-template.md`, `references/bug-resolution.md` |
 
 ---
 
@@ -1035,7 +1052,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 
 **Key Components:**
 - `SKILL.md`: Intake, data-path tracing, analysis, report filling, limits and fallbacks
-- `references/`: Shared rules, project profile format and example, report contract and the two report templates (copied from `bugfix/_shared/`)
+- `references/`: Shared rules, project profile format and example, report contract, document-question rules and the two report templates (copied from `bugfix/_shared/`)
 
 **Requirements:**
 - A ticket folder from `jira-archive`, or a manual ticket export
@@ -1051,6 +1068,34 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 **Usage:**
 ```bash
 ln -s "$PWD/bugfix/bug-triage" ~/.claude/skills/bug-triage
+```
+
+#### bug-resolution
+
+---
+
+Works out how a resolved bug was actually fixed. It writes two reports per ticket, changes no code and never posts to Jira.
+
+**Key Components:**
+- `SKILL.md`: Intake, evidence gathering, test re-runs, analysis, report filling, batch mode and fallbacks
+- `references/`: Shared rules, project profile format and example, report contract, document-question rules and the two report templates (copied from `bugfix/_shared/`), plus the `jira-comment` resolution template
+
+**Requirements:**
+- A ticket folder from `jira-archive`, or a manual ticket export
+- Git history for the project and any related repositories in the profile
+- A project profile, `.bugfix/profile.md` (the skill offers to draft one)
+- Optional: `heavy-file-ingestion`, `code-graph`, graphify, `knowledge-graph`, `plain-english-docs`, `testing-runbook-creator`, `jira-comment`, `pdftoppm` and `tesseract`
+
+**Features:**
+- Labels each claim Confirmed, Inferred, Unverified or Not Available, with an evidence ID; a Closed status is never proof
+- Several keys run as a batch: shared-commit pre-scan and one summary; with your agreement, one sub-agent per ticket, at most 4 at a time
+- `verify`, or asking in plain words, re-runs only the regression tests, after you approve the exact commands
+- Re-runs update both reports with a revision line, keeping hand-added notes and ticks and flagging any the new evidence contradicts; triage reports are never edited
+- A ticket still in the open folder is analysed, and noted as such
+
+**Usage:**
+```bash
+ln -s "$PWD/bugfix/bug-resolution" ~/.claude/skills/bug-resolution
 ```
 
 ---
