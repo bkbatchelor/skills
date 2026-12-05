@@ -4,6 +4,12 @@ Converts large or binary documents into smaller Markdown or CSV files, then writ
 
 Analysis then reads the converted files, never the original file.
 
+## Intro video
+
+A 2 minute 17 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/41083dbf-1281-4004-864b-501fc826786b
+
 ## When it runs
 
 - Any binary document: PDF, PPTX (PowerPoint), XLSX (Excel), DOCX (Word), older Office formats, and EPUB (an e-book format).
