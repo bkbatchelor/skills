@@ -216,7 +216,7 @@ def office(src, d, a):
 def csv_file(src, d, a):
     rows_out, n = [], 0
     with open(src, newline="", errors="replace") as f:
-        rd = csv.reader(f)
+        rd = csv.reader(f, delimiter="\t" if src.suffix.lower() == ".tsv" else ",")
         header = next(rd, [])
         cols = [{"nonnull": 0, "samples": [], "numeric": True} for _ in header]
         buf, part = [], 1
