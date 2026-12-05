@@ -2,7 +2,7 @@
 name: jira-archive
 description: Scrape a Jira Cloud issue (Story, Bug, any type) into a self-contained local folder named after the issue key with issue.md, comments.md, history.md, raw issue.json, validation.md and the original attachments, using Playwright with a saved browser login session (no API token). Use when the user gives a Jira key and asks to archive, scrape, export, download or snapshot a ticket.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Jira issue scrape and archive
@@ -18,7 +18,7 @@ Archives one Jira Cloud issue to `<KEY>/` using Playwright and the user's own br
 
 ## Steps
 
-1. **Check Playwright.** Run `node ~/.claude/skills/jira-archive/scripts/archive.mjs --check`. If it exits 10, show the user its install command (`npm i -g playwright` plus `npx playwright install chromium`; or local install) and stop. Do not install anything yourself. If Playwright is installed in a project folder (not global), pass `--playwright-path <folder containing node_modules>` or set `PLAYWRIGHT_PATH`. With no downloaded Chromium, the script falls back to the system Edge, then Chrome.
+1. **Check Playwright.** Run `node ~/.claude/skills/jira-archive/scripts/archive.mjs --check`. If it exits 10, show the user its install command (`npm i -g playwright` plus `npx playwright install chromium`; or local install) and stop. Do not install anything yourself. If Playwright is installed in a project folder (not global), pass `--playwright-path <folder containing node_modules>` or set `PLAYWRIGHT_PATH`. The script uses the system Edge if present, then Chrome, then the downloaded Chromium.
 2. **Run**: `node ~/.claude/skills/jira-archive/scripts/archive.mjs <KEY> --base <url> [--out <dir>]`.
    - First run, or expired session: a headed Edge opens with a dedicated profile (`~/.config/jira-archive/edge-profile`) and the user signs in by hand (SSO/MFA; if Edge asks, sign in to the browser profile with the work account, which conditional access requires). Tell the user this beforehand. The profile keeps the session; later runs are headless. Only one run can use the profile at a time.
    - Exit 3 = every `<KEY>/` already exists (existing ones are skipped in a batch; others still run). Ask the user; on yes, re-run with `--force` (identical attachments, same id and size, are skipped).

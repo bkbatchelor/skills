@@ -2,6 +2,12 @@
 
 Saves one or more Jira Cloud issues to local folders, one folder per issue key. Each folder holds the issue fields, comments, change history, the raw API data and the original attachments. It uses Playwright, a tool that controls a web browser from a script, and your own browser login. You do not need a Jira API token, and the script never sees your password.
 
+## Intro video
+
+A 2 minute 16 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/08855d90-a0b0-4431-aff3-779d4e096e46
+
 ## Install
 
 You need Node.js and Playwright. Run these in a terminal from the root of this repo. The first line creates a symlink, a shortcut that makes the skill appear in `~/.claude/skills/` without copying it. Skip the second line if Playwright is already installed.
@@ -11,7 +17,7 @@ ln -s "$PWD/jira/jira-archive" ~/.claude/skills/jira-archive
 npm i -g playwright && npx playwright install chromium
 ```
 
-If Chromium is not downloaded, the script uses Microsoft Edge, then Google Chrome, if one is installed.
+The script uses Microsoft Edge if it is installed, then Google Chrome, then the downloaded Chromium.
 
 ## Use
 

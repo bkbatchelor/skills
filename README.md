@@ -306,7 +306,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | browser-qa | 1.0.2 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
 | plain-english-docs | 1.0.4 | Writes human-facing documentation in plain English: one documentation mode per section, terms defined where they first appear, steps as commands, failure coverage, a growing agent-English ban list, and a self-check with a script for em dashes and ban-list hits | `SKILL.md`, `README.md`, `banned-words.md`, `scripts/check.py` |
 | visible-delegation | 2.0.4 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
-| jira-archive | 1.0.0 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
+| jira-archive | 1.0.1 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.1 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
 
 ---
@@ -941,7 +941,7 @@ Archives one or more Jira Cloud issues to `<KEY>/` folders. It reads Jira's REST
 - `scripts/archive.mjs`: Login flow, paged fetch of the issue, comments and changelog, ADF-to-Markdown conversion, attachment download and the validation report
 
 **Requirements:**
-- Node.js and Playwright (`npm i -g playwright && npx playwright install chromium`); falls back to the system Edge, then Chrome
+- Node.js and Playwright (`npm i -g playwright && npx playwright install chromium`); the system Edge is used if present, then Chrome, then the downloaded Chromium
 - A Jira Cloud site you can sign in to
 
 **Features:**
