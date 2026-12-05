@@ -3,7 +3,7 @@ name: heavy-file-ingestion
 description: >-
   Use whenever the user asks anything about a PDF, PPTX, XLSX, DOCX, legacy Office file, or a text/CSV file over ~200 KB or ~2,000 lines. Converts heavy or binary documents (and big CSV/TSV or text) into chunked Markdown/CSV plus an INDEX.md before any analysis; analyze the converted files, never the original. Skip for small text files and for creating or editing PDF, Word or PowerPoint files (use pdf, docx, pptx).
 metadata:
-  version: 1.2.6
+  version: 1.2.7
   author: Brian Batchelor
   tags: [pdf, office, document-conversion, markdown]
 ---
@@ -45,7 +45,7 @@ The script implements these; use the manual commands when it fails or you need a
 | PDF (scanned) | `pdftoppm -r 200 -png -f N -l M file.pdf out`, then `tesseract out-N.png out-N` | `ocrmypdf` (`uv tool install ocrmypdf`) |
 | PPTX | `markitdown deck.pptx` (slide markers, notes, tables) | `soffice --headless --convert-to pdf`, then PDF recipe |
 | XLSX | `markitdown book.xlsx` (one `##` section per sheet); for large sheets export CSV via `soffice --headless --convert-to csv` | `uv run --with openpyxl python` |
-| CSV/TSV | script: row-range chunks with repeated header + `profile.md` | `uv run --with duckdb duckdb -c "SUMMARIZE SELECT * FROM 'f.csv'"` |
+| CSV/TSV | script: row-range chunks with repeated header + `profile.md`; TSV is read as tab-separated and its chunks are written as CSV | `uv run --with duckdb duckdb -c "SUMMARIZE SELECT * FROM 'f.csv'"` |
 | DOCX | `markitdown doc.docx` | `soffice --headless --convert-to pdf` |
 | Legacy .doc/.ppt/.xls/.odt/.rtf | `soffice --headless --convert-to docx/pptx/xlsx`, then the matching recipe | |
 | EPUB/HTML/other | `markitdown file` | `soffice --headless --convert-to pdf` |
@@ -64,7 +64,7 @@ Each artifact stays under ~25k characters (~6k tokens). Split on natural boundar
 - **PDF:** by heading within each 20-page block; oversized sections by paragraph.
 - **Decks:** ~15 slides per file, or fewer if the size cap is hit.
 - **Spreadsheets:** one file per sheet; split big sheets by heading/rows.
-- **CSV:** 2,000 rows per file, header repeated in each, plus `profile.md` (column types, non-null counts, samples). Query big CSVs with DuckDB over the chunks rather than reading rows.
+- **CSV:** 2,000 rows per file, header repeated in each, plus `profile.md` (column types, non-null counts, samples). TSV sources also produce `.csv` chunks. Query big CSVs with DuckDB over the chunks rather than reading rows.
 - **Text dumps:** by heading, then paragraph.
 
 If a source yields more than ~50 artifacts, add a coarse top-level section map to `INDEX.md` by hand.

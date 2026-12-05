@@ -1,4 +1,4 @@
-"""ingest.py must never delete or overwrite files it did not create."""
+"""ingest.py keeps files it did not create, and splits TSV columns on tabs."""
 import subprocess, sys, tempfile, unittest
 from pathlib import Path
 
@@ -71,6 +71,17 @@ class OutFolder(unittest.TestCase):
         self.put(".ingest-manifest.json", '["../outside.txt"]')
         self.assertEqual(self.ingest().returncode, 0)
         self.assertTrue(outside.exists())
+
+    def test_tsv_columns_are_split_on_tabs(self):
+        self.src = self.root / "orders.tsv"
+        self.src.write_text("id\tname\tqty\n1\tbell, brass\t4\n2\tpump\t7\n")
+        self.assertEqual(self.ingest().returncode, 0)
+        profile = (self.out / "profile.md").read_text()
+        self.assertIn("Columns: 3", profile)
+        self.assertIn("| name | text | 2 | bell, brass; pump |", profile)
+        self.assertIn("cols: id, name, qty", (self.out / "INDEX.md").read_text())
+        self.assertEqual((self.out / "rows-001.csv").read_text().splitlines(),
+                         ["id,name,qty", '1,"bell, brass",4', "2,pump,7"])
 
 
 if __name__ == "__main__":

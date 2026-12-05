@@ -85,7 +85,7 @@ A chunk is one of the smaller files that a source is split into. `INDEX.md` list
 | PDF | Up to 20 pages and 25k characters per file |
 | Deck (PowerPoint) | About 15 slides per file |
 | Spreadsheet | One file per sheet, split further when a sheet is large |
-| CSV | 2,000 rows per file, with the header repeated, plus `profile.md` |
+| CSV or TSV | 2,000 rows per file, with the header repeated, plus `profile.md`. TSV is read as tab-separated, and its row files are written as CSV (`.csv`) |
 | Text | By heading, then by paragraph |
 
 ## Contents
@@ -94,4 +94,4 @@ A chunk is one of the smaller files that a source is split into. `INDEX.md` list
 |------|---------|
 | `SKILL.md` | The instructions: triggers, the hard rule, recipes, chunking and the index format |
 | `scripts/ingest.py` | The conversion and indexing command |
-| `tests/test_ingest.py` | Checks that ingest leaves other files alone. Run `python3 -m unittest discover tests` |
+| `tests/test_ingest.py` | Checks that ingest leaves other files alone and splits TSV columns on tabs. Run `python3 -m unittest discover tests` |
