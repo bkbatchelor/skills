@@ -2,6 +2,12 @@
 
 Adds one comment to a Jira Cloud issue. It checks the issue first, asks you to confirm the exact text, posts it, then reads the comment back to make sure Jira stored what was sent. It uses Playwright, a tool that controls a web browser from a script, and the same saved login as `jira-archive`. You do not need a Jira API token.
 
+## Intro video
+
+A 2 minute 36 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/cc26504b-6728-4951-839a-0ab10ae3fb0a
+
 ## Install
 
 You need Node.js and Playwright. Run these in a terminal from the root of this repo. The first line creates a symlink, a shortcut that makes the skill appear in `~/.claude/skills/` without copying it. Skip the second line if Playwright is already installed.
