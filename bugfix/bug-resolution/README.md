@@ -23,9 +23,11 @@ A ticket marked Closed or Done does not count as proof of a fix.
 | Report on several bugs at once | `/bug-resolution PROJ-123 PROJ-124` |
 | Also re-run that bug's regression tests | `/bug-resolution PROJ-123 verify` |
 
-You can add notes and files after the keys. The skill shows the test commands and waits for your yes before it runs them.
+You can add notes and files after the keys. Asking in plain words, such as "and re-run the tests", works like `verify`. The skill shows the test commands and waits for your yes before it runs them.
 
-Running it again updates the same two reports and adds a line saying what changed. It never edits triage reports.
+Running it again updates the same two reports and adds a line saying what changed. It keeps notes and ticks you added by hand, and flags any that the new evidence contradicts. It never edits triage reports.
+
+If a ticket is still in the open ticket folder, the skill carries on and says so.
 
 With several keys, the skill uses at most 4 helper agents at a time and gives one summary.
 

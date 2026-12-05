@@ -35,7 +35,7 @@ Read [`references/rules.md`](references/rules.md) before anything else and follo
 
 ## Keys
 
-The keys are the leading tokens of the input that match `[A-Za-z]+-\d+`. Upper-case them and drop duplicates. Ask if there is none. `verify` right after a key asks for step 3 for that key (`PROJ-1 verify PROJ-2` verifies PROJ-1 only). Everything after the last key and its `verify` is notes and `@file` paths. They add evidence; where they conflict with the ticket, record the conflict. In a batch they apply to all tickets, and each report says so.
+The keys are the leading tokens of the input that match `[A-Za-z]+-\d+`. Upper-case them and drop duplicates. Ask if there is none. `verify` right after a key asks for step 3 for that key (`PROJ-1 verify PROJ-2` verifies PROJ-1 only). A plain-language request to re-run or verify the tests asks for step 3 too: for every key, unless the wording clearly names which. Everything after the last key and its `verify` is notes and `@file` paths. They add evidence; where they conflict with the ticket, record the conflict. In a batch they apply to all tickets, and each report says so.
 
 **One key:** run steps 1–6 inline. **Two or more:** follow [Batch mode](#batch-mode).
 
@@ -46,7 +46,7 @@ Read `.bugfix/profile.md`. [`references/profile-format.md`](references/profile-f
 ## 1. Intake
 
 1. Run `git branch --show-current`. If it matches a protected branch in the profile, warn in the reply that the reports will sit uncommitted there and must be committed from another branch.
-2. Find the ticket folder `<KEY>/` under the profile's resolved ticket folder first, then the open one. If it is in both, use the resolved one and say so. In neither: stop and tell the user to run `jira-archive`. Do not run it.
+2. Find the ticket folder `<KEY>/` under the profile's resolved ticket folder first, then the open one. If it is in both, use the resolved one and say so. If it is only in the open one, carry on without asking, and say in the reply and in DEV Section 10 that the ticket is still filed as open; the folder proves nothing about the fix. In neither: stop and tell the user to run `jira-archive`. Do not run it.
 3. Pick the format:
    - **Archive** (`issue.md` exists; preferred): read `validation.md` first, then `issue.md`, `comments.md` and `history.md` in full. Every file in `attachments/` is an attachment. Use `issue.json` only to look up a value the Markdown lacks. Anything `validation.md` says could not be retrieved is a gap. The ticket snapshot date is its `Retrieved:` date.
    - **Manual export**: the ticket is the first of `<KEY>.pdf`, `.html`, `.xml`, `.docx`, `.md`, `.txt`; every other file, including in subfolders, is an attachment. The snapshot date is the PDF creation date (`pdfinfo`) or the export date.
@@ -70,9 +70,9 @@ Do this in this repo and in each related repo from the profile (read only: `git 
 8. **Document context:** follow [`references/document-questions.md`](references/document-questions.md).
 9. Number every source E1, E2, … in the evidence inventory as you go.
 
-## 3. Re-run the regression tests (only with `verify`)
+## 3. Re-run the regression tests (only on request)
 
-Without `verify`, write "Not run: not requested" in DEV Section 8.3 and skip this step.
+A request is `verify` or the plain-language equivalent (see [Keys](#keys)). Without one, write "Not run: not requested" in DEV Section 8.3 and skip this step.
 
 1. Take only the tests found in step 2.6, never the full suite. Build each command from the profile's `commands.test.one`. If the repo has a testing runbook (`testing-runbook-creator`), read it for setup and cautions; never write to it. If it is `none` or you have no such test, record "Not run: <reason>".
 2. Check that the checked-out HEAD of each repo contains the fix (`git branch -a --contains <sha>` lists the current branch). If not, do not check anything out; record "Not run: HEAD does not contain the fix".
@@ -104,9 +104,11 @@ File names, section numbers and status values come from [`references/report-cont
 - DEV: [`references/resolution-dev-template.md`](references/resolution-dev-template.md)
 - QA: [`references/resolution-qa-template.md`](references/resolution-qa-template.md)
 
-If the resolution reports exist, this is a re-run: update both in place without asking, and add `*Revised YYYY-MM-DD (/bug-resolution): <what changed in the evidence or conclusions>.*` under each title.
+If the resolution reports exist, this is a re-run: update both in place without asking, and add `*Revised YYYY-MM-DD (/bug-resolution): <what changed in the evidence or conclusions>.*` directly under each report's `#` title line, nowhere else.
 
-- Keep every section and its number. Remove guidance blockquotes. Mark unused sections "N/A: <reason>" and sections without evidence "Not Available: <what is missing>". Mark selected boxes ☒, the rest ☐. Use absolute dates and today's date.
+Someone may have edited either report by hand. Before updating, read both and keep ticked boxes and hand-added text. Where the new evidence contradicts a tick or a note, leave it in place, add a short dated note beside it saying what contradicts it, and name it in the reply.
+
+- Keep every section and its number. Remove the template's guidance blockquotes. Mark unused sections "N/A: <reason>" and sections without evidence "Not Available: <what is missing>". Mark selected boxes ☒, the rest ☐. Use absolute dates and today's date.
 - DEV: every factual claim carries **[<label>: <E-IDs>]**. Under Section 3 write `Evidence: local Jira export <ticket folder>, not in repo. Ticket snapshot: YYYY-MM-DD.` Link triage and fix reports in Section 1.
 - QA: plain language, with no code, file paths or config keys; if the `plain-english-docs` skill is installed, invoke it before writing. State something as fixed or passed only when the DEV report labels it **Confirmed**. Each Section 4 scenario traces to a Section 1 row.
 - Cite people by role. Use test data only. Quote only the values needed. Never copy whole attachments or threads.
@@ -122,13 +124,13 @@ Reply in this order:
 2. **Reports:** the two paths, the resolution status, one line each on root cause and changes, with commit and PR references.
 3. **Re-run:** command and result, or "Not run: <reason>".
 4. **Evidence gaps and Unverified items**, if any.
-5. Values read from images, attachments with an unclear role, skipped tools or graphs, and the protected-branch warning if it applies.
+5. Values read from images, attachments with an unclear role, skipped tools or graphs, the open-folder note and contradicted hand edits, and the protected-branch warning if they apply.
 
 Do not offer to change code or config in the same turn.
 
 ## Batch mode
 
-The main agent coordinates; one sub-agent analyses each ticket. Use built-in sub-agents. Use `visible-delegation` only if the user asks for visible workers.
+The main agent coordinates; one sub-agent analyses each ticket. Dispatch them however small the tickets are; analyse inline only when no sub-agent tool exists. Use built-in sub-agents. Use `visible-delegation` only if the user asks for visible workers.
 
 1. **Settle the profile first.** Sub-agents cannot ask the user, so resolve every missing field before dispatch.
 2. **Check each key** (steps 1.2 and 1.3). Drop a key with no ticket folder or ticket file, list it in the summary with the reason, and continue. Run step 1.1 once.
@@ -140,10 +142,10 @@ The main agent coordinates; one sub-agent analyses each ticket. Use built-in sub
    - the key, ticket folder, shared notes and `@file` paths, shared-commit list, its two output paths, the sibling tickets' report paths to link in DEV Section 1, and its own scratchpad folder;
    - the absolute paths, worked out from this skill's own folder, of `SKILL.md`, `references/report-contract.md`, `references/document-questions.md` and both resolution templates. Tell it to read them first and to stop and report if one cannot be read;
    - the task: follow steps 1.2–1.7, 2, 4 and 5 for that key only. Do not run step 3 or start sub-agents. In DEV Section 8.3 write "Not run: not requested". Write only its own two files;
-   - the return format: the draft Jira comment, resolution status, one-line root cause, top evidence gap, values read from images, unclear attachments, skipped tools, and the tests found in step 2.6 with their fix SHAs. Not the report text.
+   - the return format: the draft Jira comment, resolution status, one-line root cause, top evidence gap, values read from images, unclear attachments, skipped tools, the open-folder note, contradicted hand edits, and the tests found in step 2.6 with their fix SHAs. Not the report text.
 6. **Check the results:** every report and sibling link target exists; flag any that do not. Run `git status --short` in each repo.
-7. **Re-run tests** for keys marked `verify`: step 3, in the main agent, with one approval for the whole list, one command at a time. Then update that key's DEV Section 8.3, and, if the result changes anything, its verdict, QA request and draft comment.
-8. **Reply** instead of step 6: one summary table (key, resolution status, one-line root cause, report paths, dropped keys with reasons); each ticket's draft comment in its own fenced block under a heading with its key; the top evidence gap per ticket; then re-run results, image values, unclear attachments, skipped tools and the branch warning.
+7. **Re-run tests** for the keys that asked for it: step 3, in the main agent, with one approval for the whole list, one command at a time. Then update that key's DEV Section 8.3, and, if the result changes anything, its verdict, QA request and draft comment.
+8. **Reply** instead of step 6: one summary table (key, resolution status, one-line root cause, report paths, dropped keys with reasons); each ticket's draft comment in its own fenced block under a heading with its key; the top evidence gap per ticket; then re-run results, image values, unclear attachments, skipped tools, open-folder notes, contradicted hand edits and the branch warning.
 
 ## Missing tools
 
