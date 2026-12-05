@@ -245,7 +245,17 @@ skills/
 │   └── browser-qa/               # Chrome DevTools MCP browser QA with evidence rule
 │       ├── SKILL.md              # Skill definition
 │       └── README.md             # Install and coverage
-├── bugfix/                   # Shared groundwork for the bug skills (no skills yet)
+├── bugfix/                   # Bug skills and their shared files
+│   ├── bug-triage/               # Analyse one Jira bug and write two reports
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, usage, helpers
+│   │   └── references/           # Copied from _shared by sync.py
+│   │       ├── rules.md
+│   │       ├── profile-format.md
+│   │       ├── profile-example.md
+│   │       ├── report-contract.md
+│   │       ├── bug-report-template.md
+│   │       └── qa-request-template.md
 │   ├── _shared/                  # The one editable copy
 │   │   ├── rules.md                  # Write limits, Jira, untrusted input, evidence labels
 │   │   ├── profile-format.md         # .bugfix/profile.md fields and missing-value rules
@@ -258,7 +268,9 @@ skills/
 │   │       └── resolution-qa-template.md
 │   ├── sync.py                   # Copies _shared into each skill's references/
 │   └── tests/
-│       └── test_sync.py
+│       ├── test_sync.py
+│       └── fixtures/
+│           └── triage-demo/      # Made-up project and ticket for trying bug-triage
 ├── jira/                     # Jira Cloud skills (Playwright, saved browser login)
 │   ├── jira-archive/             # Archive an issue to a local folder
 │   │   ├── SKILL.md              # Skill definition
@@ -294,9 +306,9 @@ skills/
 
 ---
 
-## Bug skill groundwork
+## Bug skill shared files
 
-The `bugfix/` folder holds what three planned skills will share: `bug-triage`, `bug-resolution` and `bug-fix`. None of them can be installed yet.
+The `bugfix/` folder holds [`bug-triage`](#bug-triage) and the files it will share with two planned skills, `bug-resolution` and `bug-fix`, which cannot be installed yet.
 
 - The skills read project details, such as folders and test commands, from a project profile: the file `.bugfix/profile.md` in the project you are working on. See [`bugfix/_shared/profile-format.md`](bugfix/_shared/profile-format.md) and the [made-up example](bugfix/_shared/profile-example.md).
 - Edit shared files only in `bugfix/_shared/`. Then copy them into the skills and run the test:
@@ -304,7 +316,8 @@ The `bugfix/` folder holds what three planned skills will share: `bug-triage`, `
   python3 bugfix/sync.py
   python3 -m unittest discover -s bugfix/tests
   ```
-  The copy script skips any skill folder that has no `SKILL.md` file, so it writes nothing until the skills exist.
+  The copy script skips any skill folder that has no `SKILL.md` file.
+- To try `bug-triage` by hand, copy `bugfix/tests/fixtures/triage-demo/` to a temporary folder, run `git init` there, and ask your agent to triage `DEMO-7`. It should write only two files in `docs/bug-reports/`.
 
 ---
 
@@ -338,6 +351,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | visible-delegation | 2.0.4 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
 | jira-archive | 1.0.1 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.2 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
+| bug-triage | 1.0.0 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
 
 ---
 
@@ -1011,6 +1025,32 @@ Posts one comment to a Jira Cloud issue by key or URL, reusing the jira-archive 
 **Usage:**
 ```bash
 ln -s "$PWD/jira/jira-comment" ~/.claude/skills/jira-comment
+```
+
+#### bug-triage
+
+---
+
+Looks into one Jira bug before it is fixed. It traces the root cause, proposes a fix and writes two reports. It changes no code and never posts to Jira.
+
+**Key Components:**
+- `SKILL.md`: Intake, data-path tracing, analysis, report filling, limits and fallbacks
+- `references/`: Shared rules, project profile format and example, report contract and the two report templates (copied from `bugfix/_shared/`)
+
+**Requirements:**
+- A ticket folder from `jira-archive`, or a manual ticket export
+- A project profile, `.bugfix/profile.md`, in the project being triaged (the skill offers to draft one)
+- Optional: `heavy-file-ingestion`, `code-graph`, graphify, `knowledge-graph`, `plain-english-docs`, `testing-runbook-creator`, `pdftoppm` and `tesseract`
+
+**Features:**
+- DEV bug report and plain-language QA request; a draft Jira comment in the reply only
+- Findings labelled verified or assumed; every fix labelled *Proposed*
+- Uses a project's curated documents and docs graph only when they are up to date
+- Asks before overwriting reports that already exist
+
+**Usage:**
+```bash
+ln -s "$PWD/bugfix/bug-triage" ~/.claude/skills/bug-triage
 ```
 
 ---
