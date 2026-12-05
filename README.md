@@ -245,6 +245,20 @@ skills/
 │   └── browser-qa/               # Chrome DevTools MCP browser QA with evidence rule
 │       ├── SKILL.md              # Skill definition
 │       └── README.md             # Install and coverage
+├── bugfix/                   # Shared groundwork for the bug skills (no skills yet)
+│   ├── _shared/                  # The one editable copy
+│   │   ├── rules.md                  # Write limits, Jira, untrusted input, evidence labels
+│   │   ├── profile-format.md         # .bugfix/profile.md fields and missing-value rules
+│   │   ├── profile-example.md        # Made-up profile
+│   │   ├── report-contract.md        # Report names, sections and status values
+│   │   └── templates/
+│   │       ├── bug-report-template.md
+│   │       ├── qa-request-template.md
+│   │       ├── resolution-dev-template.md
+│   │       └── resolution-qa-template.md
+│   ├── sync.py                   # Copies _shared into each skill's references/
+│   └── tests/
+│       └── test_sync.py
 ├── jira/                     # Jira Cloud skills (Playwright, saved browser login)
 │   ├── jira-archive/             # Archive an issue to a local folder
 │   │   ├── SKILL.md              # Skill definition
@@ -277,6 +291,20 @@ skills/
             ├── say.sh
             └── cleanup.sh
 ```
+
+---
+
+## Bug skill groundwork
+
+The `bugfix/` folder holds what three planned skills will share: `bug-triage`, `bug-resolution` and `bug-fix`. None of them can be installed yet.
+
+- The skills read project details, such as folders and test commands, from a project profile: the file `.bugfix/profile.md` in the project you are working on. See [`bugfix/_shared/profile-format.md`](bugfix/_shared/profile-format.md) and the [made-up example](bugfix/_shared/profile-example.md).
+- Edit shared files only in `bugfix/_shared/`. Then copy them into the skills and run the test:
+  ```bash
+  python3 bugfix/sync.py
+  python3 -m unittest discover -s bugfix/tests
+  ```
+  The copy script skips any skill folder that has no `SKILL.md` file, so it writes nothing until the skills exist.
 
 ---
 
