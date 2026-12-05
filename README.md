@@ -1088,7 +1088,7 @@ Works out how a resolved bug was actually fixed. It writes two reports per ticke
 
 **Features:**
 - Labels each claim Confirmed, Inferred, Unverified or Not Available, with an evidence ID; a Closed status is never proof
-- Several keys run as a batch: shared-commit pre-scan, at most 4 sub-agents at a time, one summary
+- Several keys run as a batch: shared-commit pre-scan and one summary; with your agreement, one sub-agent per ticket, at most 4 at a time
 - `verify`, or asking in plain words, re-runs only the regression tests, after you approve the exact commands
 - Re-runs update both reports with a revision line, keeping hand-added notes and ticks and flagging any the new evidence contradicts; triage reports are never edited
 - A ticket still in the open folder is analysed, and noted as such

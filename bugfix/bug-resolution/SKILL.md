@@ -130,22 +130,23 @@ Do not offer to change code or config in the same turn.
 
 ## Batch mode
 
-The main agent coordinates; one sub-agent analyses each ticket. Dispatch them however small the tickets are; analyse inline only when no sub-agent tool exists. Use built-in sub-agents. Use `visible-delegation` only if the user asks for visible workers.
+The main agent coordinates. With the user's agreement (step 3), one sub-agent analyses each ticket. Use built-in sub-agents. Use `visible-delegation` only if the user asks for visible workers.
 
 1. **Settle the profile first.** Sub-agents cannot ask the user, so resolve every missing field before dispatch.
 2. **Check each key** (steps 1.2 and 1.3). Drop a key with no ticket folder or ticket file, list it in the summary with the reason, and continue. Run step 1.1 once.
-3. **Pre-scan shared commits** in this repo and each related repo, searching for every key and its number. List each commit that names two or more keys of the batch: SHA, title, keys.
-4. **Fix the output paths** for each key, including its slug (step 5).
-5. **Dispatch** one general-purpose sub-agent per ticket, **at most 4 at a time**; more run in waves. A sub-agent sees only its prompt. Paste the three texts below whole, line for line, as the files read: do not summarize, condense, reformat or drop blank lines, headings or comments. Put in the prompt:
+3. **Ask before starting sub-agents**, unless the request already says to use them, or not to. Ask once for the whole request, however it was typed: one sub-agent per ticket, or all tickets in this agent? Give the number of tickets and sub-agents left after step 2, and say that sub-agents cost more. Wait for the answer. Without a yes, start none: do batch steps 4 and 5, then for one ticket at a time the main steps 1.2–1.7, 2, 4 and 5 yourself, then batch steps 7–9, and say so in the reply.
+4. **Pre-scan shared commits** in this repo and each related repo, searching for every key and its number. List each commit that names two or more keys of the batch: SHA, title, keys.
+5. **Fix the output paths** for each key, including its slug (main step 5).
+6. **Dispatch** (only after a yes) one general-purpose sub-agent per ticket, **at most 4 at a time**; more run in waves. A sub-agent sees only its prompt. Paste the three texts below whole, line for line, as the files read: do not summarize, condense, reformat or drop blank lines, headings or comments. Put in the prompt:
    - the full text of `references/rules.md` and the Hard rules section above, copied verbatim;
    - the full text of `.bugfix/profile.md`, every heading, `yaml` block and sentence; add values the user supplied in this run below it;
    - the key, ticket folder, shared notes and `@file` paths, shared-commit list, its two output paths, the sibling tickets' report paths to link in DEV Section 1, and its own scratchpad folder;
    - the absolute paths, worked out from this skill's own folder, of `SKILL.md`, `references/report-contract.md`, `references/document-questions.md` and both resolution templates. Tell it to read them first and to stop and report if one cannot be read;
    - the task: follow steps 1.2–1.7, 2, 4 and 5 for that key only. Do not run step 3 or start sub-agents. In DEV Section 8.3 write "Not run: not requested". Write only its own two files;
    - the return format: the draft Jira comment, resolution status, one-line root cause, top evidence gap, values read from images, unclear attachments, skipped tools, the open-folder note, contradicted hand edits, and the tests found in step 2.6 with their fix SHAs. Not the report text.
-6. **Check the results:** every report and sibling link target exists; flag any that do not. Run `git status --short` in each repo.
-7. **Re-run tests** for the keys that asked for it: step 3, in the main agent, with one approval for the whole list, one command at a time. Then update that key's DEV Section 8.3, and, if the result changes anything, its verdict, QA request and draft comment.
-8. **Reply** instead of step 6: one summary table (key, resolution status, one-line root cause, report paths, dropped keys with reasons); each ticket's draft comment in its own fenced block under a heading with its key; the top evidence gap per ticket; then re-run results, image values, unclear attachments, skipped tools, open-folder notes, contradicted hand edits and the branch warning.
+7. **Check the results:** every report and sibling link target exists; flag any that do not. Run `git status --short` in each repo.
+8. **Re-run tests** for the keys that asked for it: step 3, in the main agent, with one approval for the whole list, one command at a time. Then update that key's DEV Section 8.3, and, if the result changes anything, its verdict, QA request and draft comment.
+9. **Reply** instead of main step 6: one summary table (key, resolution status, one-line root cause, report paths, dropped keys with reasons); each ticket's draft comment in its own fenced block under a heading with its key; the top evidence gap per ticket; then re-run results, image values, unclear attachments, skipped tools, open-folder notes, contradicted hand edits and the branch warning.
 
 ## Missing tools
 
@@ -157,5 +158,5 @@ The main agent coordinates; one sub-agent analyses each ticket. Dispatch them ho
 | graphify or its graph | The table in `references/document-questions.md` |
 | `plain-english-docs` | Follow the templates' plain-language rules |
 | `testing-runbook-creator` or a runbook | Take test commands from the profile |
-| Sub-agents | Run the tickets one at a time inline and say so |
+| Sub-agents, or no yes to using them | Run the tickets one at a time inline and say so |
 | `pdftoppm`, `tesseract` | Read pages visually, else record a gap |

@@ -29,7 +29,7 @@ Running it again updates the same two reports and adds a line saying what change
 
 If a ticket is still in the open ticket folder, the skill carries on and says so.
 
-With several keys, the skill uses at most 4 helper agents at a time and gives one summary.
+With several keys, the skill first asks whether to use one helper agent per ticket, which costs more. Say "use sub-agents" in your request to skip the question. With your yes, at most 4 helpers run at a time; otherwise the tickets are handled one at a time. Either way you get one summary.
 
 It lets the agent run a few read-only commands without asking first, such as `git log` and code index searches. You are asked to approve other steps, such as saving the reports.
 
