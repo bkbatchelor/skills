@@ -7,14 +7,18 @@ Usage: ingest.py SOURCE [--out DIR] [--force] [--max-chars N]
 Output: <SOURCE dir>/_ingested/<stem>/ (falls back to
 ~/.cache/heavy-file-ingestion/<hash>/ when the source dir is not writable).
 Prints the artifact directory on the last line.
+
+The output directory may hold other files. Only files listed by an earlier run
+are removed, and a name clash with any other file stops the run with no changes.
 """
-import argparse, csv, hashlib, re, shutil, subprocess, sys
+import argparse, csv, hashlib, json, re, shutil, subprocess, sys, tempfile
 from datetime import date
 from pathlib import Path
 
 MAX_CHARS = 25_000
 CSV_ROWS_PER_CHUNK = 2_000
 PDF_PAGES_PER_CHUNK = 20
+MANIFEST = ".ingest-manifest.json"  # files the last run created, relative to the output dir
 OFFICE_LEGACY = {".doc": "docx", ".ppt": "pptx", ".xls": "xlsx", ".odt": "docx",
                  ".odp": "pptx", ".ods": "xlsx", ".rtf": "docx"}
 
@@ -43,7 +47,9 @@ def need(tool, hint):
 
 def out_dir_for(src, digest, override):
     if override:
-        return Path(override)
+        d = Path(override)
+        d.mkdir(parents=True, exist_ok=True)
+        return d
     d = src.parent / "_ingested" / src.stem
     try:
         d.mkdir(parents=True, exist_ok=True)
@@ -251,6 +257,73 @@ def text_file(src, d, a):
     return f"{len(t.splitlines())} lines", write_chunks(d, "part", split_text(t, a.max_chars), "text"), "split", []
 
 
+def previous_artifacts(d):
+    """Relative paths of the files an earlier ingest created in d."""
+    manifest, idx = d / MANIFEST, d / "INDEX.md"
+    if manifest.is_file():
+        names = json.loads(manifest.read_text())
+    elif idx.is_file():
+        # ingests made before the manifest existed: trust only an INDEX.md this script wrote
+        text = idx.read_text(errors="replace")
+        if not re.match(r"---\nsource: .*\nsha256: [0-9a-f]{64}\n", text):
+            return []
+        names = ["INDEX.md"] + re.findall(r"(?m)^\| \[([^\]]+)\]\(\1\) \|", text)
+        if "embedded images extracted to assets/" in text:
+            names += [f"assets/{p.name}" for p in (d / "assets").glob("img-*.png")
+                      if re.fullmatch(r"img-\d+-\d+\.png", p.name)]
+    else:
+        return []
+    # never follow an entry outside d
+    root = d.resolve()
+    return [n for n in names if (d / n).parent.resolve().is_relative_to(root)]
+
+
+def publish(staging, d, src):
+    """Swap the previous run's artifacts in d for those in staging, touching nothing else."""
+    new = sorted(p.relative_to(staging).as_posix() for p in staging.rglob("*") if p.is_file())
+    old = {n for n in previous_artifacts(d)
+           if ((d / n).is_file() or (d / n).is_symlink()) and (d / n).resolve() != src}
+    clashes = set()
+    for n in new:
+        t = d / n
+        if (t.exists() or t.is_symlink()) and n not in old:
+            clashes.add(n)
+        for parent in Path(n).parents[:-1]:
+            t = d / parent
+            if t.is_symlink() or (t.exists() and not t.is_dir() and parent.as_posix() not in old):
+                clashes.add(parent.as_posix())
+    if clashes:
+        sys.exit(f"error: {d} already has files this script did not create, and ingest would overwrite them: "
+                 f"{', '.join(sorted(clashes))}. Nothing was changed. Use --out with another folder, or move them.")
+    for n in old:
+        (d / n).unlink()
+    for parent in {(d / n).parent for n in old} - {d}:
+        if not any(parent.iterdir()):
+            parent.rmdir()
+    for n in new:
+        (d / n).parent.mkdir(parents=True, exist_ok=True)
+        (staging / n).replace(d / n)
+    (d / MANIFEST).write_text(json.dumps(new) + "\n")
+
+
+def convert(src, d, digest, a):
+    """Write the artifacts and INDEX.md for src into the empty directory d."""
+    ext = src.suffix.lower()
+    if ext == ".pdf": size, rows, tool, warns = pdf(src, d, a)
+    elif ext in (".csv", ".tsv"): size, rows, tool, warns = csv_file(src, d, a)
+    elif ext in (".txt", ".md", ".log", ".json", ".jsonl"): size, rows, tool, warns = text_file(src, d, a)
+    else: size, rows, tool, warns = office(src, d, a)
+    lines = ["---", f"source: {src}", f"sha256: {digest}", f"bytes: {src.stat().st_size}",
+             f"extent: {size}", f"converted: {date.today()}", f"tool: {tool}", "---", "",
+             f"# Index: {src.name}", "",
+             "> Analysis MUST read these artifacts, never the original file.", "",
+             "| artifact | type | chars | ~tokens | summary |", "|---|---|---|---|---|"]
+    for name, kind, n, s in rows:
+        lines.append(f"| [{name}]({name}) | {kind} | {n} | {n // 4} | {s.replace('|', '/')} |")
+    lines += ["", "## Warnings"] + ([f"- {w}" for w in warns] or ["- none"])
+    (d / "INDEX.md").write_text("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source", nargs="?"); ap.add_argument("--out")
@@ -267,22 +340,10 @@ def main():
     idx = d / "INDEX.md"
     if idx.exists() and f"sha256: {digest}" in idx.read_text() and not a.force:
         print("unchanged; reusing existing ingest"); print(d); return
-    for old in d.iterdir():
-        shutil.rmtree(old) if old.is_dir() else old.unlink()
-    ext = src.suffix.lower()
-    if ext == ".pdf": size, rows, tool, warns = pdf(src, d, a)
-    elif ext in (".csv", ".tsv"): size, rows, tool, warns = csv_file(src, d, a)
-    elif ext in (".txt", ".md", ".log", ".json", ".jsonl"): size, rows, tool, warns = text_file(src, d, a)
-    else: size, rows, tool, warns = office(src, d, a)
-    lines = ["---", f"source: {src}", f"sha256: {digest}", f"bytes: {src.stat().st_size}",
-             f"extent: {size}", f"converted: {date.today()}", f"tool: {tool}", "---", "",
-             f"# Index: {src.name}", "",
-             "> Analysis MUST read these artifacts, never the original file.", "",
-             "| artifact | type | chars | ~tokens | summary |", "|---|---|---|---|---|"]
-    for name, kind, n, s in rows:
-        lines.append(f"| [{name}]({name}) | {kind} | {n} | {n // 4} | {s.replace('|', '/')} |")
-    lines += ["", "## Warnings"] + ([f"- {w}" for w in warns] or ["- none"])
-    idx.write_text("\n".join(lines) + "\n")
+    with tempfile.TemporaryDirectory(prefix=".ingest-tmp-", dir=d) as tmp:
+        staging = Path(tmp)
+        convert(src, staging, digest, a)
+        publish(staging, d, src)
     print(d)
 
 
