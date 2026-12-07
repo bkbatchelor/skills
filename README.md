@@ -246,6 +246,17 @@ skills/
 │       ├── SKILL.md              # Skill definition
 │       └── README.md             # Install and coverage
 ├── bugfix/                   # Bug skills and their shared files
+│   ├── bug-fix/                  # Implement a triaged fix without committing
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, usage, stops, helpers
+│   │   ├── references/           # Copied from _shared by sync.py
+│   │   │   ├── rules.md
+│   │   │   ├── profile-format.md
+│   │   │   ├── profile-example.md
+│   │   │   ├── report-contract.md
+│   │   │   └── document-questions.md
+│   │   └── scripts/
+│   │       └── edits.py          # Keeps copies and undoes a stopped run
 │   ├── bug-resolution/           # Reconstruct how a bug was fixed and write two reports
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, usage, helpers
@@ -283,6 +294,8 @@ skills/
 │   ├── sync.py                   # Copies _shared into each skill's references/
 │   └── tests/
 │       ├── test_sync.py
+│       ├── test_edits.py
+│       ├── make_fix_demo.py      # Builds two made-up repos for trying bug-fix
 │       ├── make_resolution_demo.py # Builds a made-up repo for trying bug-resolution
 │       └── fixtures/
 │           └── triage-demo/      # Made-up project and ticket for trying bug-triage
@@ -323,7 +336,7 @@ skills/
 
 ## Bug skill shared files
 
-The `bugfix/` folder holds [`bug-triage`](#bug-triage), [`bug-resolution`](#bug-resolution) and the files they share with a planned skill, `bug-fix`, which cannot be installed yet.
+The `bugfix/` folder holds [`bug-triage`](#bug-triage), [`bug-fix`](#bug-fix), [`bug-resolution`](#bug-resolution) and the files they share.
 
 - The skills read project details, such as folders and test commands, from a project profile: the file `.bugfix/profile.md` in the project you are working on. See [`bugfix/_shared/profile-format.md`](bugfix/_shared/profile-format.md) and the [made-up example](bugfix/_shared/profile-example.md).
 - Edit shared files only in `bugfix/_shared/`, and the Jira comment template only in `jira/jira-comment/templates/`. Then copy them into the skills and run the test:
@@ -334,6 +347,7 @@ The `bugfix/` folder holds [`bug-triage`](#bug-triage), [`bug-resolution`](#bug-
   The copy script skips any skill folder that has no `SKILL.md` file.
 - To try `bug-triage` by hand, copy `bugfix/tests/fixtures/triage-demo/` to a temporary folder, run `git init` there, and ask your agent to triage `DEMO-7`. It should write only two files in `docs/bug-reports/`.
 - To try `bug-resolution` by hand, run `python3 bugfix/tests/make_resolution_demo.py <new folder>` and ask your agent how `DEMO-7` and `DEMO-8` were fixed. It should write only two files per ticket in `docs/bug-reports/`.
+- To try `bug-fix` by hand, run `python3 bugfix/tests/make_fix_demo.py <new folder>`, open `<new folder>/demo-shop` and ask your agent to fix `DEMO-7`. It should fix part A, leave part B waiting on its question and commit nothing. Add `--frozen-email` to see it stop and leave no changes.
 
 ---
 
@@ -368,6 +382,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | jira-archive | 1.0.1 | Archives Jira Cloud issues to local folders (fields, comments, history, raw JSON, validation report, attachments) through Playwright and a saved browser login, with no API token; read-only | `SKILL.md`, `README.md`, `scripts/archive.mjs` |
 | jira-comment | 1.0.2 | Posts one comment to a Jira Cloud issue through the jira-archive browser login: verifies the issue, confirms the exact text, posts, then reads it back and compares | `SKILL.md`, `README.md`, `templates/bug-resolution.md`, `scripts/comment.mjs` |
 | bug-triage | 1.0.1 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
+| bug-fix | 1.0.0 | Implements the fix a triage report proposes, shows a regression test failing then passing, updates both reports and writes a commit hand-off script; never commits, and a stopped run undoes its own changes | `SKILL.md`, `README.md`, `scripts/edits.py`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md` |
 | bug-resolution | 1.0.0 | Reconstructs how one or more Jira bugs were fixed from the ticket and git history without changing code, labels every claim, and writes a DEV resolution report and a QA resolution request per ticket, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/resolution-dev-template.md`, `references/resolution-qa-template.md`, `references/bug-resolution.md` |
 
 ---
@@ -1068,6 +1083,36 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 **Usage:**
 ```bash
 ln -s "$PWD/bugfix/bug-triage" ~/.claude/skills/bug-triage
+```
+
+#### bug-fix
+
+---
+
+Fixes a bug that `bug-triage` has already looked into. It leaves the changes uncommitted for you to review and never posts to Jira.
+
+**Key Components:**
+- `SKILL.md`: Checks before starting, open questions, test-first fix, report updates, commit hand-off and stop rules
+- `scripts/edits.py`: Keeps a copy of each file before it is changed, and puts them back on a stop
+- `references/`: Shared rules, project profile format and example, report contract and document-question rules (copied from `bugfix/_shared/`)
+
+**Requirements:**
+- The two reports from `bug-triage`
+- A project profile, `.bugfix/profile.md`, with protected branches, writable paths and test commands
+- Python 3, and a branch that is not protected
+- Optional: `code-graph`, graphify, `knowledge-graph`, `plain-english-docs`, `testing-runbook-creator`, `commit-changes` and `jira-comment`
+
+**Features:**
+- Stops on a protected branch or when the report no longer matches the code
+- Runs the tests and checks before and after, so a failure that was already there is told apart from a new one
+- Each regression test is shown failing before the fix and passing after
+- Parts waiting on a question are left alone; a later run does only those still open
+- A stop undoes everything that run changed
+- Commit script with each file named, and a draft Jira comment in the reply only
+
+**Usage:**
+```bash
+ln -s "$PWD/bugfix/bug-fix" ~/.claude/skills/bug-fix
 ```
 
 #### bug-resolution

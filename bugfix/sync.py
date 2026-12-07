@@ -20,7 +20,7 @@ SKILLS = {
     "bug-resolution": COMMON + ["document-questions.md", COMMENT_TEMPLATE,
                                 "templates/resolution-dev-template.md",
                                 "templates/resolution-qa-template.md"],
-    "bug-fix": COMMON,
+    "bug-fix": COMMON + ["document-questions.md"],
 }
 
 
