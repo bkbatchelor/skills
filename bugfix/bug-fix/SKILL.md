@@ -55,14 +55,15 @@ When the report is wrong or stale, recommend running `bug-triage` again. Do not 
 
 ## 2. Preflight
 
-1. Run each command in the profile's `commands.preflight`. If one fails, stop with its output.
-2. List the repos this fix will change: this repo, plus each related repo that holds a file Section 7 changes. In each, record `git branch --show-current` and `git status --short`.
+1. List the repos this fix will change: this repo, plus each related repo that holds a file Section 7 changes. In each, record `git branch --show-current` and `git status --short` **before running any command**.
+2. Run each command in the profile's `commands.preflight`. If one fails, stop with its output. Report any file they changed.
+3. Check each listed repo:
    - On a branch the profile protects, or on a detached HEAD: stop. Give the user the `git switch -c <fix_branch>` command for each such repo, in the same folder.
    - A file you need to edit that is already dirty: stop and name it. Two exceptions: the two triage reports, and on a re-run the files DEV Section 7.1 records as changed by the earlier run. For those, show their diffs and ask once whether to carry on over them.
    - Remember the other dirty paths for the reply and the hand-off.
-3. **Writable check:** every file Section 7 changes is inside the writable paths of a repo that is not read-only.
-4. **Drift check:** at HEAD, the root cause and proposed fix still hold.
-   - Each `file:line` cited in DEV Sections 6 and 7 still says what the report says. Check code with the `code-graph` skill too, so a moved or renamed symbol is caught.
+4. **Writable check:** every file Section 7 changes is inside the writable paths of a repo that is not read-only.
+5. **Drift check, for unfinished parts only:** at HEAD, the cause they address and their proposed change still hold. On a re-run, what an earlier run changed for Implemented or Covered parts (the files in DEV 7.1, committed or not) is expected. It is not drift and not a reason to stop.
+   - Each `file:line` cited for those parts in DEV Sections 6 and 7 still says what the report says, apart from those expected changes. Check code with the `code-graph` skill too, so a moved or renamed symbol is caught.
    - Each commit the report credits with part of the fix is reachable: `git merge-base --is-ancestor <sha> HEAD`.
    - Lines that only moved: note them and carry on. A different root cause, something already fixed another way, or a change that no longer applies: stop.
 
@@ -70,7 +71,8 @@ When the report is wrong or stale, recommend running `bug-triage` again. Do not 
 
 For each unfinished part, find the questions in 5.6 that block it.
 
-- An answer in the extra notes counts, with its source.
+- An answer in the extra notes counts, with its source. So does one already written, with its source, in the "Answer and source" column of 5.6.
+- If the two disagree, ask which is right. Without an answer, stop.
 - Otherwise ask, one question per blocker, with the report's options. Ask for the answer **and its source** (for example "BA email, 2026-03-14").
 - A part with an unanswered blocker, or an answer without a source, is **Blocked**: do not implement it.
 - An answer that calls for something other than what Section 7 proposes: stop.
@@ -79,7 +81,7 @@ If no part is left to implement, stop and list what is needed and from whom.
 
 ## 4. Prepare
 
-1. Make a new state folder in the scratchpad, such as `<scratchpad>/<KEY>/state-<time>/`. **Before every edit or new file**, in any repo, including project records, reports and the runbook:
+1. Make a new state folder in the scratchpad, such as `<scratchpad>/<KEY>/state-<time>/`. **Before every edit, new file, deletion or rename**, in any repo, including project records, reports and the runbook (for a rename, name both the old and the new path):
 
    ```bash
    python3 <this skill's folder>/scripts/edits.py <state> keep <file>...
@@ -121,21 +123,23 @@ Run `commands.test.all`, each `commands.verify` command and each new regression 
 ## 8. Update the reports
 
 Edit both in place, following the report contract. Keep the triage history. Under each title add:
-`*Revised YYYY-MM-DD (/bug-fix): <parts implemented>; <parts blocked>. Uncommitted on branch <name>, not deployed.*`
+`*Revised YYYY-MM-DD (/bug-fix): <parts implemented>; <parts blocked>. This run's changes are uncommitted on branch <name>, not deployed.*`
+
+**What an earlier stage recorded stays.** "Not deployed" is true only of this run's changes. Never lower a status, untick a box, clear a deployment field or replace a recorded result. If a part is already deployed or in QA, say which parts are, and which are new and not yet deployed.
 
 **DEV report**
 
 | Section | Update |
 |---|---|
 | TL;DR | The fix and status lines: what was changed, tested and rendered, and what was not |
-| 1 | Report Status ☒ In Progress, even when every part is done |
+| 1 | Report Status ☒ In Progress if it is Draft or In Triage, even when every part is done. A later status stays |
 | 5.6 | Each answer and its source |
 | 7 | Per part: Implemented, Blocked (question number) or Covered (commit and ticket) |
 | 7.1 | **Every file this run changed**, by repo, including tests, records and the runbook (add to an earlier run's list); config changes; backward compatibility |
 | 8.1 | Tick the tests added and name them, with fail-before and pass-after |
-| 8.2 | Development rows from step 7, dated. Other rows: "Pending (after deploy)" |
+| 8.2 | Development rows from step 7, dated. Other empty rows: "Pending (after deploy)" |
 | 8.3 | Tick only what is true |
-| 9 | Rollback plan. Deployment fields stay Pending |
+| 9 | Rollback plan. Leave deployment fields as they are |
 | 10 | New follow-ups, and "Update both reports after merge and deploy. Owner: DEV" |
 | 11 | Tick only what is true |
 
@@ -143,9 +147,9 @@ Edit both in place, following the report contract. Keep the triage history. Unde
 
 | Place | Update |
 |---|---|
-| Header | Today's date; build under test "Branch `<name>`, not yet deployed"; status "Partly fixed (<parts>)" if any part is unfinished, else "Fixed, awaiting QA". Replace the "nothing has been fixed" line with a bold line saying it is fixed in development, not deployed, and not to retest yet |
+| Header | Today's date. **Nothing deployed yet:** build under test "Branch `<name>`, not yet deployed"; status "Partly fixed (<parts>)" if any part is unfinished, else "Fixed, awaiting QA"; a bold line saying it is fixed in development, not deployed, and not to retest yet. **A part already deployed:** keep its build and "Fix in QA" if set, add the new branch as not deployed, and a bold line saying which parts QA can test now and which to leave |
 | TL;DR | What is fixed, what is blocked and on whom, what QA does after the deploy |
-| 3.2 | The contract's QA status for each part |
+| 3.2 | The contract's QA status for each part changed in this run; leave In QA and Done as they are |
 | 4 | Only tests that ran. Keep what only QA can confirm under "Not covered" |
 | 5 | Retest steps for after the deploy, including Covered items; blocked parts in their own group waiting on the decision |
 | 6 | Tick nothing QA has not confirmed |
@@ -153,9 +157,9 @@ Edit both in place, following the report contract. Keep the triage history. Unde
 ## 9. Finish
 
 1. Run `git status --short` in each repo. Everything this run changed must be a kept file; report anything else.
-2. **Commit hand-off.** Write `<handoff_folder>/<key>-commit-handoff.sh`, keeping it first. Check the folder is ignored with `git check-ignore`; if not, ask where to put it. One block per repo:
+2. **Commit hand-off.** Write `<handoff_folder>/<key>-commit-handoff.sh`, keeping it first. Check the folder is ignored with `git check-ignore`; if not, ask where to put it. Start it with `set -euo pipefail`, so a failed step stops it. One block per repo:
    - `git add -- <explicit paths>`, never `-A` or `.`: the uncommitted files of this fix, from this run and earlier ones. Leave out git-ignored files.
-   - `git commit` with the message in the profile's `commit_message` format.
+   - `git commit -m <message> -- <the same paths>`, with the message in the profile's `commit_message` format. The paths keep anything the user had already staged out of the commit.
    - Attribution lines **only** as the user's own instructions (such as `CLAUDE.md`) require. If they forbid one, or say nothing, add none.
    - No push and no secrets. Other dirty paths go in a commented-out block marked "not from this fix: confirm owner".
 
@@ -165,7 +169,7 @@ Edit both in place, following the report contract. Keep the triage history. Unde
    - files changed in each repo
    - each check: baseline and final result, with output on failure; each regression test's fail-before and pass-after; rendered or not
    - unrelated dirty paths, the hand-off script path, and skipped tools
-   - a **draft Jira comment for QA** in its own fenced code block: what changed, the branch and that it is not deployed, what is blocked and on whom, what to retest after the deploy. Plain language, no code, file paths, config keys or names of people. Never post it or save it to a file; the user can post it with `jira-comment`.
+   - a **draft Jira comment for QA** in its own fenced code block: what changed, the branch and that this change is not deployed, which earlier parts already are, what is blocked and on whom, what to retest after the deploy. Plain language, no code, file paths, config keys or names of people. Never post it or save it to a file; the user can post it with `jira-comment`.
    - next steps: commit, merge, deploy, QA retest, then run this again for blocked parts
 
 Do not offer to commit.

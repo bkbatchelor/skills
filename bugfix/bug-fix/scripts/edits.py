@@ -5,12 +5,15 @@
     edits.py <state folder> list             the files kept so far
     edits.py <state folder> undo             put every kept file back
 
-`undo` first saves what it removes: <state folder>/abandoned.diff and
-<state folder>/abandoned/. It never calls git.
+`undo` first saves what it removes: full copies under <state folder>/abandoned/,
+at their original paths, and <state folder>/abandoned.diff, which
+`patch -p1 -d / -i abandoned.diff` can apply again. Binary files are only in
+abandoned/. It never calls git.
 """
 import difflib
 import json
 import pathlib
+import re
 import shutil
 import sys
 
@@ -49,9 +52,28 @@ def keep(state, paths):
 
 
 def lines(path):
+    """The file's lines as they are, or None if it is not text."""
     if path is None or not path.is_file():
         return []
-    return path.read_text(errors="replace").splitlines(keepends=True)
+    data = path.read_bytes()
+    if b"\0" in data:
+        return None
+    try:
+        return re.findall(r"[^\n]*\n|[^\n]+$", data.decode())
+    except UnicodeDecodeError:
+        return None
+
+
+def patch_text(name, before, after):
+    old, new = lines(before), lines(after)
+    if old is None or new is None:
+        return f"Binary file {name} differs; see abandoned/\n"
+    out = difflib.unified_diff(
+        old, new,
+        f"a{name}" if before and before.is_file() else "/dev/null",
+        f"b{name}" if after.is_file() else "/dev/null")
+    return "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
+                   for line in out)
 
 
 def undo(state):
@@ -60,17 +82,17 @@ def undo(state):
         return
     data = load(state)
     diff = []
-    for number, (name, copy) in enumerate(data["files"].items()):
+    for name, copy in data["files"].items():
         path = pathlib.Path(name)
         copy = pathlib.Path(copy) if copy else None
         if copy is None and not path.is_file():
             continue
         if copy and path.is_file() and path.read_bytes() == copy.read_bytes():
             continue
-        diff += difflib.unified_diff(lines(copy), lines(path), f"before/{name}", f"abandoned/{name}")
+        diff.append(patch_text(name, copy, path))
         if path.is_file():
-            saved = state / "abandoned" / f"{number}-{path.name}"
-            saved.parent.mkdir(exist_ok=True)
+            saved = state / "abandoned" / path.relative_to(path.anchor)
+            saved.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, saved)
         if copy:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,8 +106,7 @@ def undo(state):
         if folder.is_dir() and not any(folder.iterdir()):
             folder.rmdir()
     if diff:
-        (state / "abandoned.diff").write_text(
-            "".join(line if line.endswith("\n") else line + "\n" for line in diff))
+        (state / "abandoned.diff").write_bytes("".join(diff).encode())
         print(f"saved: {state / 'abandoned.diff'}")
 
 

@@ -1,6 +1,8 @@
 import contextlib
 import io
 import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -49,6 +51,22 @@ class EditsTest(unittest.TestCase):
         self.old.unlink()
         edits.undo(self.state)
         self.assertEqual(self.old.read_text(), "dirty before the run\n")
+
+    @unittest.skipUnless(shutil.which("patch"), "patch is not installed")
+    def test_abandoned_diff_applies_again(self):
+        gone = self.repo / "gone.txt"
+        gone.write_text("delete me\n")
+        edits.keep(self.state, [self.old, self.new, gone])
+        self.old.write_bytes(b"no final newline\r\nlast")
+        self.new.parent.mkdir(parents=True)
+        self.new.write_text("test\n")
+        gone.unlink()
+        edits.undo(self.state)
+        subprocess.run(["patch", "-s", "-p1", "-d", "/", "-i", str(self.state / "abandoned.diff")],
+                       check=True)
+        self.assertEqual(self.old.read_bytes(), b"no final newline\r\nlast")
+        self.assertEqual(self.new.read_text(), "test\n")
+        self.assertFalse(gone.exists())
 
     def test_undo_with_nothing_kept(self):
         edits.undo(self.state)
