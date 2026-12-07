@@ -10,7 +10,7 @@
 > 7. Do not say "skill" twice: for a name like skill-audit, write "Meet the skill audit".
 > 8. Spell a word the voice gets wrong as {shown|spoken}.
 > 9. Delete an optional scene here AND in scenes.js. Optional: more, agent, notfor.
->    Delete `more` unless there are more than three phases. Get the script approved before making the video.
+>    Delete `more` unless there are more than three phases. Get the script approved before making the video (AFK mode: check each claim instead).
 
 ## hook
 QUESTION THE VIEWER ALREADY HAS? [#problem] ONE SENTENCE ON THE PROBLEM: WHAT PILES UP, BREAKS OR WASTES TIME.

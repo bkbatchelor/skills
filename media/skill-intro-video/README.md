@@ -28,11 +28,34 @@ ln -s ~/Projects/skills/media/skill-intro-video ~/.claude/skills/skill-intro-vid
 
 ## What happens
 
+This is the normal run. For a run without approvals, see AFK mode below.
+
 1. It reads the skill and asks you one round of questions.
 2. It writes the script. You approve it.
 3. It renders the video. You watch and approve it.
 4. It makes a copy under 10 MB. You upload that to GitHub, because the agent cannot.
 5. If you want it published, it adds the link to the skill's README and opens a pull request. It merges only if you ask.
+
+## AFK mode
+
+AFK means "away from keyboard". Use it to ask for a video, walk away, and come back to a finished video file (MP4). It is off unless you ask for it:
+
+```text
+Make an intro video for the token-saver skill. I'm AFK.
+```
+
+In AFK mode, the agent:
+
+- answers its own questions with the answers it would have recommended
+- checks the script against the skill's files instead of waiting for you
+- uses made-up examples where a real one would cost money, send data off your computer or change other files, unless your request names that action and allows it
+- does not upload, publish or open a pull request
+
+It still stops if something it needs is missing, if it cannot tell which skill you mean, or if the video has errors after 3 tries.
+
+When you come back, read `afk-report.md` in the video folder. It lists what the agent assumed and what is left to do. Nobody has watched the video yet, so watch it before you upload it.
+
+Your coding agent may still pause to ask permission to run a command. The skill cannot prevent that; "AFK" only means the skill asks you no questions.
 
 Videos go to `~/.ai_videos/<skill-name>/`. Set `SKILL_VIDEO_DIR` to use another folder. Existing videos are never overwritten.
 
