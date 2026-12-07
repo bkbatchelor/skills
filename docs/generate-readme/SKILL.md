@@ -3,7 +3,7 @@ name: generate-readme
 description: >-
   Use when asked to write, refresh or rewrite a README or project docs. Writes or updates a project README.md at BASIC, STANDARD or ADVANCE level. Not for changelogs, API sites or one-section edits.
 metadata:
-  version: 1.1.3
+  version: 1.1.4
   author: Brian Batchelor
   tags: [readme, documentation, mermaid, markdown]
 ---
