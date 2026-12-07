@@ -2,6 +2,12 @@
 
 Turns an implementation plan or task description into a goal prompt. A goal prompt is a written brief that a new AI agent session can follow on its own. An agent is an AI assistant that can run commands and change files. The brief says what to build, how to tell it is finished, which rules apply, which checks must pass, and when to stop.
 
+## Intro video
+
+A 2 minute 13 second introduction with voice-over: what the skill does, how it works, what you get and two made-up examples.
+
+https://github.com/user-attachments/assets/f5283b45-bada-4f98-94e4-9cf13be689bc
+
 ## What a goal prompt contains
 
 - **Objective:** what to build or change.
@@ -19,7 +25,7 @@ Use it when you want to hand work to:
 - a cloud agent, which runs on a remote server
 - a worktree session, which runs in a separate copy of the repo that git calls a worktree
 
-Use it also when you want to prepare a task now and start it later. The `visible-delegation` skill needs this skill to build its goal prompts.
+Use it also when you want to prepare a task now and start it later. The `visible-delegation` skill uses this skill to build its goal prompts when it is available.
 
 ## Triggers
 
