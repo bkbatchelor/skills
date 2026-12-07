@@ -3,7 +3,7 @@ name: testing-runbook-creator
 description: >-
   Use when doing ANY testing, verification, smoke-testing, QA, or debugging in a repo - running a test suite, checking a UI page or API endpoint, reproducing a bug, validating a change, trying a CLI or script - whether or not the user mentions a runbook. Keeps a repo-local testing runbook so future sessions never rediscover how to test something: read it before, update it during. Records per-workflow steps, safe vs destructive actions, seed/setup, cleanup, and exact verification commands with expected output, and fixes the runbook the moment reality differs. Skip only for pure code reading or editing where nothing is run or observed.
 metadata:
-  version: 1.1.2
+  version: 1.1.3
 ---
 
 # Testing Runbook Creator
