@@ -48,4 +48,4 @@ The path assumes you cloned this repo to `~/Projects/skills`.
 | Path | Purpose |
 |------|---------|
 | `SKILL.md` | The instructions: intake, tracing, analysis, reports and limits |
-| `references/` | Shared rules, profile format and example, report contract and the two report templates. Copied from `bugfix/_shared/`; do not edit them here |
+| `references/` | Shared rules, profile format and example, report contract, document-question rules and the two report templates. Copied from `bugfix/_shared/`; do not edit them here |
