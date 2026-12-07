@@ -13,6 +13,12 @@ The skill sets these rules:
 - Describe the failure for every step that can fail, and say what to do next.
 - Check the draft with a self-check before you hand it over.
 
+## Intro video
+
+A 2 minute 16 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/65be4dac-80ca-46e9-bd53-e808f88235df
+
 ## Install
 
 Run this in a terminal from the root of this repository. It creates a symlink, a shortcut that makes the skill appear in `~/.claude/skills/` without copying it.
