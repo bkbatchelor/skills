@@ -4,9 +4,15 @@ Hands a bounded task to another coding agent session, then checks its work. The 
 
 The other session is called the **delegate** in this document. Your own agent is the **supervisor**.
 
+## Intro video
+
+A 2 minute 31 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/9fd11ab7-b186-460c-83bd-c7a05af049da
+
 ## How it works
 
-1. **Prepare:** build a goal prompt with `goal-prompt-generator`.
+1. **Prepare:** write a goal prompt, with `goal-prompt-generator` if it is installed.
 2. **Launch:** open the delegate in a new Orca terminal tab and give it the goal as an Orca worker task. A worker task is Orca's way of tracking a job one agent gives another.
 3. **Monitor:** Orca tells the supervisor when the delegate finishes, asks a question, or waits for an approval. The supervisor steps in only when a rule in `SKILL.md` says to.
 4. **Verify:** the supervisor runs the checks in the goal prompt (its verification gates) itself before it reports the delegate's results.
@@ -36,7 +42,9 @@ ln -s ~/Projects/skills/delegation/visible-delegation ~/.claude/skills/visible-d
 
 - **Orca and its `orca` command.** Check with `orca status`. If the command isn't found, install Orca first.
 - **jq**, a command-line tool for reading JSON.
-- **The `goal-prompt-generator` skill.**
+- **The delegate's command:** `claude` or `opencode`.
+
+The `goal-prompt-generator` skill is optional. Without it, your agent writes the goal prompt itself.
 
 The earlier version of this skill used herdr instead of Orca. It is in this repo's git history at commit `5feb7e1`.
 
