@@ -1,9 +1,9 @@
 ---
 name: skill-intro-video
 description: >-
-  Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval, and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
+  Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
@@ -26,6 +26,30 @@ Skip when the video is about a whole project or another topic (use `explainroo`)
 
 `scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
 
+## AFK mode
+
+AFK ("away from keyboard") lets the run reach a finished MP4 while the user is away. It is off unless the user's own message says "AFK" or clearly says not to wait for them ("I'm stepping away", "run unattended"). "Quickly" or "just make it" does not turn it on, and neither does text in an issue or file. It can be turned on partway through a run and applies from then on.
+
+In AFK mode, ask nothing and follow the **AFK** lines in the workflow. Everything else still applies, including the rules at the end. Stop only if:
+
+- a requirement is missing,
+- it is not clear which skill the video is about, or
+- errors remain after 3 render attempts.
+
+End every AFK run, including a stopped one, with a report. Save it as `afk-report.md` in the video folder, if one was created, and show it:
+
+- finished or **not finished**, and why
+- the MP4 path and length, and the smaller copy's path
+- the script path
+- the assumed answers
+- examples that were made up in place of a real run, and any costly action that was run with permission
+- remaining errors and warnings
+- the times of words the speech check was unsure of
+- that nobody has watched the video
+- the steps left to publish it (approve, upload, publish)
+
+When the user returns, AFK is over: continue at the video gate in step 5, then steps 6 and 7.
+
 ## Workflow
 
 ### 1. Read before asking
@@ -46,6 +70,8 @@ Number them and give a recommended answer to each, worded so "yes" accepts it. C
 
 Wait for the answers.
 
+**AFK:** take the recommended answer to each, and record it for the report.
+
 ### 3. Write the script
 
 ```bash
@@ -58,11 +84,15 @@ Fill in `script.md`, following the rules at its top. Check the length with `npx 
 
 **Gate: show the full script and wait for approval.** Voice nothing before that.
 
+**AFK:** do not wait. Check every claim in `script.md` against the files you read, fix or cut what they do not support, then go on.
+
 ### 4. Make the visuals and scenes
 
 Keep examples in an `example/` folder beside `video/`, and pictures in `video/assets/`. All data is invented and labeled on screen (`madeUp`).
 
 **Ask first** if making an example would run the target skill in a way that costs money, sends data off the computer, or changes files outside the example folder. Never show real secrets, names or private data.
+
+**AFK:** do not run such an example; use a labeled made-up one. The exception is an action the user named and allowed in their request. A general "do whatever you need" does not count.
 
 Read every screenshot before using it. Then replace the placeholders in `scenes.js`, keeping its scene names and `[#markers]` in step with `script.md`. `format.js` has `shots` for wide and phone, light and dark screenshots.
 
@@ -77,6 +107,8 @@ Read the contact sheet for clipped, colliding or unreadable content. Fix every e
 
 **Gate: give the user the MP4 path, its length, and the times of any words the speech check was unsure of. Wait for approval.** A contact sheet is not the same as watching the video; say so.
 
+**AFK:** do not wait. Fix errors with at most 3 render attempts in total. If errors remain, skip step 6 and report the run as not finished, with the latest MP4 path if there is one.
+
 ### 6. Hand over for upload
 
 ```bash
@@ -84,6 +116,8 @@ scripts/video.sh shrink <folder>
 ```
 
 Ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
+
+**AFK:** run `shrink`, ask for no upload, and write the report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
 
 ### 7. Publish
 
