@@ -2,6 +2,12 @@
 
 Answers questions about facts that change quickly. Examples are model releases, prices, limits, library versions, changelogs (lists of changes in each version), security advisories (warnings about security flaws) and news. It gets the answer from live Google Search. It does not use the facts the model learned during training. By default it reaches Google's Gemini model and Google Search through OpenRouter, a service that gives one API key access to many AI models.
 
+## Intro video
+
+A 2 minute 25 second introduction with voice-over: what the skill does, how it works, what you need and what you get.
+
+https://github.com/user-attachments/assets/936adbf8-0301-474b-83d4-5f18ce39f2b1
+
 ## How it works
 
 1. **Gemini with Google Search grounding** runs first, every time. Gemini is Google's AI model. Grounding means the model bases its answer on live search results and cites them. This step returns the answer, numbered sources, and either the searches the model ran (Gemini API) or how many it ran and what they cost (OpenRouter). Google redirect links, which pass through a Google address, are changed into the real page addresses.
