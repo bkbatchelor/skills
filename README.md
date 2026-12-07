@@ -59,8 +59,10 @@ skills/
 ├── .githooks/                # Shared git hooks (enable per clone)
 │   ├── commit-msg            # Validates the message, records a pending bump
 │   └── post-commit           # Sets skill versions and amends them in
+├── orca.yaml                 # Orca setup hook run in each new worktree
 ├── scripts/
-│   └── bump-version.sh           # Version bump logic and manual bumps
+│   ├── bump-version.sh           # Version bump logic and manual bumps
+│   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
 │   └── commit-changes/           # Git commit skill
@@ -331,6 +333,20 @@ skills/
             ├── say.sh
             └── cleanup.sh
 ```
+
+---
+
+## Orca issue board
+
+When Orca creates a worktree for a GitHub issue, `orca.yaml` runs `scripts/orca-issue-in-progress.py`. The script moves that issue to **In progress** on every GitHub project board it is on.
+
+- It moves only issues in Backlog, Ready, Todo or no status. Issues further along stay where they are.
+- It needs Python 3, and the GitHub CLI (`gh`) signed in with a token that has the `project` scope.
+- A failure is printed in the setup terminal and does not stop the worktree.
+- To preview a move without changing anything, run:
+  ```bash
+  python3 scripts/orca-issue-in-progress.py --issue <number> --dry-run
+  ```
 
 ---
 
