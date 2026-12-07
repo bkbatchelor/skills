@@ -58,16 +58,11 @@ export default {
     heading(s, 'Not for');
     stack(s, [['SITUATION', 'pink', 0.3], ['Use: OTHER TOOL', 'purple', '#instead']], 450, 240);
   },
-  outro(s) {
-    dots(s);
-    heading(s, 'Try it');
-    stack(s, [['"SECOND EXAMPLE REQUEST"', 'blue', 0.3], ['EXTRA REQUIREMENT', 'teal', 1.5]], 420);
-    s.text('REPO-URL', { y: 820, size: 42, color: 'muted', at: 1 });
-  },
   summary(s) {
     dots(s);
     heading(s, NAME);
     stack(s, [['FIRST THING', 'green', 0.3], ['SECOND THING', 'orange', '#second'], ['THE PROMISE', 'blue', '#third']], 380, 220);
+    s.text('REPO-URL', { y: 990, size: 42, color: 'muted', at: 1 });
     fadeOut(s);
   },
   end(s) {
