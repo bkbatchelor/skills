@@ -43,9 +43,6 @@ Here are two made-up examples. FIRST SITUATION AND WHAT THE SKILL DOES. [#two] S
 > Optional.
 It is not for SITUATION. [#instead] For that, use OTHER TOOL.
 
-## outro
-Try asking: SECOND EXAMPLE REQUEST. ANY EXTRA REQUIREMENT FOR THIS REQUEST.
-
 ## summary {hold=1}
 SKILL-NAME does FIRST-THING, [#second] does SECOND-THING, [#third] and KEEPS-THIS-PROMISE.
 

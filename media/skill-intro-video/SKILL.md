@@ -3,7 +3,7 @@ name: skill-intro-video
 description: >-
   Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval, and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
