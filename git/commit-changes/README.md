@@ -4,6 +4,12 @@ Commits your changes using a fixed commit message template. By default it puts a
 
 A commit is a saved change in git, the tool that tracks file history. Staging marks changes with `git add`, so the next commit includes them. An untracked file is a new file that git does not track yet.
 
+## Intro video
+
+A 2 minute 16 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/67d653ee-0921-473b-8e5f-d559ab449b2c
+
 ## Options
 
 | Type this | What you get |
