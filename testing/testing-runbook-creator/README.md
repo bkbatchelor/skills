@@ -4,6 +4,12 @@ Keeps a runbook in each repo, so future sessions do not have to work out how to 
 
 Whenever Claude tests, verifies, smoke-tests (runs a quick check that the basics work), runs QA, or debugs something in a repo, it does three things. It reads the runbook first. It records what it learns as it goes. It fixes the runbook when the steps no longer match what happens.
 
+## Intro video
+
+A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/bda30a30-74ed-447f-8534-6a990eb68d03
+
 ## Tech Stack
 
 | Category | Technology |
