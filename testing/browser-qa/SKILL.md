@@ -3,7 +3,7 @@ name: browser-qa
 description: >-
   Use to verify a web change in a real browser: check page performance, audit a page, test responsive behavior, or confirm a UI change works, even if the user does not name the tool. Drives Chrome DevTools MCP for screenshots at desktop/tablet/mobile breakpoints, Core Web Vitals traces (LCP, INP, CLS) against thresholds, and console-error and failed-request checks during a scripted walkthrough, then reports in a fixed short format. Builds on page-testing-memory (QA process) and testing-runbook-creator (runbook). Skip for API-only, CLI, or unit-test work with no rendered page.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Browser QA
