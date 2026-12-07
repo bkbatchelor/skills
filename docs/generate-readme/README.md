@@ -2,6 +2,12 @@
 
 Writes and updates README files. A README is the front page of a project. It explains what the project is and how to use it. You choose how much detail the README has. The skill also adds Mermaid diagrams where they help. Mermaid is a text format for drawing diagrams.
 
+## Intro video
+
+A 2 minute 21 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/e7126eea-3733-4c7c-a22d-e2f92b1fb88b
+
 ## Fidelity levels
 
 Fidelity means how much detail the README includes. Pick one of three levels:
