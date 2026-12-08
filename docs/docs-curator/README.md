@@ -32,7 +32,7 @@ Do not use the skill for a single file. Do not use it to build or query a graph.
 | Continue a capped run | "Continue curating `~/curated/docs`" | Large folders. A run stops at its batch limit, which is called capped. Claude runs the analysis again, reviews the groups left over, and applies the results. Existing reviews are kept. |
 | Update after changes | "Update the curation of `~/docs`; I added and edited some files" | A folder that changed after a finished run. Claude reports what was added, changed and removed. It reviews only the affected groups and rebuilds `staging/`. |
 | Re-apply after overrides | "I want `policies/travel_2022.docx` kept. Re-apply." | Changing one file's result without repeating the review. |
-| Watched delegate | "Delegate the curation of `~/docs` to another session" | Long runs. It uses the `visible-delegation` skill, so you can watch the session in a herdr pane. |
+| Watched delegate | "Delegate the curation of `~/docs` to another session" | Long runs. It uses the `visible-delegation` skill, so you can watch the session in a terminal tab in Orca, an agent workspace app. It needs the Orca app and its command-line tool. |
 | Headless | `claude -p "Curate ~/docs into ~/curated/docs"` | Scripts and scheduled jobs. `claude -p` runs Claude once from the command line, with no chat. Nobody is there to answer questions, so name both folders and any settings. |
 | Docker | Build the [reference image](docker/Dockerfile) and run Claude inside it | A machine without uv (see Requirements), or an offline run. The embedding model is cached in the image. |
 
