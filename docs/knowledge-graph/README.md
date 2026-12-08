@@ -9,7 +9,9 @@ Runs a repeatable process that keeps two knowledge graphs for a repository (repo
 
 ## Intro video
 
-https://github.com/user-attachments/assets/be91b663-0ee4-4b26-ac03-2366fe385901
+A 2 minute 23 second introduction with voice-over: what the skill does, how it works and when the docs graph is worth building.
+
+https://github.com/user-attachments/assets/316fc23d-a19e-4a68-8e19-21da2f99e12e
 
 ## What kg does for you
 
