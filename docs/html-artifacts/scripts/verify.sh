@@ -9,6 +9,7 @@ file=${1:?usage: verify.sh <file.html> [out-dir]}
 file=$(realpath "$file")
 out=${2:-$(dirname "$file")/.shots}
 mkdir -p "$out"
+out=$(realpath "$out") # file:// URLs need an absolute path
 
 chrome=$(command -v chromium || command -v chromium-browser || command -v google-chrome || command -v google-chrome-stable || true)
 [[ -n $chrome ]] || { echo "FAIL: no Chromium/Chrome found; cannot verify render" >&2; exit 3; }
