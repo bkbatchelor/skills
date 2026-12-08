@@ -6,7 +6,9 @@ It is the test that the [knowledge-graph](../knowledge-graph/README.md) skill's 
 
 ## Intro video
 
-https://github.com/user-attachments/assets/c74d4a16-b656-4b58-aabb-1b140ccc5db3
+A 2 minute 15 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/94673595-16a0-49a4-8620-352f1cfd420c
 
 ## What it does
 
