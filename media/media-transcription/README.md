@@ -2,6 +2,12 @@
 
 Turns a local audio or video file into a transcription package with one command. A package is a folder of related files. By default the skill sends the audio through OpenRouter, a service that gives one API key access to many AI models. The speech model is ElevenLabs Scribe v2 and the chapter model is Google's Gemini Flash. It can also call Google's Gemini API directly instead. It uses ffmpeg, a tool that converts audio and video files.
 
+## Intro video
+
+A 2 minute 19 second introduction with voice-over: what the skill does, how it works and what you get.
+
+https://github.com/user-attachments/assets/3798c494-7088-4d57-b636-c815345d08f6
+
 ## What you get
 
 For `talk.mp4`, the skill makes a `talk.transcript/` folder with these files:
