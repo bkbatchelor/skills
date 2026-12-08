@@ -3,7 +3,7 @@ name: token-saver
 description: >-
   Use when the user says token-saver, asks to save tokens or context, cut token waste, keep a long job cheap, or revise a result across many turns, and whenever a job touches a large transcript, repo, log, or export. Token discipline for the rest of a job: does exact work (counting, sorting, text search, field extraction, date normalization, format conversion, file comparison, validation) with local code instead of a model, sends only matching passages from large sources, rebuilds revisions from the last accepted result instead of the chat history, loads only the tools the job needs, and keeps answers the size of the request. Skip for short one-shot questions where nothing large is read.
 metadata:
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # Token Saver
