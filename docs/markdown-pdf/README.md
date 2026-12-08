@@ -2,6 +2,12 @@
 
 Turns Markdown files (plain text files with simple formatting marks, usually ending in `.md`) into PDF, HTML, PNG or JPEG files. You run it from a terminal or ask an agent to run it.
 
+## Intro video
+
+A 2 minute 25 second introduction with voice-over: when to use the skill, how it works, two made-up examples and what it does not do.
+
+https://github.com/user-attachments/assets/a5fe1c08-a5aa-4a1b-bf6d-1441755352d5
+
 ## Triggers
 
 It starts when you ask to convert, export or print a Markdown file as PDF, HTML, PNG or JPEG. `SKILL.md` lists every trigger phrase and when to skip the skill.

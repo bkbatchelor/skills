@@ -3,7 +3,7 @@ name: markdown-pdf
 description: >-
   Use when the user asks to convert, export or print Markdown, such as a PDF of a README, or to batch-convert it. Converts Markdown to PDF, HTML, PNG or JPEG with the features of the VS Code "Markdown PDF" extension: highlighting, KaTeX math, local Mermaid, includes, custom CSS, page setup, headers and footers. Not for Mermaid-only export (use mermaid-to-image) or Office or PDF to Markdown (use heavy-file-ingestion).
 metadata:
-  version: 1.0.7
+  version: 1.0.8
   author: Brian Batchelor
   tags: [markdown, pdf, export, katex, mermaid]
 ---
