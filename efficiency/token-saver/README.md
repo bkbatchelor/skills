@@ -6,6 +6,12 @@ You do not have to summarize an old chat, choose source files, create a state fi
 
 **Honest limit:** the skill cannot undo the call it was loaded into. The input for that call is already spent. It only makes the work after that call smaller.
 
+## Intro video
+
+A 2 minute 5 second introduction with voice-over: how the skill saves tokens, what you need, two made-up examples and its limits.
+
+https://github.com/user-attachments/assets/96937bb5-76ac-4aaf-862e-b9b8925ba908
+
 ## Tech Stack
 
 | Category | Technology |
