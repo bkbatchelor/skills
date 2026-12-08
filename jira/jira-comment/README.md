@@ -4,9 +4,9 @@ Adds one comment to a Jira Cloud issue. It checks the issue first, asks you to c
 
 ## Intro video
 
-A 2 minute 36 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 13 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/cc26504b-6728-4951-839a-0ab10ae3fb0a
+https://github.com/user-attachments/assets/853f60f4-6c6d-4993-a223-b18df27d501f
 
 ## Install
 
