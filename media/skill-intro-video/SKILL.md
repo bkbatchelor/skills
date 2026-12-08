@@ -3,7 +3,7 @@ name: skill-intro-video
 description: >-
   Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
 metadata:
-  version: 1.2.0
+  version: 1.2.1
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
@@ -21,7 +21,7 @@ Skip when the video is about a whole project or another topic (use `explainroo`)
 ## Requirements
 
 - The `explainroo` plugin. Load its skill (`explainroo:explainroo`) for how voicing, scenes and checks work. If it is not available, stop and tell the user to install it.
-- Node.js (`npx`), `ffmpeg`, `ffprobe` and ImageMagick (`magick`).
+- Node.js (`npx`), `ffmpeg`, `ffprobe`, ImageMagick (`magick`), and Chrome or Chromium.
 - `gh`, only for reading issues and opening a pull request.
 
 `scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
