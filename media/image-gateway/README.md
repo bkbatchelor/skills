@@ -4,6 +4,12 @@ Makes and edits images with Google's Nano Banana Pro image model. By default it 
 
 You run one command. Saved defaults mean you do not set up each call again. Other skills can call this skill, so they do not need their own image code.
 
+## Intro video
+
+A 2 minute 9 second introduction with voice-over: what the skill does, what it needs, what it costs and two examples.
+
+https://github.com/user-attachments/assets/bf283f0c-5613-4b66-b463-e30183e6b01a
+
 ## Triggers
 
 It starts when you ask to generate, draw, make or edit an image, icon, logo, banner or artwork. It also starts when another skill needs a raster image. A raster image is a picture made of pixels, such as a PNG or JPEG file. `SKILL.md` lists every trigger phrase and when to skip the skill.
