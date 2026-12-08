@@ -3,7 +3,7 @@ name: code-graph
 description: >-
   Use for code questions ("how does X work", "what calls Y", "what breaks if I change Z"), ADR conflicts and setting up a repo's code index. Answers with codegraph (symbols, callers, dependencies, blast radius) and checks a code change against the ADRs and design docs in the docs graph. Skip for PDF, slide or Markdown content (use graphify) and for curating documents (use docs-curator).
 metadata:
-  version: 1.0.7
+  version: 1.0.8
   author: Brian Batchelor
   tags: [codegraph, code-search, architecture, adr]
 ---
