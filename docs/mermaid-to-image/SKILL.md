@@ -3,7 +3,7 @@ name: mermaid-to-image
 description: >-
   Use when the user asks to render or export a Mermaid diagram, turn a README's mermaid blocks into images, or get a file for Figma, Word, PowerPoint or LaTeX, or another skill needs one. Renders Mermaid diagrams to validated SVG, PNG or PDF with mermaid-cli, from .mmd files, Markdown mermaid blocks or pasted source. Not for designing a diagram with no Mermaid (use archify), data charts, or raster art (use image-gateway).
 metadata:
-  version: 1.2.6
+  version: 1.2.7
   author: Brian Batchelor
   tags: [mermaid, diagrams, svg, png]
 ---
