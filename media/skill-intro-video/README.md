@@ -2,6 +2,12 @@
 
 Makes a short introduction video, with a voice-over, for one agent skill. A skill is a set of instructions that a coding agent follows. The video is about 2 minutes long and written for junior developers and managers.
 
+## Intro video
+
+A 2 minute 21 second introduction with voice-over: how a run works, what you need, two made-up examples (one in AFK mode) and what it is not for.
+
+https://github.com/user-attachments/assets/842a2b90-925e-4023-8771-a9f13d25a090
+
 ## Triggers
 
 It starts when you ask for an intro or explainer video about a skill, or give it an issue that asks for one. It is not for videos about whole projects or other topics. `SKILL.md` has the full rules.
@@ -23,7 +29,7 @@ ln -s ~/Projects/skills/media/skill-intro-video ~/.claude/skills/skill-intro-vid
 ## Requirements
 
 - The `explainroo` plugin, which makes the voice and the video on your computer. No API key is needed.
-- Node.js, `ffmpeg` and ImageMagick. The first run downloads explainroo and its voice files.
+- Node.js, `ffmpeg`, ImageMagick and Chrome or Chromium. The first run downloads explainroo and its voice files.
 - The GitHub command line tool `gh`, only if you want it to read an issue or open a pull request.
 
 ## What happens
