@@ -3,7 +3,7 @@ name: skill-audit
 description: >-
   Use when the user asks to audit skills or harness config, check skill integrity, or cut skill context cost. Read-only audit of agent skills and harness config ending in one HTML report: skill loading, structure, broken references, duplicates, listing token cost, settings, CLAUDE.md, hooks, MCP servers and permissions, ranked fixes. Skip for fixing findings (it never edits) or benchmarking answers (use kg-benchmark).
 metadata:
-  version: 1.4.5
+  version: 1.4.6
   author: Brian Batchelor
   tags: [audit, skills, config, token-cost]
 ---
