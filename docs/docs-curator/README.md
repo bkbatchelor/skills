@@ -8,9 +8,7 @@ The skill finds duplicates and outdated revisions. It flags documents that contr
 
 A 2 minute 20 second introduction with voice-over: what the skill does, how it works and what you get.
 
-<video src="media/intro-video.mp4" controls width="100%"></video>
-
-[Watch the intro video](media/intro-video.mp4) if it does not play above.
+https://github.com/user-attachments/assets/4ec54b22-4e62-4d24-9d8e-abacae440734
 
 ## Using the skill
 
