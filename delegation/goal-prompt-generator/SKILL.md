@@ -4,7 +4,7 @@ description: >-
   Use when handing a plan or task to another agent session: writes a bounded goal prompt with done criteria, constraints, gates, stop conditions. Prompt only; to launch, use visible-delegation.
 metadata:
   author: Brian Batchelor
-  version: 1.0.10
+  version: 1.0.11
   tags: [delegation, handoff, prompt-writing, autonomous-agents]
 ---
 
