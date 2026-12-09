@@ -4,9 +4,9 @@ Answers questions about code with [codegraph](https://github.com/colbymchenry/co
 
 ## Intro video
 
-A 2 minute 25 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/a5916ad3-8b02-4a7c-88d2-eda8079fbc46
+https://github.com/user-attachments/assets/bcb710a4-9e87-4bf6-b244-58612f958bb2
 
 ## What it does
 
