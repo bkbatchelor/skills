@@ -63,6 +63,47 @@ class VideoScript(unittest.TestCase):
         too_big = self.run_script("shrink", str(folder), SKILL_VIDEO_MAX_BYTES="10")
         self.assertNotEqual(too_big.returncode, 0)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
+    def test_logo_badge_keeps_plain_render_and_audio(self):
+        folder = self.new("my-skill")
+        (folder / "out").mkdir()
+        plain = folder / "out" / "video.mp4"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=640x360:d=2",
+                        "-f", "lavfi", "-i", "sine=d=2", "-shortest", str(plain)], check=True)
+        before = plain.read_bytes()
+        self.assertEqual(self.run_script("shrink", str(folder)).returncode, 0)
+        result = self.run_script("default-logo", str(folder))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(plain.read_bytes(), before)
+        names = [Path(line).name for line in result.stdout.split()]
+        self.assertEqual(names, ["video-logo.mp4", "intro-github-logo.mp4"])
+        self.assertNotIn("WARN", result.stderr)
+        for name in names:
+            out = folder / "out" / name
+            probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,height",
+                                    "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+            self.assertIn("360", probe)
+            self.assertIn("aac", probe)
+            frame = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(out), "-frames:v", "1",
+                                    "-vf", "crop=2:2:608:328", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                                   capture_output=True).stdout
+            self.assertGreater(frame[0], 10, "badge pixels should be on the lower right, not black")
+        self.assertNotEqual(self.run_script("logo", str(folder), "missing.png").returncode, 0)
+        self.assertNotEqual(self.run_script("logo", str(folder)).returncode, 0)
+        own = self.base / "own.png"
+        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "logo.png", own)
+        self.assertEqual(self.run_script("logo", str(folder), str(own)).returncode, 0)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
+    def test_logo_warns_when_corner_is_busy(self):
+        folder = self.new("my-skill")
+        (folder / "out").mkdir()
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=2:s=640x360",
+                        str(folder / "out" / "video.mp4")], check=True)
+        result = self.run_script("default-logo", str(folder))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("WARN: the badge corner is busy", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

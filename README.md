@@ -188,10 +188,11 @@ skills/
 │   │   │       ├── script.md         # Narration outline
 │   │   │       ├── scenes.js         # Scene drawings
 │   │   │       ├── format.js         # Shared look and screenshot layout
+│   │   │       ├── logo.png          # Default round badge image
 │   │   │       ├── video.json        # Voice, size and music settings
 │   │   │       └── skill-intro.json  # Colors and fonts
 │   │   ├── scripts/              # Helper scripts
-│   │   │   └── video.sh          # Create, render, contact sheet, smaller copy
+│   │   │   └── video.sh          # Create, render, contact sheet, smaller copy, logo badge
 │   │   └── tests/
 │   │       └── test_video.py
 │   └── media-transcription/      # Audio/video transcription skill
@@ -379,7 +380,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | current-info-search | 1.1.2 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.5 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.4 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
-| skill-intro-video | 1.2.1 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can add it to the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/`, `scripts/video.sh`, `tests/test_video.py` |
+| skill-intro-video | 1.2.1 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can add it to the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/` (with `logo.png`), `scripts/video.sh`, `tests/test_video.py` |
 | heavy-file-ingestion | 1.2.9 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py`, `tests/test_ingest.py` |
 | html-artifacts | 1.1.7 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.8 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
@@ -593,8 +594,8 @@ Makes a narrated introduction video of about 2 minutes for one agent skill, in a
 
 **Key Components:**
 - `SKILL.md`: Trigger conditions, workflow, approval gates and rules
-- `references/template/`: Narration outline, scene drawings, shared look, settings and theme
-- `scripts/video.sh`: Creates the video folder, renders and verifies, makes a frame contact sheet and a copy under 10 MB
+- `references/template/`: Narration outline, scene drawings, shared look, settings, theme and the default `logo.png`
+- `scripts/video.sh`: Creates the video folder, renders and verifies, makes a frame contact sheet, a copy under 10 MB and the optional logo badge
 - `tests/test_video.py`: Tests for the script
 
 **Requirements:**
@@ -604,6 +605,7 @@ Makes a narrated introduction video of about 2 minutes for one agent skill, in a
 
 **Features:**
 - Never reuses a video folder or overwrites a render
+- Off by default: an optional round logo badge (cyan ring, lower right, scales with the video) via `video.sh logo <folder> <image>` or `video.sh default-logo <folder>`; writes `video-logo.mp4` and `intro-github-logo.mp4`, keeps the audio unchanged and warns when the corner is busy
 - Opt-in AFK mode: assumes recommended answers, never publishes, and saves `afk-report.md` beside the video
 - Made-up, labeled example data; asks before an example would cost money, send data or change other files
 - Optionally adds or replaces the "Intro video" section and opens a pull request; merges only when asked

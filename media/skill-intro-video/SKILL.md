@@ -66,7 +66,8 @@ Number them and give a recommended answer to each, worded so "yes" accepts it. C
 1. The one message a viewer should remember.
 2. Two made-up examples.
 3. What appears on screen. Real screenshots when the skill produces something visual (a page, image or report); otherwise labeled cards or short made-up terminal output.
-4. Anything unclear about scope.
+4. Add a round logo badge in the lower right corner? Recommended: no. Options: no badge, the default neon terminal-box logo, or the user's own image file.
+5. Anything unclear about scope.
 
 Wait for the answers.
 
@@ -115,9 +116,9 @@ Read the contact sheet for clipped, colliding or unreadable content. Fix every e
 scripts/video.sh shrink <folder>
 ```
 
-Ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
+No badge is added unless the user chose one. To add it, first run `scripts/video.sh default-logo <folder>` (the neon terminal-box logo in `references/template/logo.png`) or `scripts/video.sh logo <folder> <image>` (the user's image). Either never touches the plain render, writes `video-logo.mp4` and `intro-github-logo.mp4` beside it, and warns when the corner has busy content. Read the corner on the contact sheet (`sheet` shows the plain render) and fix any covered text before going on. Then ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
 
-**AFK:** run `shrink`, ask for no upload, and write the report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
+**AFK:** run `shrink` (and the badge command if one was chosen), ask for no upload, and write the report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
 
 ### 7. Publish
 
