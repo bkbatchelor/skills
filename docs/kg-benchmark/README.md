@@ -8,7 +8,7 @@ It is the test that the [knowledge-graph](../knowledge-graph/README.md) skill's 
 
 A 2 minute 15 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/94673595-16a0-49a4-8620-352f1cfd420c
+https://github.com/user-attachments/assets/312b6ae4-0bc2-4236-8ea0-66be971c8efc
 
 ## What it does
 
