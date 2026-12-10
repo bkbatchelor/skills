@@ -4,9 +4,9 @@ Turns Markdown files (plain text files with simple formatting marks, usually end
 
 ## Intro video
 
-A 2 minute 25 second introduction with voice-over: when to use the skill, how it works, two made-up examples and what it does not do.
+A 2 minute 13 second introduction with voice-over: when to use the skill, how it works, two made-up examples and what it does not do.
 
-https://github.com/user-attachments/assets/a5fe1c08-a5aa-4a1b-bf6d-1441755352d5
+https://github.com/user-attachments/assets/9923d3c9-b9d4-40eb-a225-141b66e612f7
 
 ## Triggers
 
