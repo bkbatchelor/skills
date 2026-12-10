@@ -4,7 +4,7 @@ description: >-
   Use when asked to triage, analyse or investigate one Jira bug before it is fixed ('triage PROJ-123'). Analysis only: reads the archived ticket, traces the root cause, and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply. Not for fixing the bug (bug-fix), explaining how it was fixed (bug-resolution), GitHub issue triage or live debugging.
 allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(git show:*), Bash(git status:*), Bash(git rev-parse:*), Bash(codegraph explore:*), Bash(codegraph node:*), Bash(codegraph query:*), mcp__codegraph__codegraph_explore, Bash(graphify query:*)
 metadata:
-  version: 1.0.1
+  version: 1.0.2
   author: Brian Batchelor
   tags: [bug, jira, triage]
 ---
