@@ -10,6 +10,12 @@ You get:
 
 A ticket marked Closed or Done does not count as proof of a fix.
 
+## Intro video
+
+A 2 minute 13 second introduction with voice-over: how the skill works, what you need, two made-up examples and what it is not for.
+
+https://github.com/user-attachments/assets/c7fb08e3-59f4-43d8-959b-b99a9058caf2
+
 ## Before you start
 
 1. Save a copy of the ticket with `jira-archive`, into the ticket folder your project uses. A manual ticket export also works.

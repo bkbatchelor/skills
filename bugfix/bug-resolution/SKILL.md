@@ -4,7 +4,7 @@ description: >-
   Use when asked how a resolved Jira bug was actually fixed ('how was PROJ-123 fixed', 'write up the resolution'), for one key or several. Analysis only: reconstructs the fix from the archived ticket and git history, labels every claim, and writes a DEV resolution report and a plain-language QA request, with a draft Jira comment in the reply. Not for triaging an unfixed bug (bug-triage), fixing it (bug-fix) or GitHub issues.
 allowed-tools: Read, Grep, Glob, Bash(git log:*), Bash(git show:*), Bash(git status:*), Bash(git rev-parse:*), Bash(git branch --show-current), Bash(git branch -a --contains:*), Bash(codegraph explore:*), Bash(codegraph node:*), Bash(codegraph query:*), mcp__codegraph__codegraph_explore, Bash(graphify query:*)
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   author: Brian Batchelor
   tags: [bug, jira, resolution]
 ---
