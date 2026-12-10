@@ -4,7 +4,7 @@ description: >-
   Use when asked to fix or implement a Jira bug that has already been triaged ('fix PROJ-123'), including parts that were blocked and are now answered. Implements the fix the triage report proposes, shows a regression test failing then passing, runs the offline checks, updates both triage reports and writes a commit hand-off script. Never commits. Not for analysing a bug (bug-triage), explaining a past fix (bug-resolution), GitHub issues or bugs with no ticket.
 allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(git rev-parse:*), Bash(git branch --show-current), Bash(git merge-base:*), Bash(git check-ignore:*), Bash(codegraph explore:*), Bash(codegraph node:*), Bash(codegraph query:*), mcp__codegraph__codegraph_explore, Bash(graphify query:*)
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   author: Brian Batchelor
   tags: [bug, jira, fix]
 ---
