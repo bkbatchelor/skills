@@ -36,7 +36,9 @@ new() {
     [[ -e $dir ]] || die "cannot create $dir"
     dir=$base/$name-v$n; n=$((n + 1))
   done
-  cp -r "$template" "$dir/video"
+  # The template is grouped by topic; explainroo needs the files side by side.
+  mkdir "$dir/video"
+  cp "$template/video.json" "$template"/content/intro-v1/* "$template"/theme/default/* "$dir/video/"
   sed -i "s|SKILL-NAME|$name|g" "$dir/video/script.md" "$dir/video/scenes.js" "$dir/video/video.json"
   [[ -z $url ]] || sed -i "s|REPO-URL|$url|g" "$dir/video/scenes.js"
   echo "$dir/video"
@@ -140,7 +142,7 @@ logo() {
   corner_check "$in"
 }
 
-default-logo() { logo "$1" "$template/logo.png"; }
+default-logo() { logo "$1" "$template/theme/default/logo.png"; }
 
 cmd=${1:-}
 [[ $# -ge 2 ]] || die "usage: video.sh new|render|sheet|shrink|logo|default-logo <name or folder>"
