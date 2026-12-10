@@ -3,7 +3,7 @@ name: kg-benchmark
 description: >-
   Use to benchmark, measure or justify a graph, compare "graph vs no graph", or test a CLAUDE.md change. Benchmarks whether knowledge graphs (graphify, codegraph), docs-curator text, or a CLAUDE.md change help a coding agent answer questions about a repo, with blind-graded headless sessions and paired confidence intervals. Skip for building graphs (use knowledge-graph) and one-off questions (use code-graph or graphify).
 metadata:
-  version: 1.1.6
+  version: 1.1.7
   author: Brian Batchelor
   tags: [benchmark, knowledge-graph, evaluation]
 ---
