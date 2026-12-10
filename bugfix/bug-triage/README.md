@@ -8,6 +8,12 @@ You get:
 - a QA request in plain language
 - a draft Jira comment in the reply, for you to post. The skill never posts to Jira.
 
+## Intro video
+
+A 2 minute 26 second introduction with voice-over: how a run works, what you need, what you get, two made-up examples and what it is not for.
+
+https://github.com/user-attachments/assets/eba5b8fe-0a2c-4a15-86fe-44949f6eb529
+
 ## Before you start
 
 1. Save a copy of the ticket with `jira-archive`, into the open ticket folder your project uses. A manual ticket export also works.
