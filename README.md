@@ -185,12 +185,16 @@ skills/
 │   │   ├── README.md             # Install, requirements, usage
 │   │   ├── references/           # Reference materials
 │   │   │   └── template/         # Video template
-│   │   │       ├── script.md         # Narration outline
-│   │   │       ├── scenes.js         # Scene drawings
-│   │   │       ├── format.js         # Shared look and screenshot layout
-│   │   │       ├── logo.png          # Default round badge image
-│   │   │       ├── video.json        # Voice, size and music settings
-│   │   │       └── skill-intro.json  # Colors and fonts
+│   │   │       ├── content/          # What the video says and shows
+│   │   │       │   └── intro-v1/         # First intro layout
+│   │   │       │       ├── script.md         # Narration outline
+│   │   │       │       └── scenes.js         # Scene drawings
+│   │   │       ├── theme/            # How the video looks
+│   │   │       │   └── default/          # Default theme
+│   │   │       │       ├── format.js         # Shared look and screenshot layout
+│   │   │       │       ├── skill-intro.json  # Colors and fonts
+│   │   │       │       └── logo.png          # Default round badge image
+│   │   │       └── video.json        # Voice, size and music settings
 │   │   ├── scripts/              # Helper scripts
 │   │   │   └── video.sh          # Create, render, contact sheet, smaller copy, logo badge
 │   │   └── tests/
@@ -594,7 +598,9 @@ Makes a narrated introduction video of about 2 minutes for one agent skill, in a
 
 **Key Components:**
 - `SKILL.md`: Trigger conditions, workflow, approval gates and rules
-- `references/template/`: Narration outline, scene drawings, shared look, settings, theme and the default `logo.png`
+- `references/template/content/intro-v1/`: Narration outline and scene drawings
+- `references/template/theme/default/`: Shared look, color theme and the default `logo.png`
+- `references/template/video.json`: Voice, size and music settings
 - `scripts/video.sh`: Creates the video folder, renders and verifies, makes a frame contact sheet, a copy under 10 MB and the optional logo badge
 - `tests/test_video.py`: Tests for the script
 

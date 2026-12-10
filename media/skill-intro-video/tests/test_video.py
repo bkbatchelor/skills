@@ -91,7 +91,7 @@ class VideoScript(unittest.TestCase):
         self.assertNotEqual(self.run_script("logo", str(folder), "missing.png").returncode, 0)
         self.assertNotEqual(self.run_script("logo", str(folder)).returncode, 0)
         own = self.base / "own.png"
-        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "logo.png", own)
+        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "theme" / "default" / "logo.png", own)
         self.assertEqual(self.run_script("logo", str(folder), str(own)).returncode, 0)
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
