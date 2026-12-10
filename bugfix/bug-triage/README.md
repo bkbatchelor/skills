@@ -29,7 +29,6 @@ The skill still works without these, and says what it skipped.
 |---|---|
 | `heavy-file-ingestion` | Reading PDF, Word and Excel attachments |
 | `code-graph` | Questions about the code |
-| graphify | Questions about project documents, when they are up to date |
 | `knowledge-graph` | Checking whether those documents are up to date |
 | `plain-english-docs` | Writing the QA request |
 | `testing-runbook-creator` | Reading how the project is tested |

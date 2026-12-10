@@ -1091,7 +1091,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 **Requirements:**
 - A ticket folder from `jira-archive`, or a manual ticket export
 - A project profile, `.bugfix/profile.md`, in the project being triaged (the skill offers to draft one)
-- Optional: `heavy-file-ingestion`, `code-graph`, graphify, `knowledge-graph`, `plain-english-docs`, `testing-runbook-creator`, `pdftoppm` and `tesseract`
+- Optional: `heavy-file-ingestion`, `code-graph`, `knowledge-graph`, `plain-english-docs`, `testing-runbook-creator`, `pdftoppm` and `tesseract`
 
 **Features:**
 - DEV bug report and plain-language QA request; a draft Jira comment in the reply only
