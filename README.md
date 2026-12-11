@@ -378,7 +378,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 
 | Skill | Version | Description | Key Files |
 |-------|---------|-------------|-----------|
-| commit-changes | 2.0.4 | Commits all changes, or only staged ones, using conventional commit format, optionally split into several commits | `SKILL.md`, `README.md` |
+| commit-changes | 2.0.5 | Commits all changes, or only staged ones, using conventional commit format, optionally split into several commits | `SKILL.md`, `README.md` |
 | generate-readme | 1.1.4 | Generates or updates README files at three fidelity levels, verifying commands and diagrams against the repo | `SKILL.md`, `README.md`, `references/basic-level-template.md`, `references/standard-level-template.md`, `references/advance-level-template.md` |
 | goal-prompt-generator | 1.0.11 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
 | current-info-search | 1.1.2 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
