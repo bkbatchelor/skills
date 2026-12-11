@@ -4,9 +4,9 @@ Makes a short introduction video, with a voice-over, for one agent skill. A skil
 
 ## Intro video
 
-A 2 minute 21 second introduction with voice-over: how a run works, what you need, two made-up examples (one in AFK mode) and what it is not for.
+A 2 minute 25 second introduction with voice-over: how a run works, what you need, two made-up examples (one in AFK mode) and what it is not for.
 
-https://github.com/user-attachments/assets/842a2b90-925e-4023-8771-a9f13d25a090
+https://github.com/user-attachments/assets/cfd2f856-cc9b-42e3-9e81-bfb051a2d803
 
 ## Triggers
 
