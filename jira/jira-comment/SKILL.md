@@ -2,7 +2,7 @@
 name: jira-comment
 description: Add a comment to a Jira Cloud ticket or story by key or URL, using Playwright with the saved jira-archive browser login (no API token). Verifies the ticket, asks the user to confirm the exact text, posts, then re-reads the comment to confirm. Use when the user gives a Jira key and asks to comment on, reply to, or add a note to a ticket.
 metadata:
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # Jira comment
