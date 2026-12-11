@@ -6,9 +6,9 @@ The harness is the program that runs Claude and loads its skills.
 
 ## Intro video
 
-A 2 minute 26 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 22 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/65f61c54-8aff-4bf9-8ad1-0aff56d91eae
+https://github.com/user-attachments/assets/b64a2039-df92-4b9c-ae67-628a9a3ac8a8
 
 ## Quick Start
 
