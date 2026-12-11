@@ -4,9 +4,9 @@ Answers questions about facts that change quickly. Examples are model releases, 
 
 ## Intro video
 
-A 2 minute 25 second introduction with voice-over: what the skill does, how it works, what you need and what you get.
+A 2 minute 27 second introduction with voice-over: what the skill does, how it works, what you need and what you get.
 
-https://github.com/user-attachments/assets/936adbf8-0301-474b-83d4-5f18ce39f2b1
+https://github.com/user-attachments/assets/d483407e-062c-46fe-88c7-b34eebfd8c09
 
 ## How it works
 
