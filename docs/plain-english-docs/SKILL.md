@@ -3,7 +3,7 @@ name: plain-english-docs
 description: >-
   Use when writing READMEs, setup guides, how-to steps, user-facing messages or chat explanations for a non-technical reader. Writes documentation in plain English a non-technical reader can follow, and removes agent English. Defines terms, writes steps as commands, bans filler words, ends with a self-check. Skip for code comments, commit messages and agent files (SKILL.md, CLAUDE.md, prompts).
 metadata:
-  version: 1.0.5
+  version: 1.0.6
   author: Brian Batchelor
   tags: [documentation, writing, plain-english]
 ---

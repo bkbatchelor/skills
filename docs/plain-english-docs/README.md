@@ -15,9 +15,9 @@ The skill sets these rules:
 
 ## Intro video
 
-A 2 minute 16 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 19 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/65be4dac-80ca-46e9-bd53-e808f88235df
+https://github.com/user-attachments/assets/ebabb31a-1711-40fe-8c8b-2fad4dfcc021
 
 ## Install
 
