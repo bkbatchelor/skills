@@ -4,14 +4,14 @@ Answers questions about facts that change quickly. Examples are model releases, 
 
 ## Intro video
 
-A 2 minute 25 second introduction with voice-over: what the skill does, how it works, what you need and what you get.
+A 2 minute 27 second introduction with voice-over: what the skill does, how it works, what you need and what you get.
 
-https://github.com/user-attachments/assets/936adbf8-0301-474b-83d4-5f18ce39f2b1
+https://github.com/user-attachments/assets/d483407e-062c-46fe-88c7-b34eebfd8c09
 
 ## How it works
 
 1. **Gemini with Google Search grounding** runs first, every time. Gemini is Google's AI model. Grounding means the model bases its answer on live search results and cites them. This step returns the answer, numbered sources, and either the searches the model ran (Gemini API) or how many it ran and what they cost (OpenRouter). Google redirect links, which pass through a Google address, are changed into the real page addresses.
-2. **NotebookLM web research** runs only when the Gemini answer is not enough. NotebookLM is a Google research tool. The skill uses its command-line tool.
+2. **Gemini Notebook web research** runs only when the Gemini answer is not enough. Gemini Notebook, called NotebookLM until July 2026, is a Google research tool. The skill uses its command-line tool, which still has the old name `notebooklm`.
 
 The skill also tells Claude to check any version, price or date that it is about to write from memory.
 
@@ -64,9 +64,9 @@ Defaults live in `config.env`, a settings file in the skill folder. The skill re
 | `CURRENT_INFO_<PROVIDER>_ENV_FILE` | The file that holds the API key |
 | `CURRENT_INFO_OPENROUTER_SEARCH_ENGINE` | `native` (Google Search, the default) or `exa` (cheaper, not Google) |
 | `CURRENT_INFO_OPENROUTER_ZDR` | `true` (the default) sends requests only to providers that keep no copy of your question |
-| `CURRENT_INFO_NOTEBOOKLM` | The command that runs the NotebookLM tool |
+| `CURRENT_INFO_NOTEBOOKLM` | The command that runs the Gemini Notebook tool |
 | `CURRENT_INFO_NOTEBOOK_PREFIX` | The name prefix for notebooks the skill creates |
-| `CURRENT_INFO_NOTEBOOK_TIMEOUT` | How many seconds to wait for NotebookLM research |
+| `CURRENT_INFO_NOTEBOOK_TIMEOUT` | How many seconds to wait for Gemini Notebook research |
 
 ## Contents
 
