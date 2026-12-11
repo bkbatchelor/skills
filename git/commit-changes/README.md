@@ -6,9 +6,9 @@ A commit is a saved change in git, the tool that tracks file history. Staging ma
 
 ## Intro video
 
-A 2 minute 16 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 10 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/67d653ee-0921-473b-8e5f-d559ab449b2c
+https://github.com/user-attachments/assets/7523adc8-f11a-41d7-910f-f68ed4cd6bd3
 
 ## Options
 

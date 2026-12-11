@@ -3,7 +3,7 @@ name: commit-changes
 description: >-
   Use only when the user explicitly asks to commit, including `git commit -a`. Commits all changes (--staged: only what is staged; --split: several commits after approval) with a conventional message (Type(Scope): Summary). Never trigger proactively or after finishing work. Not for amending, pushing or opening a PR (use commit-commands:commit-push-pr).
 metadata:
-  version: 2.0.4
+  version: 2.0.5
   author: Brian Batchelor
   tags: [git, commit, conventional-commits]
 ---
