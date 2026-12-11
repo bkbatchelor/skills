@@ -6,7 +6,7 @@ Saves one or more Jira Cloud issues to local folders, one folder per issue key. 
 
 A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/01c14699-b693-4600-a867-ade3dc4e6a11
+https://github.com/user-attachments/assets/6077fa47-7033-42db-8e73-c2c40f9d8ac1
 
 ## Install
 
