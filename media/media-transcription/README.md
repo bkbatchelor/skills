@@ -4,9 +4,9 @@ Turns a local audio or video file into a transcription package with one command.
 
 ## Intro video
 
-A 2 minute 19 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/3798c494-7088-4d57-b636-c815345d08f6
+https://github.com/user-attachments/assets/d940a257-14c5-452a-a7e6-006e11524c84
 
 ## What you get
 

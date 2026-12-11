@@ -3,7 +3,7 @@ name: media-transcription
 description: >-
   Use when the user gives a recording (voice memo, meeting, podcast, interview, lecture) and wants a transcript, captions, chapters or "who said what", or another skill needs its words. Transcribes a local audio or video file into a package (transcript, word timestamps, speakers, chapters, SRT/VTT captions) through OpenRouter (ElevenLabs Scribe v2) or the Gemini API, and ffmpeg. Not for live dictation or text-to-speech.
 metadata:
-  version: 1.1.5
+  version: 1.1.6
   author: Brian Batchelor
   tags: [transcription, captions, audio, video, openrouter]
 ---
