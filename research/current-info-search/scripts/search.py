@@ -7,7 +7,7 @@
 `gemini` asks a Gemini model with live Google Search grounding, through
 OpenRouter (default, web plugin with the native engine) or the Gemini API
 directly (CURRENT_INFO_PROVIDER=gemini). `notebook` runs a
-NotebookLM web-research pass in a throwaway notebook through the `notebooklm`
+Gemini Notebook web-research pass in a throwaway notebook through the `notebooklm`
 CLI, asks it for a cited answer, then deletes the notebook (only one this run
 created). Standard library only.
 
@@ -308,7 +308,7 @@ def cmd_notebook(args, cfg):
 
     answer = find_key(ans, "answer", "text", "response") or ""
     if not answer:
-        die(f"no answer from NotebookLM: {json.dumps(ans)[:400]}")
+        die(f"no answer from Gemini Notebook: {json.dumps(ans)[:400]}")
     listing = srcs_raw.get("sources", srcs_raw) if isinstance(srcs_raw, dict) else srcs_raw
     sources = []
     for i, s in enumerate(listing if isinstance(listing, list) else [], 1):
@@ -354,7 +354,7 @@ def main():
     g.add_argument("question")
     g.add_argument("--model", help="override the provider's model for this call")
     g.add_argument("--json", action="store_true")
-    n = sub.add_parser("notebook", help="NotebookLM web research in a throwaway notebook")
+    n = sub.add_parser("notebook", help="Gemini Notebook web research in a throwaway notebook")
     n.add_argument("question")
     n.add_argument("--deep", action="store_true", help="deep research mode (slower)")
     n.add_argument("--keep", action="store_true", help="do not delete the notebook afterward")
