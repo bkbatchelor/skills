@@ -1,6 +1,6 @@
 ---
 name: current-info-search
-description: Answers questions about fast-changing facts from live Google Search (a Gemini model with grounding, through OpenRouter or the Gemini API) and NotebookLM web research instead of training data or default web search. Use whenever the user asks about anything recent or fast-moving, such as AI model releases, model pricing, context windows or limits, software or library versions, changelogs, API changes or deprecations, security advisories, news, or "latest", "current", "new", "today", "this week", "still true?". Also use whenever the user's claim or your own knowledge of such a fact might be stale (a version number, price, model name or date from memory), and when another skill or task depends on a fact like that being current. Not for timeless facts, questions about the user's own code, or searching local files.
+description: Answers questions about fast-changing facts from live Google Search (a Gemini model with grounding, through OpenRouter or the Gemini API) and Gemini Notebook web research instead of training data or default web search. Use whenever the user asks about anything recent or fast-moving, such as AI model releases, model pricing, context windows or limits, software or library versions, changelogs, API changes or deprecations, security advisories, news, or "latest", "current", "new", "today", "this week", "still true?". Also use whenever the user's claim or your own knowledge of such a fact might be stale (a version number, price, model name or date from memory), and when another skill or task depends on a fact like that being current. Not for timeless facts, questions about the user's own code, or searching local files.
 metadata:
   version: 1.1.3
 ---
@@ -26,7 +26,7 @@ These live in `config.env` next to this file and are read on every run. To chang
 | Search engine | `native`: Google Search grounding, about 1.4 US cents per search the model runs (usually 3-5 per question). `exa` is about 0.8 US cents per question but isn't Google |
 | Privacy | `data_collection: deny` and zero data retention (`ZDR=true`) on every OpenRouter request |
 | API key | `OPENROUTER_API_KEY`: an exported variable wins, otherwise the line in `~/.config/openrouter/.env` (shared with image-gateway and media-transcription). Gemini path: `GEMINI_API_KEY` in `~/.config/gemini/.env` |
-| NotebookLM CLI | `notebooklm` (notebooklm-py). It signs in with `notebooklm login`, not with an API key |
+| Gemini Notebook CLI | `notebooklm` (notebooklm-py). It signs in with `notebooklm login`, not with an API key |
 
 Settings are per provider (`CURRENT_INFO_OPENROUTER_MODEL`, `CURRENT_INFO_GEMINI_MODEL`, ...). An unprefixed variable in the environment, such as `CURRENT_INFO_SEARCH_ENGINE=exa`, overrides the active provider's value for one run.
 
@@ -70,7 +70,9 @@ The answer is in `choices[0].message.content`. The sources are in `choices[0].me
 
 On the Gemini path (`CURRENT_INFO_PROVIDER=gemini`), the call is `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent` with `"tools":[{"google_search":{}}]`. Sources are in `candidates[0].groundingMetadata.groundingChunks[].web` and the searches run in `webSearchQueries`.
 
-## Step 2: NotebookLM research (only when needed)
+## Step 2: Gemini Notebook research (only when needed)
+
+Gemini Notebook was called NotebookLM until July 2026. Its command-line tool and the `CURRENT_INFO_NOTEBOOKLM` setting keep the old `notebooklm` name.
 
 Run it when the question needs synthesis across many sources, when the user asks for it, or when Gemini's sources are thin, conflicting or all secondary.
 
@@ -95,11 +97,11 @@ Fast mode takes about 1 minute. Deep mode takes about 5 minutes and finds far mo
 
 Each run uses a throwaway notebook named `current-info: <topic> <date>` and deletes it afterward, but only the one it created. **Never write into, ask, or delete the user's existing notebooks.**
 
-Reading the output: the `[N]` markers inside a NotebookLM answer point at passages inside its sources and do not match the numbered list under the answer, so don't copy them. Cite by source title and URL instead. Its web research tends to pull in blogs and aggregators, so look for official sources in the list, and run a Gemini query for the primary link if there is none.
+Reading the output: the `[N]` markers inside a Gemini Notebook answer point at passages inside its sources and do not match the numbered list under the answer, so don't copy them. Cite by source title and URL instead. Its web research tends to pull in blogs and aggregators, so look for official sources in the list, and run a Gemini query for the primary link if there is none.
 
 ## Rules for answering
 
 1. **Cite dates and primary sources.** Every answer built from search results states (a) the date of each fact, meaning when it was published or released, plus the date you retrieved it, and (b) a link to the primary source: the vendor's announcement, docs, pricing page, changelog, repo release or standard. Prefer first-party sources over blogs, aggregators and videos. If only secondary sources exist, say so, and say which claims rest on them.
 2. **Search results win over training data.** When results contradict what you remember, go with the results. Don't hedge back toward memory, and don't "correct" a result because it doesn't match what you expect. Say what changed ("my training data says X, current sources say Y as of DATE"). If two search results disagree with each other, report both, prefer the primary source and the newer date, and say that they conflict.
 3. **Don't invent.** If no source confirms a detail, say you couldn't verify it. Don't fill a gap from memory and present it as current. A model name or version you don't recognize is not a reason to doubt it. Check it.
-4. **Say which tool answered.** Name Gemini or NotebookLM, and mention when a tool failed or was skipped. If the script errors with 401 or 402, tell the user the key or credits need fixing rather than answering from memory.
+4. **Say which tool answered.** Name Gemini or Gemini Notebook, and mention when a tool failed or was skipped. If the script errors with 401 or 402, tell the user the key or credits need fixing rather than answering from memory.

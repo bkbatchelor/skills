@@ -212,7 +212,7 @@ skills/
 │   ├── current-info-search/      # Live search for fast-changing facts
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, requirements, usage
-│   │   ├── config.env            # Saved defaults (provider, model, key files, search engine, NotebookLM CLI)
+│   │   ├── config.env            # Saved defaults (provider, model, key files, search engine, Gemini Notebook CLI)
 │   │   └── scripts/              # Helper scripts
 │   │       └── search.py
 │   └── heavy-file-ingestion/     # PDF/Office/large text to chunked Markdown
@@ -381,7 +381,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | commit-changes | 2.0.4 | Commits all changes, or only staged ones, using conventional commit format, optionally split into several commits | `SKILL.md`, `README.md` |
 | generate-readme | 1.1.4 | Generates or updates README files at three fidelity levels, verifying commands and diagrams against the repo | `SKILL.md`, `README.md`, `references/basic-level-template.md`, `references/standard-level-template.md`, `references/advance-level-template.md` |
 | goal-prompt-generator | 1.0.11 | Turns a plan or task into a self-contained, verifiable goal prompt | `SKILL.md`, `README.md`, `references/goal-prompt-template.md` |
-| current-info-search | 1.1.3 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and NotebookLM web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
+| current-info-search | 1.1.3 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and Gemini Notebook web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.6 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.5 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | skill-intro-video | 1.2.2 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can add it to the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/` (with `logo.png`), `scripts/video.sh`, `tests/test_video.py` |
@@ -480,11 +480,11 @@ Turns an implementation plan or task description into a bounded, self-contained 
 
 ---
 
-Looks up fast-changing facts (model releases, pricing, software versions, news, APIs) live instead of answering from training data. A Gemini model with Google Search grounding runs first, through OpenRouter's web plugin by default or the Gemini API directly with `CURRENT_INFO_PROVIDER=gemini`; NotebookLM web research runs second for questions that need synthesis across many sources.
+Looks up fast-changing facts (model releases, pricing, software versions, news, APIs) live instead of answering from training data. A Gemini model with Google Search grounding runs first, through OpenRouter's web plugin by default or the Gemini API directly with `CURRENT_INFO_PROVIDER=gemini`; Gemini Notebook web research runs second for questions that need synthesis across many sources.
 
 **Key Components:**
 - `SKILL.md`: Skill definition with trigger conditions, the OpenRouter curl example and Gemini API shape, the `notebooklm` command sequence, and the answering rules
-- `config.env`: Saved defaults: provider, and per provider the Gemini model, API key env file, search engine and zero data retention; NotebookLM CLI name and timeout
+- `config.env`: Saved defaults: provider, and per provider the Gemini model, API key env file, search engine and zero data retention; Gemini Notebook CLI name and timeout
 - `scripts/search.py`: `gemini` and `notebook` subcommands (Python standard library only)
 
 **Requirements:**
@@ -497,7 +497,7 @@ Looks up fast-changing facts (model releases, pricing, software versions, news, 
 - Defaults to `google/gemini-3.8-flash` with OpenRouter's `native` engine (Google Search grounding, about $0.014 per search run); `exa` is a cheaper non-Google engine; `--model` overrides the model per call
 - Sends `data_collection: deny` and zero data retention on every OpenRouter request, and prints the number of searches and the actual cost
 - Resolves Google's grounding redirect links to the real source URLs
-- NotebookLM runs use a throwaway notebook that is deleted afterward, so existing notebooks are never touched
+- Gemini Notebook runs use a throwaway notebook that is deleted afterward, so existing notebooks are never touched
 - Answers must cite dates and primary sources, and search results win over training data
 
 #### heavy-file-ingestion
