@@ -6,9 +6,9 @@ You run one command. Saved defaults mean you do not set up each call again. Othe
 
 ## Intro video
 
-A 2 minute 9 second introduction with voice-over: what the skill does, what it needs, what it costs and two examples.
+A 2 minute 8 second introduction with voice-over: what the skill does, what it needs, what it costs and two examples.
 
-https://github.com/user-attachments/assets/bf283f0c-5613-4b66-b463-e30183e6b01a
+https://github.com/user-attachments/assets/60e08414-cce2-45d0-aeb6-3846ba3a1d43
 
 ## Triggers
 
