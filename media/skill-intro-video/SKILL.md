@@ -181,7 +181,7 @@ scripts/video.sh sheet <folder>
 
 Read the contact sheet for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand. An overlap warning between two pictures that replace each other in one scene is expected. Older renders are kept as `video.prev-N.mp4`.
 
-**Gate: show the output layout with the hi-res video and the script rows filled in, the other rows as `not available yet`, and the times of any words the speech check was unsure of under **Warnings**. Wait for approval.** A contact sheet is not the same as watching the video; say so.
+**Gate: show the output layout with every row filled in except the GitHub-formatted video, which is `not available yet`, and the times of any words the speech check was unsure of under **Warnings**. Wait for approval.** A contact sheet is not the same as watching the video; say so.
 
 **AFK:** do not wait. Fix errors with at most 3 render attempts in total. If errors remain, skip step 6 and report the run as not finished, with the latest MP4 path if there is one.
 
