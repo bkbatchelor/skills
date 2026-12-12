@@ -41,6 +41,7 @@ This is the normal run. For a run without approvals, see AFK mode below.
 3. It renders the video. You watch and approve it.
 4. It makes a copy under 10 MB. You upload that to GitHub, because the agent cannot.
 5. If you want it published, it adds the link to the skill's README and opens a pull request. It merges only if you ask.
+6. After the pull request is merged (by the agent, or by you once you tell it), it cleans up without asking again. It deletes the merged branch here and on GitHub, removes any worktree (a second working copy of the repo) and temporary files it created, and updates your local `main`. It keeps the video folder, never forces a deletion, and shows a summary of what it removed, kept and skipped.
 
 ## AFK mode
 
@@ -88,7 +89,7 @@ The script behind the exact steps can also be run in a terminal, from the skill 
 
 | Path | Purpose |
 |------|---------|
-| `SKILL.md` | The instructions: the steps, approvals and rules |
+| `SKILL.md` | The instructions: the steps, approvals, output layouts and rules |
 | `scripts/video.sh` | The commands above |
 | `references/template/content/intro-v1/` | Script outline and scene drawings |
 | `references/template/theme/default/` | Shared look, color theme and the default `logo.png` |

@@ -3,7 +3,7 @@ name: skill-intro-video
 description: >-
   Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
 metadata:
-  version: 1.2.2
+  version: 1.3.0
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
@@ -22,7 +22,7 @@ Skip when the video is about a whole project or another topic (use `explainroo`)
 
 - The `explainroo` plugin. Load its skill (`explainroo:explainroo`) for how voicing, scenes and checks work. If it is not available, stop and tell the user to install it.
 - Node.js (`npx`), `ffmpeg`, `ffprobe`, ImageMagick (`magick`), and Chrome or Chromium.
-- `gh`, only for reading issues and opening a pull request.
+- `gh`, only for reading issues, opening a pull request and checking that it merged.
 
 `scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
 
@@ -42,7 +42,7 @@ When the user returns, AFK is over: continue at the video gate in step 5, then s
 
 ## Output layouts
 
-Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone. Both layouts start with the heading `Result Summary`, followed by the legend line. Write both as shown, every time.
+Three fixed layouts: the output layout, the AFK report layout and the cleanup summary layout. Use each with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone. The output and AFK report layouts start with the heading `Result Summary`, followed by the legend line. Write both as shown, every time.
 
 ### Status
 
@@ -54,7 +54,7 @@ Pick the status by the first line that applies:
 
 ### File and link rows
 
-Every layout has these five rows, always present and always in this order:
+The output and AFK report layouts have these five rows, always present and always in this order:
 
 1. **Hi-res video**
 2. **GitHub-formatted video** (the smaller copy)
@@ -64,7 +64,7 @@ Every layout has these five rows, always present and always in this order:
 
 The **Hi-res video** is `video-logo.mp4` when a badge was chosen, because it matches what gets published, and `video.mp4` otherwise. Before the badge is made, such as at the step 5 gate, it is `video.mp4`.
 
-For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. The smaller copy and the script also have a GitHub link, after ` · `: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. Until that link exists, write `GitHub link: not available yet (<reason>)` or `branch link: not available yet (<reason>)` in its place. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets. Read each size with `ls -l` and each length with `ffprobe` before writing the rows; do not estimate them or write that they were not read.
+For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. The smaller copy and the script also have a GitHub link, after ` · `: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. Until that link exists, write `GitHub link: not available yet (<reason>)` or `branch link: not available yet (<reason>)` in its place. After the pull request is merged, the script's GitHub link points to the file on the default branch (`main`) if the pull request included the script; otherwise write `GitHub link: none (script not committed)`. Never leave a link to the PR branch after the merge. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets. Read each size with `ls -l` and each length with `ffprobe` before writing the rows; do not estimate them or write that they were not read.
 
 If something does not exist yet, write `not available yet (<reason>)` in its place. Never drop a row. The issue row is a normal GitHub link, or `none` if the run had no issue. The **Changes** row lists only the repo files changed, one per line with a few words on what changed, or `none`.
 
@@ -124,6 +124,33 @@ Use it only for AFK runs, including a stopped one.
 - **Errors and warnings:** remaining errors and warnings, including the times of words the speech check was unsure of, or `none`.
 - **Not watched:** state that nobody has watched the video.
 - **Left to do:** the steps still open, numbered (approve, upload, publish).
+
+### Cleanup summary layout
+
+Use it only after the cleanup in step 7, as its own block right after the output layout.
+
+```markdown
+---
+
+## Cleanup Summary: <skill name>
+
+1. **Confirm merge:** done. [#123](https://github.com/.../pull/123) is merged.
+2. **Remove worktree:** skipped. This run created none.
+3. **Delete local branch:** done. `docs/intro-video`
+4. **Delete remote branch:** done. `origin/docs/intro-video`
+5. **Update local main:** done. `abc1234` → `def5678`
+   - `media/<skill>/README.md`
+
+### Removed
+- none
+
+### Kept
+- `/abs/path/.ai_videos/<skill-name>/`
+
+---
+```
+
+Always list the five steps, in this order, each marked **done**, **skipped** or **failed** in words, with the branches, files and folders it affected. A skipped or failed step gives the reason. **Removed** lists the files and folders deleted from disk, as absolute paths, or `none`. **Kept** lists what stays: the video folder and any worktree or branch left in place.
 
 ## Workflow
 
@@ -203,7 +230,23 @@ Without an issue, first ask whether to publish. Then:
 2. Bump the version the way the repo does. If a commit hook bumps it, do not bump it twice. Update any version table.
 3. Commit on a feature branch, push, and open a pull request that closes the issue, if there is one.
 
-**Merge only when the user asks.** Afterwards show the output layout as the final summary, with the links filled in. Put what was not checked, such as whether the video plays on the rendered README, under **Warnings**.
+**Merge only when the user asks.** After a merge, clean up, then show the output layout as the final summary, with the links filled in, followed by the cleanup summary layout. Put what was not checked, such as whether the video plays on the rendered README, under **Warnings**. If the pull request is not merged, show only the output layout and clean up nothing.
+
+#### Clean up after the merge
+
+Run this after any merge you know about: you merged at the user's request, or the user merged on GitHub and told you. Do not ask for a separate confirmation.
+
+Remove only what this run made and can name: no wildcards, no guesses, and if you cannot tell whether the run made something, keep it. Never force (`--force`, `git branch -D`). Skip anything with uncommitted or unmerged work and say why.
+
+1. **Confirm merge.** `gh pr view <number> --json state,headRefName,headRefOid,files`. Go on only if `state` is `MERGED`; otherwise mark every other step skipped.
+2. **Remove worktree.** Only a worktree this run created, with an empty `git status --porcelain`: `git worktree remove <path>`. Keep worktrees set up by the user or Orca.
+3. **Delete local branch.** Only if its tip is `headRefOid`. If the main checkout has it checked out and is clean, switch to the default branch first. If a kept worktree has it checked out, keep the branch and say so. Then `git branch -d <branch>`, before step 4 and without pruning first: after a squash merge, `-d` succeeds only while the remote-tracking branch still exists. If it refuses, keep the branch.
+4. **Delete remote branch.** Check `git ls-remote --heads origin <branch>`. No output means it is already deleted. If its commit is `headRefOid`, run `git push origin --delete <branch>`; if not, keep it.
+5. **Update local main.** Fast-forward the default branch: `git pull --ff-only` in the clean checkout that has it, or `git fetch origin main:main` when none does. List the files that changed (`git diff --name-only <old> <new>`).
+
+Also delete temporary files this run created outside the video folder, such as scratch screenshots or notes, and list each under **Removed**. Keep `~/.ai_videos/<skill-name>/` (or the folder under `SKILL_VIDEO_DIR`) with all its files.
+
+If something that should have been removed or updated was skipped or failed, list it under **Warnings** in the final summary (🟨, not 🟥). A step with nothing to do is not a warning.
 
 ## Rules
 
