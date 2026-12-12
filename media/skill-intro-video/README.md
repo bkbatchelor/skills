@@ -59,7 +59,7 @@ In AFK mode, the agent:
 
 It still stops if something it needs is missing, if it cannot tell which skill you mean, or if the video has errors after 3 tries.
 
-When you come back, read `afk-report.md` in the video folder. It lists what the agent assumed and what is left to do. Nobody has watched the video yet, so watch it before you upload it.
+When you come back, read `afk-report.md` in the video folder. It lists what the agent assumed and what is left to do. It starts with the status and the same file links the agent shows you at each approval step, so you can download the video from the Claude app. Nobody has watched the video yet, so watch it before you upload it.
 
 Your coding agent may still pause to ask permission to run a command. The skill cannot prevent that; "AFK" only means the skill asks you no questions.
 

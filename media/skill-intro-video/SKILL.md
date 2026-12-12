@@ -36,19 +36,77 @@ In AFK mode, ask nothing and follow the **AFK** lines in the workflow. Everythin
 - it is not clear which skill the video is about, or
 - errors remain after 3 render attempts.
 
-End every AFK run, including a stopped one, with a report. Save it as `afk-report.md` in the video folder, if one was created, and show it:
-
-- finished or **not finished**, and why
-- the MP4 path and length, and the smaller copy's path
-- the script path
-- the assumed answers
-- examples that were made up in place of a real run, and any costly action that was run with permission
-- remaining errors and warnings
-- the times of words the speech check was unsure of
-- that nobody has watched the video
-- the steps left to publish it (approve, upload, publish)
+End every AFK run, including a stopped one, with an AFK report. Save it as `afk-report.md` in the video folder, if one was created, and show it in the session. Write it exactly in the **AFK report layout** under "Output layouts" below.
 
 When the user returns, AFK is over: continue at the video gate in step 5, then steps 6 and 7.
+
+## Output layouts
+
+Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone.
+
+### File and link rows
+
+Every layout has these five rows, always present and always in this order:
+
+1. **Hi-res video**
+2. **GitHub-formatted video** (the smaller copy)
+3. **Script**
+4. **GitHub issue**
+5. **Changes**
+
+For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. Add a GitHub link after it with ` · ` once one exists: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets.
+
+If something does not exist yet, write `not available yet (<reason>)` in its place. Never drop a row. The issue row is a normal GitHub link, or `none` if the run had no issue. The **Changes** row lists only the repo files changed, one per line with a few words on what changed, or `none`.
+
+### Output layout
+
+Use it at the step 5 gate, the step 6 handover and the step 7 final summary. Put a horizontal rule above and below the block, so it stands out from your status messages.
+
+```markdown
+---
+
+### 🟨 Intro video: <skill name>
+
+**<Finished, with N warnings | Finished | Not finished>.** <Reason in plain words.>
+
+- **Hi-res video:** [video.mp4](file:///abs/path/video.mp4)
+  /abs/path/video.mp4 (18.2 MB, 2:09)
+- **GitHub-formatted video:** [intro-github-logo.mp4](file:///abs/path/intro-github-logo.mp4) · [GitHub link](https://github.com/user-attachments/assets/...)
+  /abs/path/intro-github-logo.mp4 (4.7 MB)
+- **Script:** [script.md](file:///abs/path/script.md) · [on the PR branch](https://github.com/...)
+  /abs/path/script.md
+- **GitHub issue:** [#123](https://github.com/.../issues/123)
+- **Changes:** none
+
+---
+```
+
+The heading square shows the status: 🟩 finished, 🟨 finished with warnings, 🟥 not finished. The heading is `###`. Below the rows, add only the sections that have something in them, as bold labels in this order: **Warnings**, **Assumed answers**, **Made-up examples**.
+
+### AFK report layout
+
+Use it only for AFK runs, including a stopped one.
+
+```markdown
+# 🟥 AFK report: <skill name> intro video
+
+**Not finished.** <Reason in plain words.>
+
+<the same five rows as the output layout>
+
+## Assumed answers
+## Made-up examples and costly actions
+## Errors and warnings
+## Not watched
+## Left to do
+```
+
+- Use 🟥 while the run is not finished and nobody has approved the video, and 🟩 only if there is nothing left to do.
+- **Assumed answers:** each question and the answer taken, or `none`.
+- **Made-up examples and costly actions:** the examples used in place of a real run, and any costly action run with permission, or `none`.
+- **Errors and warnings:** remaining errors and warnings, including the times of words the speech check was unsure of, or `none`.
+- **Not watched:** state that nobody has watched the video.
+- **Left to do:** the steps still open, numbered (approve, upload, publish).
 
 ## Workflow
 
@@ -106,7 +164,7 @@ scripts/video.sh sheet <folder>
 
 Read the contact sheet for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand. An overlap warning between two pictures that replace each other in one scene is expected. Older renders are kept as `video.prev-N.mp4`.
 
-**Gate: give the user the MP4 path, its length, and the times of any words the speech check was unsure of. Wait for approval.** A contact sheet is not the same as watching the video; say so.
+**Gate: show the output layout with the hi-res video and the script rows filled in, the other rows as `not available yet`, and the times of any words the speech check was unsure of under **Warnings**. Wait for approval.** A contact sheet is not the same as watching the video; say so.
 
 **AFK:** do not wait. Fix errors with at most 3 render attempts in total. If errors remain, skip step 6 and report the run as not finished, with the latest MP4 path if there is one.
 
@@ -116,9 +174,9 @@ Read the contact sheet for clipped, colliding or unreadable content. Fix every e
 scripts/video.sh shrink <folder>
 ```
 
-No badge is added unless the user chose one. To add it, first run `scripts/video.sh default-logo <folder>` (the neon terminal-box logo in `references/template/theme/default/logo.png`) or `scripts/video.sh logo <folder> <image>` (the user's image). Either never touches the plain render, writes `video-logo.mp4` and `intro-github-logo.mp4` beside it, and warns when the corner has busy content. Read the corner on the contact sheet (`sheet` shows the plain render) and fix any covered text before going on. Then ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
+No badge is added unless the user chose one. To add it, first run `scripts/video.sh default-logo <folder>` (the neon terminal-box logo in `references/template/theme/default/logo.png`) or `scripts/video.sh logo <folder> <image>` (the user's image). Either never touches the plain render, writes `video-logo.mp4` and `intro-github-logo.mp4` beside it, and warns when the corner has busy content. Read the corner on the contact sheet (`sheet` shows the plain render) and fix any covered text before going on. Show the output layout with the smaller copy's row filled in. Then ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
 
-**AFK:** run `shrink` (and the badge command if one was chosen), ask for no upload, and write the report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
+**AFK:** run `shrink` (and the badge command if one was chosen), ask for no upload, and write the AFK report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
 
 ### 7. Publish
 
@@ -128,7 +186,7 @@ Without an issue, first ask whether to publish. Then:
 2. Bump the version the way the repo does. If a commit hook bumps it, do not bump it twice. Update any version table.
 3. Commit on a feature branch, push, and open a pull request that closes the issue, if there is one.
 
-**Merge only when the user asks.** Afterwards report what was changed and what was not checked, such as whether the video plays on the rendered README.
+**Merge only when the user asks.** Afterwards show the output layout as the final summary, with the links filled in. Put what was not checked, such as whether the video plays on the rendered README, under **Warnings**.
 
 ## Rules
 
