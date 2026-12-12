@@ -42,7 +42,15 @@ When the user returns, AFK is over: continue at the video gate in step 5, then s
 
 ## Output layouts
 
-Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone. The line under each heading is the legend: write it as shown, every time.
+Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone. Both layouts start with the heading `Result Summary`, followed by the legend line. Write both as shown, every time.
+
+### Status
+
+Pick the status by the first line that applies:
+
+1. 🟥 **Not finished:** a step is still open (video approval, upload or publish), or the run stopped on an error. This applies even if the render succeeded. Merging the pull request is not an open step.
+2. 🟨 **Finished, with N warnings:** no step is open, and there are warnings.
+3. 🟩 **Finished:** no step is open, and there are no warnings.
 
 ### File and link rows
 
@@ -54,7 +62,7 @@ Every layout has these five rows, always present and always in this order:
 4. **GitHub issue**
 5. **Changes**
 
-For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. Add a GitHub link after it with ` · ` once one exists: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets.
+For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. The smaller copy and the script also have a GitHub link, after ` · `: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. Until that link exists, write `GitHub link: not available yet (<reason>)` or `branch link: not available yet (<reason>)` in its place. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets. Read each size with `ls -l` and each length with `ffprobe` before writing the rows; do not estimate them or write that they were not read.
 
 If something does not exist yet, write `not available yet (<reason>)` in its place. Never drop a row. The issue row is a normal GitHub link, or `none` if the run had no issue. The **Changes** row lists only the repo files changed, one per line with a few words on what changed, or `none`.
 
@@ -65,9 +73,11 @@ Use it at the step 5 gate, the step 6 handover and the step 7 final summary. Put
 ```markdown
 ---
 
-### 🟨 Intro video: <skill name>
+## Result Summary
 
 🟩 finished · 🟨 finished with warnings · 🟥 not finished
+
+### <🟩, 🟨 or 🟥> Intro video: <skill name>
 
 **<Finished, with N warnings | Finished | Not finished>.** <Reason in plain words.>
 
@@ -83,29 +93,30 @@ Use it at the step 5 gate, the step 6 handover and the step 7 final summary. Put
 ---
 ```
 
-The heading square shows the status: 🟩 finished, 🟨 finished with warnings, 🟥 not finished. The heading is `###`. Below the rows, add only the sections that have something in them, as bold labels in this order: **Warnings**, **Assumed answers**, **Made-up examples**.
+The square in the `###` heading shows the status. Below the rows, add only the sections that have something in them, as bold labels in this order: **Warnings**, **Assumed answers**, **Made-up examples**.
 
 ### AFK report layout
 
 Use it only for AFK runs, including a stopped one.
 
 ```markdown
-# 🟥 AFK report: <skill name> intro video
+# Result Summary
 
 🟩 finished · 🟨 finished with warnings · 🟥 not finished
+
+## <🟩, 🟨 or 🟥> AFK report: <skill name> intro video
 
 **Not finished.** <Reason in plain words.>
 
 <the same five rows as the output layout>
 
-## Assumed answers
-## Made-up examples and costly actions
-## Errors and warnings
-## Not watched
-## Left to do
+### Assumed answers
+### Made-up examples and costly actions
+### Errors and warnings
+### Not watched
+### Left to do
 ```
 
-- Use 🟥 while the run is not finished and nobody has approved the video, and 🟩 only if there is nothing left to do.
 - **Assumed answers:** each question and the answer taken, or `none`.
 - **Made-up examples and costly actions:** the examples used in place of a real run, and any costly action run with permission, or `none`.
 - **Errors and warnings:** remaining errors and warnings, including the times of words the speech check was unsure of, or `none`.
