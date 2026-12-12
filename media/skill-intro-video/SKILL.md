@@ -42,7 +42,7 @@ When the user returns, AFK is over: continue at the video gate in step 5, then s
 
 ## Output layouts
 
-Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone.
+Two fixed layouts. Use them every run, with the same headings in the same order. They are plain Markdown, with no table, so they read the same in the Claude app (including mobile) and the CLI. Say the status in words as well as with the square, never with the square alone. The line under each heading is the legend: write it as shown, every time.
 
 ### File and link rows
 
@@ -67,6 +67,8 @@ Use it at the step 5 gate, the step 6 handover and the step 7 final summary. Put
 
 ### 🟨 Intro video: <skill name>
 
+🟩 finished · 🟨 finished with warnings · 🟥 not finished
+
 **<Finished, with N warnings | Finished | Not finished>.** <Reason in plain words.>
 
 - **Hi-res video:** [video.mp4](file:///abs/path/video.mp4)
@@ -89,6 +91,8 @@ Use it only for AFK runs, including a stopped one.
 
 ```markdown
 # 🟥 AFK report: <skill name> intro video
+
+🟩 finished · 🟨 finished with warnings · 🟥 not finished
 
 **Not finished.** <Reason in plain words.>
 
