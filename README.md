@@ -65,6 +65,7 @@ skills/
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
 │   ├── bug-resolution.md         # Post about the bug-resolution skill
+│   ├── bug-triage.md             # Post about the bug-triage skill
 │   └── commit-changes.md         # Post about the commit-changes skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
@@ -1143,6 +1144,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 - Findings labelled verified or assumed; every fix labelled *Proposed*
 - Uses a project's curated documents and docs graph only when they are up to date
 - Asks before overwriting reports that already exist
+- Has a [blog post](blog/bug-triage.md) that explains it in plain English
 
 **Usage:**
 ```bash
