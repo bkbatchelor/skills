@@ -718,6 +718,7 @@ Converts Markdown files to PDF, HTML, PNG or JPEG, reproducing the features of t
 - PNG and JPEG: clip region, JPEG quality, transparent background
 - Raw HTML is sanitized by default (`gfm`, `gfm-allow-style`, `none`)
 - Left out: convert on save, VS Code commands, PlantUML, `mermaidServer`, automatic Chromium download
+- Has a [blog post](blog/markdown-pdf.md) that explains it in plain English
 
 #### docs-curator
 

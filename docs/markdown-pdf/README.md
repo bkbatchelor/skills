@@ -8,6 +8,10 @@ A 2 minute 13 second introduction with voice-over: when to use the skill, how it
 
 https://github.com/user-attachments/assets/9923d3c9-b9d4-40eb-a225-141b66e612f7
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Turn a Markdown file into a PDF without sending it anywhere](../../blog/markdown-pdf.md).
+
 ## Triggers
 
 It starts when you ask to convert, export or print a Markdown file as PDF, HTML, PNG or JPEG. `SKILL.md` lists every trigger phrase and when to skip the skill.
