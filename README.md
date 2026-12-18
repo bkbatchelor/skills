@@ -63,6 +63,8 @@ skills/
 ├── scripts/
 │   ├── bump-version.sh           # Version bump logic and manual bumps
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
+├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
+│   └── commit-changes.md         # Post about the commit-changes skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
 │   └── commit-changes/           # Git commit skill
@@ -434,6 +436,7 @@ Commits all changes using a specific commit message template. Options limit the 
 - Validates subject line rules (uppercase, imperative mood, no period)
 - Asks before overriding a partial stage, or committing likely secrets or large files
 - Never pushes, amends or uses `--no-verify`
+- Has a [blog post](blog/commit-changes.md) that explains it in plain English
 
 **Usage:**
 - `/commit-changes`: one commit with all changes
