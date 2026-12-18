@@ -12,13 +12,14 @@ HOW TO USE THIS TEMPLATE
 - Keep every heading, in this order. Do not add, remove or rename headings.
 - Delete these comments before saving the post.
 - Write for a non-technical reader, in plain English (see the plain-english-docs skill).
+- Write the skill's name in bold, like **<skill-name>**, every time it appears in the body text. Leave it plain in code spans, paths, commands and front matter.
 - Keep the post to about 600 to 900 words.
 - Every fact must come from the skill's SKILL.md or README.md. Do not invent features.
 -->
 
 # <Title again, same as the front matter>
 
-<One or two sentences. Say what the skill does and who it is for. No jargon.>
+<One or two sentences. Start with the skill's name in bold. Say what the skill does and who it is for. No jargon.>
 
 ## The problem
 

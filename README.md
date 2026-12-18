@@ -612,7 +612,7 @@ Writes one explanatory blog post for one agent skill, for readers who are not te
 - The `plain-english-docs` skill, if available (otherwise the rules in `SKILL.md` apply)
 
 **Features:**
-- Same headings in the same order for every post
+- Same headings in the same order for every post, with the skill's name in bold in the body text
 - Every fact taken from the skill's own files; examples labeled when made up
 - Never overwrites an existing post without asking (AFK writes `<skill-name>-v2.md`)
 - One post per skill; a list of skills is handled one after another
