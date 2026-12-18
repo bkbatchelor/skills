@@ -3,7 +3,7 @@ name: skill-blog-post
 description: >-
   Use when the user asks for a blog post, blog entry or written explainer about an agent skill, or an issue asks for one. Writes one plain-English Markdown post per skill to blog/<skill-name>.md from a fixed template, with approval of the draft (AFK mode runs unattended), and can open a pull request that links it from the skill's README. Not for videos (use skill-intro-video) or for publishing to an outside blog.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: Brian Batchelor
   tags: [blog, documentation, skills, writing]
 ---
