@@ -8,6 +8,8 @@ A 2 minute 25 second introduction with voice-over: how a run works, what you nee
 
 https://github.com/user-attachments/assets/cfd2f856-cc9b-42e3-9e81-bfb051a2d803
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Make a two-minute intro video for any agent skill on your own computer](../../blog/skill-intro-video.md).
+
 ## Triggers
 
 It starts when you ask for an intro or explainer video about a skill, or give it an issue that asks for one. It is not for videos about whole projects or other topics. `SKILL.md` has the full rules.

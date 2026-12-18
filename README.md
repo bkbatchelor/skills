@@ -668,6 +668,7 @@ Makes a narrated introduction video of about 2 minutes for one agent skill, in a
 - Made-up, labeled example data; asks before an example would cost money, send data or change other files
 - Optionally adds or replaces the "Intro video" section and opens a pull request; merges only when asked
 - After a confirmed merge, deletes the merged branch and what the run created, updates local `main`, keeps the video folder and shows a cleanup summary
+- Has a [blog post](blog/skill-intro-video.md) that explains it in plain English
 
 **Usage:**
 ```bash
