@@ -997,6 +997,7 @@ Makes testing knowledge persist in the repo. Triggers on any testing, verificati
 - Entry fields: Scope, Last verified (date and commit), Prerequisites / seed, Steps, Safe actions, Destructive actions, Verification (exact command plus expected output), Cleanup, Known defects, Gotchas
 - Never records secrets, never runs destructive steps without approval, never commits the runbook on its own
 - After the merge, runs the entry's Cleanup field for what it created and keeps the runbook
+- Has a [blog post](blog/testing-runbook-creator.md) that explains it in plain English
 
 **Usage:**
 ```bash

@@ -10,6 +10,10 @@ A 2 minute 7 second introduction with voice-over: what the skill does, how it wo
 
 https://github.com/user-attachments/assets/c3e7f960-4e61-45ed-8e09-93b94480138e
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Never relearn how to test your project](../../blog/testing-runbook-creator.md).
+
 ## Tech Stack
 
 | Category | Technology |
