@@ -10,6 +10,10 @@ A 2 minute 10 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/7523adc8-f11a-41d7-910f-f68ed4cd6bd3
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Save your work in git with a clear message, every time](../../blog/commit-changes.md).
+
 ## Options
 
 | Type this | What you get |
