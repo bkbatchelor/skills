@@ -66,4 +66,6 @@ Splitting works on whole files. It cannot put parts of one file into different c
 ## Learn more
 
 - Skill folder: `git/commit-changes/`
+- Skills repo on GitHub: https://github.com/bkbatchelor/skills
+- This skill on GitHub: https://github.com/bkbatchelor/skills/tree/main/git/commit-changes
 - README section: `README.md`, "**commit-changes**" under Skill Details
