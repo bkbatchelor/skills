@@ -10,6 +10,10 @@ A 2 minute 9 second introduction with voice-over: what the skill does, how it wo
 
 https://github.com/user-attachments/assets/47c217a4-7330-49af-87b9-ed482ed1dcb3
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Check any web page without re-explaining your app](../../blog/page-testing-memory.md).
+
 ## Install
 
 Symlink this folder into your agent's skills folder. A symlink is a shortcut that makes the skill appear there without copying it. Run this in a terminal from the root of this repo:
