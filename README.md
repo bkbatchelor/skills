@@ -542,6 +542,7 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 - `--out DIR` may point at a folder with other files: re-ingest removes only the previous run's files, and a name clash stops with an error before any change
 - `--check` reports which external tools are installed and what each missing one costs; a missing poppler also prints a stderr warning during PDF ingest
 - After the merge, removes scratch page images and keeps `_ingested/` for reuse
+- Has a [blog post](blog/heavy-file-ingestion.md) that explains it in plain English
 
 #### media-transcription
 

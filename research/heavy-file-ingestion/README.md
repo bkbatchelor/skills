@@ -10,6 +10,10 @@ A 2 minute 18 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/89c35c09-ee2e-4c9b-813f-e17d32cc5f4c
 
+## Blog post
+
+[Turn large documents into small plain-text chunks before AI reads them](../../blog/heavy-file-ingestion.md) explains the skill in plain English with a walkthrough of a 60-page PDF report.
+
 ## When it runs
 
 - Any binary document: PDF, PPTX (PowerPoint), XLSX (Excel), DOCX (Word), older Office formats, and EPUB (an e-book format).
