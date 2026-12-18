@@ -4,9 +4,9 @@ Checks web pages in a real browser. It uses Chrome DevTools MCP, a connector tha
 
 ## Intro video
 
-A 2 minute 28 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 27 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/419fa2ca-00ae-46fc-9843-5275957d28e2
+https://github.com/user-attachments/assets/08b82d42-ac64-42d6-90d2-c718f7c50b37
 
 ## Install
 

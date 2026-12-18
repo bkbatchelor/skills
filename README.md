@@ -65,6 +65,8 @@ skills/
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
 │   ├── bug-fix.md                # Post about the bug-fix skill
+│   ├── bug-resolution.md         # Post about the bug-resolution skill
+│   ├── bug-triage.md             # Post about the bug-triage skill
 │   └── commit-changes.md         # Post about the commit-changes skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
@@ -406,7 +408,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | token-saver | 1.1.3 | Keeps the rest of a job cheap: local code before a model, bounded passage search, one accepted result to revise from, minimal tools, answers sized to the request | `SKILL.md`, `README.md`, `scripts/tokensaver.py` |
 | skill-audit | 1.4.7 | Read-only audit of one, several, all or agentic-library-installed skills plus harness config (settings, hooks, MCP servers, permissions, CLAUDE.md): loading per harness, validation, broken references, duplicates, repeated content, context cost, ranked fixes, all in one HTML report | `SKILL.md`, `README.md`, `assets/report-template.html`, `scripts/build-report.py`, `scripts/installed-targets.py`, `scripts/lib.sh`, `scripts/local-checks.py`, `scripts/tier-1-harness-check.sh`, `scripts/tier-1-validation-check.sh`, `scripts/tier-2-context-optimization-check.sh`, `scripts/tier-2-similarity-check.sh` |
 | testing-runbook-creator | 1.1.3 | Keeps a repo-local testing runbook (`docs/testing-runbook.md` by default): read before any testing, record discoveries as you go, fix the entry when reality differs; entries hold steps, safe vs destructive actions, seed, cleanup and exact verification commands | `SKILL.md`, `README.md` |
-| page-testing-memory | 1.1.3 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
+| page-testing-memory | 1.1.4 | Teaches the general web page QA process (states, forms, auth boundaries, breakpoints, screenshot evidence) and keeps every page-specific fact in the repo's testing runbook, partnering with testing-runbook-creator | `SKILL.md`, `README.md` |
 | browser-qa | 1.0.3 | Drives a real browser via Chrome DevTools MCP: breakpoint screenshots, Core Web Vitals traces against thresholds, console and network checks during a walkthrough; every finding needs evidence; fixed report format; findings feed the repo runbook | `SKILL.md`, `README.md` |
 | plain-english-docs | 1.0.6 | Writes human-facing documentation in plain English: one documentation mode per section, terms defined where they first appear, steps as commands, failure coverage, a growing agent-English ban list, and a self-check with a script for em dashes and ban-list hits | `SKILL.md`, `README.md`, `banned-words.md`, `scripts/check.py` |
 | visible-delegation | 2.0.5 | Delegates work to another agent session as a supervised Orca worker in a watchable terminal tab, then verifies it | `SKILL.md`, `README.md`, `references/delegate-addendum.md`, `references/supervision.md`, `scripts/lib.sh`, `scripts/launch.sh`, `scripts/status.sh`, `scripts/say.sh`, `scripts/cleanup.sh` |
@@ -486,6 +488,7 @@ Turns an implementation plan or task description into a bounded, self-contained 
 - Requires every definition-of-done item to be objectively checkable and mapped to a gate
 - Self-containment pass removes references to the originating conversation
 - Delivers the prompt as a single copyable markdown block without executing the task
+- Has a [blog post](blog/goal-prompt-generator.md) that explains it in plain English
 
 #### current-info-search
 
@@ -1071,6 +1074,7 @@ Delegates a bounded task to another coding-agent session (Claude Code or opencod
 - Supports Claude Code (default) and opencode delegates
 - No polling: Orca wakes the supervisor, with clear intervene-vs-wait rules and an approval policy for the user
 - Independently re-runs every verification gate before reporting results
+- Has a [blog post](blog/visible-delegation.md) that explains it in plain English
 - Closes only the terminal it created; refuses to close an unfinished task unless forced
 
 #### jira-archive
@@ -1143,6 +1147,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 - Findings labelled verified or assumed; every fix labelled *Proposed*
 - Uses a project's curated documents and docs graph only when they are up to date
 - Asks before overwriting reports that already exist
+- Has a [blog post](blog/bug-triage.md) that explains it in plain English
 
 **Usage:**
 ```bash
@@ -1202,6 +1207,7 @@ Works out how a resolved bug was actually fixed. It writes two reports per ticke
 - `verify`, or asking in plain words, re-runs only the regression tests, after you approve the exact commands
 - Re-runs update both reports with a revision line, keeping hand-added notes and ticks and flagging any the new evidence contradicts; triage reports are never edited
 - A ticket still in the open folder is analysed, and noted as such
+- Has a [blog post](blog/bug-resolution.md) that explains it in plain English
 
 **Usage:**
 ```bash

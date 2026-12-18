@@ -14,6 +14,10 @@ A 2 minute 26 second introduction with voice-over: how a run works, what you nee
 
 https://github.com/user-attachments/assets/eba5b8fe-0a2c-4a15-86fe-44949f6eb529
 
+## Blog post
+
+A plain-English explanation of the skill: [Know why a bug happens before anyone tries to fix it](../../blog/bug-triage.md).
+
 ## Before you start
 
 1. Save a copy of the ticket with `jira-archive`, into the open ticket folder your project uses. A manual ticket export also works.

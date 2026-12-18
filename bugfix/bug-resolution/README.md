@@ -16,6 +16,10 @@ A 2 minute 13 second introduction with voice-over: how the skill works, what you
 
 https://github.com/user-attachments/assets/c7fb08e3-59f4-43d8-959b-b99a9058caf2
 
+## Blog post
+
+A plain-English explanation of the skill: [Find out how a bug was really fixed, not just that it was closed](../../blog/bug-resolution.md).
+
 ## Before you start
 
 1. Save a copy of the ticket with `jira-archive`, into the ticket folder your project uses. A manual ticket export also works.
