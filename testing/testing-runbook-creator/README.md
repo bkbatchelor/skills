@@ -6,9 +6,9 @@ Whenever Claude tests, verifies, smoke-tests (runs a quick check that the basics
 
 ## Intro video
 
-A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 7 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/bda30a30-74ed-447f-8534-6a990eb68d03
+https://github.com/user-attachments/assets/c3e7f960-4e61-45ed-8e09-93b94480138e
 
 ## Tech Stack
 
