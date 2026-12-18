@@ -945,6 +945,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 - Applies reviewed SkillSpector waivers from `security-baselines/<skill>.yaml` during Tier 1 validation
 - Estimates context cost locally and ranks optimizations by severity
 - Builds `../skills-reports/audit-<date>.html` from a fixed template so every report has the same layout, screenshot-verified
+- Has a [blog post](blog/skill-audit.md) that explains it in plain English
 
 **Usage:**
 
