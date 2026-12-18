@@ -572,6 +572,7 @@ Turns a local audio or video file into a transcription package with one command.
 - Records OpenRouter's reported cost (about $0.004 per minute with Scribe v2); estimates it from token prices on the Gemini path
 - `--rerender --speakers 'S1=Name,…'` renames speakers in every file without another API call
 - Skips files it has already transcribed (matched by file hash and schema major version); `--rerender` reads packages from both providers
+- Walks through a recorded interview in [Turn a recording into a transcript and captions](blog/media-transcription.md)
 
 #### image-gateway
 
