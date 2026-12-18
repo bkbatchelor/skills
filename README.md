@@ -886,6 +886,7 @@ Renders dense or visual output (plans, reports, research explainers, review summ
 - Layout patterns for report, comparison table, timeline, diagram, dashboard, and walkthrough
 - `verify.sh` takes full-height screenshots at 1280 and 390 px in the default and a forced-dark theme, fails on console errors or any external URL, and the skill requires reading the screenshots before declaring the artifact done
 - Saves to `~/artifacts/<YYYY-MM-DD>-<slug>.html` (or `./artifacts/` for project-specific work) and always prints the path
+- Has a [blog post](blog/html-artifacts.md) that explains it in plain English
 
 **Usage:**
 ```bash

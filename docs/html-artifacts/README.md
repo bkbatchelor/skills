@@ -8,6 +8,10 @@ A 2 minute 8 second introduction with voice-over: what the skill does, how it wo
 
 https://github.com/user-attachments/assets/fa316381-3df7-4e23-afa7-fbf6c5fec09e
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Get a long answer as one web page you can keep and share](../../blog/html-artifacts.md).
+
 ## Triggers
 
 It makes the page when you ask for one of the outputs above. It offers one in a single line when an answer would run past about 40 lines or hold a table wider than 3 columns. It skips short answers, code edits, and requests for another file type. `SKILL.md` has the full list.
