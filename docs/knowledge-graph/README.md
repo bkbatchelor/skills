@@ -7,6 +7,10 @@ Runs a repeatable process that keeps two knowledge graphs for a repository (repo
 
 `kg` is a script that runs every routine step. It includes the workarounds that people used to do by hand. The skill handles the steps that need judgment. It always asks you before it spends tokens, the units of text that AI models read and write. You pay for them.
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Keep your repo's knowledge graphs up to date, safely](../../blog/knowledge-graph.md).
+
 ## Intro video
 
 A 2 minute 26 second introduction with voice-over: what the skill does, how it works and what you get.
