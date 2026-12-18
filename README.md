@@ -440,6 +440,7 @@ Commits all changes using a specific commit message template. Options limit the 
 - Asks before overriding a partial stage, or committing likely secrets or large files
 - Never pushes, amends or uses `--no-verify`
 - Has a [blog post](blog/commit-changes.md) that explains it in plain English
+- After a merge, removes nothing and deletes no branch, because it leaves no files, stashes or branches behind
 
 **Usage:**
 - `/commit-changes`: one commit with all changes
@@ -472,6 +473,7 @@ Generates professional README documentation with three fidelity levels. All diag
 - Verifies commands, paths and Mermaid blocks before writing; unverified items are dropped or marked `TODO: verify`
 - Draws only diagrams the codebase supports (ADVANCE level)
 - Has a [blog post](blog/generate-readme.md) that explains it in plain English
+- After the merge, removes scratch files such as diagram previews and keeps `README.md`
 
 #### goal-prompt-generator
 
@@ -490,6 +492,7 @@ Turns an implementation plan or task description into a bounded, self-contained 
 - Self-containment pass removes references to the originating conversation
 - Delivers the prompt as a single copyable markdown block without executing the task
 - Has a [blog post](blog/goal-prompt-generator.md) that explains it in plain English
+- After the merge, removes any scratch copy of the prompt and keeps files the user asked to save
 
 #### current-info-search
 
@@ -514,6 +517,7 @@ Looks up fast-changing facts (model releases, pricing, software versions, news, 
 - Resolves Google's grounding redirect links to the real source URLs
 - Gemini Notebook runs use a throwaway notebook that is deleted afterward, so existing notebooks are never touched
 - Answers must cite dates and primary sources, and search results win over training data
+- After the merge, removes scratch files and any throwaway notebook it created, never the user's own
 
 #### heavy-file-ingestion
 
@@ -537,6 +541,7 @@ Converts PDFs, Office documents, and large CSV/text files into chunked Markdown 
 - Skips re-ingesting a source whose SHA-256 is unchanged
 - `--out DIR` may point at a folder with other files: re-ingest removes only the previous run's files, and a name clash stops with an error before any change
 - `--check` reports which external tools are installed and what each missing one costs; a missing poppler also prints a stderr warning during PDF ingest
+- After the merge, removes scratch page images and keeps `_ingested/` for reuse
 
 #### media-transcription
 
@@ -572,6 +577,7 @@ Turns a local audio or video file into a transcription package with one command.
 - Records OpenRouter's reported cost (about $0.004 per minute with Scribe v2); estimates it from token prices on the Gemini path
 - `--rerender --speakers 'S1=Name,…'` renames speakers in every file without another API call
 - Skips files it has already transcribed (matched by file hash and schema major version); `--rerender` reads packages from both providers
+- After the merge, removes temporary extracted audio and keeps the transcript package
 
 #### image-gateway
 
@@ -598,6 +604,7 @@ Generates or edits images with one command, using saved defaults so routine requ
 - Retries 429/5xx errors with backoff, then falls back once to the cheaper model
 - Reports OpenRouter's actual cost (about $0.14 per 1K/2K Pro image; estimated from tokens on the Gemini path) and logs every run to `.image-gateway-log.jsonl`
 - `--dry-run` prints the request body without calling the API
+- After the merge, removes scratch previews and keeps the generated images and `config.env`
 
 **Usage:**
 ```bash
@@ -626,6 +633,7 @@ Writes one explanatory blog post for one agent skill, for readers who are not te
 - Never overwrites an existing post without asking (AFK writes `<skill-name>-v2.md`)
 - One post per skill; a list of skills is handled one after another
 - Optionally links the post from the skill's README and opens a pull request; merges only when asked
+- After the merge, removes the worktree and the merged branch here and on GitHub, and updates local `main`; keeps the post
 
 **Usage:**
 ```text
@@ -691,6 +699,7 @@ Converts Mermaid diagrams to SVG, PNG, or PDF, optionally in a modern Archify-in
 - PDF output by naming a `.pdf` path, plus a preview step for checking the result visually
 - Has a [blog post](blog/mermaid-to-image.md) that explains it in plain English
 - Never rewrites the source Markdown in place
+- After the merge, removes preview renders and temporary `.mmd` files and keeps the image files
 
 #### markdown-pdf
 
@@ -720,6 +729,7 @@ Converts Markdown files to PDF, HTML, PNG or JPEG, reproducing the features of t
 - Raw HTML is sanitized by default (`gfm`, `gfm-allow-style`, `none`)
 - Left out: convert on save, VS Code commands, PlantUML, `mermaidServer`, automatic Chromium download
 - Has a [blog post](blog/markdown-pdf.md) that explains it in plain English
+- After the merge, removes scratch files outside the output folder and keeps the converted files
 
 #### docs-curator
 
@@ -761,6 +771,7 @@ Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx
 - `apply` writes an offline `dashboard.html` beside `REPORT.md`: totals, items needing attention, removed files, a file count per reason with a total, and a searchable, sortable table of every file, 50 rows per page; latest run only
 - Thresholds are tuned on a synthetic corpus only; spot-check the first real run
 - The [blog post](blog/docs-curator.md) shows how the skill cleans up a staff handbook folder while keeping the originals intact
+- After the merge, removes scratch notes outside the output folder and keeps the output folder for later `update` runs
 
 **Usage:**
 ```bash
@@ -792,6 +803,7 @@ Maps source code with [codegraph](https://github.com/colbymchenry/codegraph), a 
 - Change check: exact links from `applies_to` front matter, fuzzy matches from document text, a read-only `graphify query` on the docs graph, and a plain text search of the repo's Markdown when the graph is missing or stale
 - Never builds or edits the docs graph; the two graphs are never merged
 - Has a [blog post](blog/code-graph.md) that explains it in plain English
+- After the merge, removes its scratch files, keeps the graphs, and runs `codegraph sync` before the next code question
 
 **Usage:**
 ```bash
@@ -835,6 +847,7 @@ Packages the docs-graph and code-graph process for a repository into one repeata
 - Repo symlinks written in `$HOME` form; codegraph telemetry kept off
 - Goal-scoped external curation: goals and questions in `needs.yaml`, a question is external-only only after the primary graphs fail it, then a user-approved file list (default cap 50 files) of a local clone is curated and graphed as partial coverage, with its own PHI globs, at most two widening rounds per question, and nothing written to the clone
 - Has a [blog post](blog/knowledge-graph.md) that explains it in plain English
+- After the merge, keeps snapshots, `~/curated/<repo>/` and both graphs, and offers to refresh them
 
 **Usage:**
 ```bash
@@ -865,6 +878,7 @@ Measures whether a knowledge graph, curated text or a change to the agent instru
 
 **Features:**
 - Has a [blog post](blog/kg-benchmark.md) that explains it in plain English
+- After the merge, removes temporary files outside the benchmark output and keeps results and graphs
 
 #### html-artifacts
 
@@ -889,6 +903,7 @@ Renders dense or visual output (plans, reports, research explainers, review summ
 - `verify.sh` takes full-height screenshots at 1280 and 390 px in the default and a forced-dark theme, fails on console errors or any external URL, and the skill requires reading the screenshots before declaring the artifact done
 - Saves to `~/artifacts/<YYYY-MM-DD>-<slug>.html` (or `./artifacts/` for project-specific work) and always prints the path
 - Has a [blog post](blog/html-artifacts.md) that explains it in plain English
+- After the merge, removes scratch files such as screenshots and keeps the HTML file
 
 **Usage:**
 ```bash
@@ -915,6 +930,7 @@ Token discipline for the rest of a job. It cannot erase the call it was loaded i
 - Reports usage numbers only when the harness provides them, otherwise `unavailable`
 - The skill picks the job slug and runs the script itself, so the user manages no state file or paths
 - Has a [blog post](blog/token-saver.md) that explains it in plain English
+- After the merge, deletes that job's accepted-result folder and keeps other jobs
 
 #### skill-audit
 
@@ -947,6 +963,7 @@ Audits skills and harness configuration and writes one HTML report. It is read-o
 - Estimates context cost locally and ranks optimizations by severity
 - Builds `../skills-reports/audit-<date>.html` from a fixed template so every report has the same layout, screenshot-verified
 - Has a [blog post](blog/skill-audit.md) that explains it in plain English
+- After the merge, removes scratch files and keeps the HTML report and the JSON and logs beside it
 
 **Usage:**
 
@@ -974,6 +991,7 @@ Makes testing knowledge persist in the repo. Triggers on any testing, verificati
 - Runbook location: an existing testing doc wins, else `docs/testing-runbook.md`, else `TESTING-RUNBOOK.md` at the repo root; created at the first discovery
 - Entry fields: Scope, Last verified (date and commit), Prerequisites / seed, Steps, Safe actions, Destructive actions, Verification (exact command plus expected output), Cleanup, Known defects, Gotchas
 - Never records secrets, never runs destructive steps without approval, never commits the runbook on its own
+- After the merge, runs the entry's Cleanup field for what it created and keeps the runbook
 
 **Usage:**
 ```bash
@@ -999,6 +1017,7 @@ Global process for QA of any web page or UI, with a hard split: the process live
 - Wanting to add a project detail to the skill is the signal it belongs in the repo runbook
 - Screenshots go to a temp or scratchpad directory and are not committed unless the runbook says so
 - Runs only against local or non-production environments; destructive actions need approval
+- After the merge, runs the runbook's Cleanup field for what it created and keeps the runbook entry
 
 **Usage:**
 ```bash
@@ -1025,6 +1044,7 @@ Tool layer for web page QA. Drives a real browser through Chrome DevTools MCP an
 - New-feature recipe: scripted walkthrough with console-error and failed-request checks
 - Read-only audits, no credentials typed or stored, tokens redacted; evidence saved to `.browser-qa/<date>-<slug>/` (globally gitignored)
 - Thresholds and breakpoints can be overridden in the repo runbook
+- After the merge, closes the pages it opened and stops dev servers it started, and keeps the evidence folder
 
 **Usage:**
 ```bash
@@ -1055,6 +1075,7 @@ Writes READMEs, setup guides, how-to steps, user-facing messages and chat explan
 - Every step that can fail says what failure looks like and what to do
 - Self-check before delivery: em dash count, undefined terms, doing versus why, weakest sentence read aloud
 - Has a [blog post](blog/plain-english-docs.md) that explains it in plain English
+- After the merge, removes scratch copies saved for `scripts/check.py` and keeps the documents
 
 **Usage:**
 ```bash
@@ -1089,6 +1110,7 @@ Delegates a bounded task to another coding-agent session (Claude Code or opencod
 - Independently re-runs every verification gate before reporting results
 - Has a [blog post](blog/visible-delegation.md) that explains it in plain English
 - Closes only the terminal it created; refuses to close an unfinished task unless forced
+- After the merge, closes the delegate, removes the worktree and branches it created (never forced) and updates local `main`
 
 #### jira-archive
 
@@ -1109,6 +1131,7 @@ Archives one or more Jira Cloud issues to `<KEY>/` folders. It reads Jira's REST
 - First run opens a headed browser for a manual sign-in (SSO/MFA); the login is kept in `~/.config/jira-archive/edge-profile`
 - `issue.md`, `comments.md`, `history.md`, raw `issue.json`, `validation.md` and `attachments/`
 - DOM text fallback only when the API returns 401 or 403, reported in `validation.md`
+- After the merge, closes a browser window it left open and keeps the `<KEY>/` folder and the saved login
 
 **Usage:**
 ```bash
@@ -1134,6 +1157,7 @@ Posts one comment to a Jira Cloud issue by key or URL, reusing the jira-archive 
 - `--expect` stops the post unless the issue title contains the given text
 - Clear "comment NOT posted" reporting; exit 12 flags a post whose read-back differs, so it is not posted twice
 - One comment per run; never edits or deletes comments
+- After the merge, removes the scratch comment file
 
 **Usage:**
 ```bash
@@ -1161,6 +1185,7 @@ Looks into one Jira bug before it is fixed. It traces the root cause, proposes a
 - Uses a project's curated documents and docs graph only when they are up to date
 - Asks before overwriting reports that already exist
 - Has a [blog post](blog/bug-triage.md) that explains it in plain English
+- After the merge, removes its scratchpad files and keeps the two reports; never touches branches
 
 **Usage:**
 ```bash
@@ -1192,6 +1217,7 @@ Fixes a bug that `bug-triage` has already looked into. It leaves the changes unc
 - A stop undoes everything that run changed
 - Commit script with each file named, and a draft Jira comment in the reply only
 - Has a [blog post](blog/bug-fix.md) that explains it in plain English
+- After the user says the fix is merged, removes its scratchpad state folder and keeps the reports, runbook and hand-off script; never touches branches
 
 **Usage:**
 ```bash
@@ -1221,6 +1247,7 @@ Works out how a resolved bug was actually fixed. It writes two reports per ticke
 - Re-runs update both reports with a revision line, keeping hand-added notes and ticks and flagging any the new evidence contradicts; triage reports are never edited
 - A ticket still in the open folder is analysed, and noted as such
 - Has a [blog post](blog/bug-resolution.md) that explains it in plain English
+- After the merge, removes its scratchpad files and keeps the two reports; never touches branches
 
 **Usage:**
 ```bash

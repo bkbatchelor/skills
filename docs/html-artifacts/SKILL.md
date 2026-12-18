@@ -102,3 +102,15 @@ Never say the artifact is finished until it has been rendered and checked:
 4. Only then run `xdg-open <file>` and report: the absolute path, a one or two sentence summary, and what the check covered.
 
 Screenshots go to a `.shots/` folder beside the file; delete them afterwards unless the user wants them.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch files made while checking the page, such as screenshots, outside the artifacts folder.
+- **Keep:** the HTML file in `~/artifacts/` or `./artifacts/`.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -129,3 +129,15 @@ Tell the user:
 - **Accessibility.** Mermaid writes `accTitle` and `accDescr` lines into the SVG's `<title>` and `<desc>`. If the SVG is going into docs and the source has neither, offer to add them.
 - **Version pinning.** The script pins mermaid-cli `12.0.0` so output is reproducible. To use a different version, set `MERMAID_CLI_VERSION=<version>`. The mmdc version on `PATH` takes precedence over the pinned one.
 - **Determinism.** Re-rendering unchanged source gives the same picture, but the generated SVG ids can still differ between runs. Don't treat an SVG diff as a sign that the diagram changed.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** preview renders written to a scratch location, and any temporary `.mmd` file the user did not ask to keep.
+- **Keep:** the SVG, PNG and PDF files, and any `.mmd` source the user asked to keep.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

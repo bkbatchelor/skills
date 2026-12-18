@@ -82,3 +82,15 @@ Raw HTML in the Markdown is sanitized by default (`sanitize=gfm`): `<script>`, `
 - Convert on save and the VS Code commands. This is a command line tool: re-run it, or wire it to a file watcher or git hook if the user wants that.
 - Automatic Chromium download. Install a browser instead.
 - PlantUML and the `mermaidServer` setting, because both mean fetching from or sending to a remote server.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch files this run made outside the output folder.
+- **Keep:** the converted files and the npm packages in the skill folder.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

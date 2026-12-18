@@ -116,3 +116,15 @@ A Markdown document's own front matter is kept, whole, under `source_front_matte
 - If `apply` says the source changed since analyze, run analyze again; do not edit the analysis files.
 - Stop and ask if: the embedding model will not load and the user has not chosen tfidf, or a requirement is ambiguous in a way that would change which documents reach staging.
 - Thresholds were tuned on a synthetic corpus only. After the first real run, suggest the user spot-check "Flagged but kept" and the superseded list.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch notes this run wrote outside the output folder.
+- **Keep:** the whole output folder (`staging/` and `.docs-curator/`), because later `update` runs read it.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone. If the merge changed the source documents, tell the user that `update` refreshes the output, and do not run it unasked.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -84,3 +84,15 @@ Keep it short. Use exactly these sections:
 ## Runbook integration
 
 Findings about **how to test the page** go to the repo's testing runbook per `testing-runbook-creator`, as you learn them: URL and start command, how to reach states, the emulation presets and thresholds used, a working INP interaction, selectors, tool quirks, and confirmed defects (symptom plus evidence path under Known defects). Page-specific facts never go into this skill (the leak test from `page-testing-memory` applies). Edit the runbook in the working tree, do not commit it. If the audited page has no local repo, put the proposed entry in the report instead of writing anywhere.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** the browser pages this run opened (never the user's own), and any dev server this run started.
+- **Keep:** the evidence in `.browser-qa/<YYYY-MM-DD>-<page-slug>/` and the runbook entries.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

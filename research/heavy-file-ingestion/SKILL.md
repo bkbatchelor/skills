@@ -80,3 +80,15 @@ Images and charts are extracted to `assets/` (PDFs) but never auto-captioned. Pa
 ## Verify
 
 After ingest: INDEX.md exists, every listed artifact exists, no artifact exceeds the size cap, and Warnings were reviewed. Tell the user the artifact directory.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** page images rendered for visual review in a scratch location.
+- **Keep:** `_ingested/<source-stem>/`, which later runs reuse when the `sha256` matches.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

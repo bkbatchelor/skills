@@ -105,3 +105,15 @@ Reading the output: the `[N]` markers inside a Gemini Notebook answer point at p
 2. **Search results win over training data.** When results contradict what you remember, go with the results. Don't hedge back toward memory, and don't "correct" a result because it doesn't match what you expect. Say what changed ("my training data says X, current sources say Y as of DATE"). If two search results disagree with each other, report both, prefer the primary source and the newer date, and say that they conflict.
 3. **Don't invent.** If no source confirms a detail, say you couldn't verify it. Don't fill a gap from memory and present it as current. A model name or version you don't recognize is not a reason to doubt it. Check it.
 4. **Say which tool answered.** Name Gemini or Gemini Notebook, and mention when a tool failed or was skipped. If the script errors with 401 or 402, tell the user the key or credits need fixing rather than answering from memory.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch files this run made, and a throwaway notebook it created and did not delete (never one the user made). Keep a notebook only if `--keep` was used.
+- **Keep:** `config.env` and the saved sign-in.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

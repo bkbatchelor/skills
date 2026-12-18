@@ -109,3 +109,15 @@ write: README.md
 | Mermaid block does not render | Syntax error or more than 15 nodes | Run `mmdc -i diagram.mmd -o /dev/null`, fix the error, split the diagram |
 | Old README was lost | It was untracked or uncommitted and no backup was made | Look for `README.{n}.md` in the project root; git cannot recover untracked files |
 | README lists ignored files | `.gitignore` was not applied | Rebuild the file list with `git ls-files --cached --others --exclude-standard` |
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch files made while checking the README, such as diagram previews.
+- **Keep:** `README.md`.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -151,7 +151,19 @@ When to clean up:
 - After a stop the user agreed to.
 - Before you end your own work, check `ls ~/.local/state/visible-delegation/` for `deleg-*` delegates you launched and still own. Close them, or explicitly hand them to the user. Never close terminals, tabs, or workspaces you didn't create.
 
-Also remove any worktree you created once its branch is merged or the user is done with it, after confirming it has no unsaved work they want (`orca worktree rm --worktree <selector>`).
+### Clean up after the merge
+
+Do this when the user says the delegate's work was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force (`--force`, `git branch -D`). Skip anything with uncommitted or unmerged work and say why.
+
+1. **Close the delegate.** Run `cleanup.sh deleg-<slug>` if it is still open. Never close a terminal, tab or workspace you did not create.
+2. **Remove the worktree.** Only one you created, with an empty `git status --porcelain`: `orca worktree rm --worktree <selector>`. Keep worktrees the user or Orca set up.
+3. **Delete the local branch.** Only a branch you created, and only with `git branch -d <branch>`. If it refuses, keep the branch.
+4. **Delete the remote branch.** Only if `git ls-remote --heads origin <branch>` shows it, and only if its commit is the one that was merged: `git push origin --delete <branch>`.
+5. **Update local main.** `git pull --ff-only` in a clean checkout that has it, or `git fetch origin main:main` when none does.
+
+Keep the run directory with `screen.txt` and `transcript.jsonl`. Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.
 
 ## opencode notes
 

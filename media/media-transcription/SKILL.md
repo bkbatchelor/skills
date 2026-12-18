@@ -120,3 +120,15 @@ The package is an input format other skills rely on: video editors cutting on wo
 - Don't edit `words.json`, `speakers.json` or `chapters.json` by hand. Hand edits are lost on `--rerender`, and they can break the links between words, turns and chapters. Change names with `--speakers`. Put derived artifacts (summaries, clip lists, notes) in your own files inside the package folder, with names like `<stem>.summary.md`.
 - If you're another skill and need a recording transcribed, run this script rather than writing your own speech-to-text code. Check for an existing `<stem>.transcript/manifest.json` first, since the script reuses it for free anyway.
 - If the format really must change, change it here: bump `SCHEMA_VERSION` in the script, update `references/format.md`, and say what changed. Don't fork the format in another skill.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** temporary audio that `ffmpeg` extracted outside the transcript package.
+- **Keep:** the `<stem>.transcript/` package.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -95,3 +95,15 @@ If you find yourself wanting to add a project detail to **this skill** (a route,
 - Document destructive actions in the runbook, but do not run one without the user's approval in this session.
 - Never write secrets or real user data into the runbook or a screenshot.
 - Edit the runbook in the working tree only; do not commit it unless asked.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** what the page's **Cleanup** field in the runbook lists for anything this run created, such as test data and started servers.
+- **Keep:** the runbook entry and the screenshots the report cites.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -75,6 +75,20 @@ Only if the user wanted a pull request:
 
 Merge only when the user asks.
 
+### 5. Clean up after the merge
+
+Run this after any merge you know about: you merged at the user's request, or the user merged on GitHub and told you. Do not ask for a separate confirmation. If the pull request is not merged, clean up nothing.
+
+Remove only what this run made and can name: no wildcards, no guesses, and if you cannot tell whether the run made something, keep it. Never force (`--force`, `git branch -D`). Skip anything with uncommitted or unmerged work and say why.
+
+1. **Confirm the merge.** `gh pr view <number> --json state,headRefName,headRefOid`. Go on only if `state` is `MERGED`; otherwise mark every other step skipped.
+2. **Remove the worktree.** Only a worktree this run created, with an empty `git status --porcelain`: `git worktree remove <path>`. Keep worktrees the user or Orca set up.
+3. **Delete the local branch.** Only if its tip is `headRefOid`. If the main checkout has it checked out and is clean, switch to the default branch first. Use `git branch -d <branch>` before step 4, without pruning first: after a squash merge, `-d` succeeds only while the remote-tracking branch still exists. If it refuses, keep the branch.
+4. **Delete the remote branch.** Check `git ls-remote --heads origin <branch>`. No output means it is already deleted. If its commit is `headRefOid`, run `git push origin --delete <branch>`; if not, keep it.
+5. **Update local main.** `git pull --ff-only` in the clean checkout that has the default branch, or `git fetch origin main:main` when none does.
+
+Also delete scratch files this run made, such as draft copies of the post. Keep `blog/<skill-name>.md`. After a merge, add a short **Cleanup** list of what you removed, kept and skipped below the rows. Put a step that should have run but was skipped or failed under **Warnings** (🟨, not 🟥). A step with nothing to do is not a warning.
+
 ## Result block
 
 End every run with this, every time, in the same order:
@@ -99,7 +113,7 @@ End every run with this, every time, in the same order:
 ---
 ```
 
-Pick 🟥 if the draft is not approved or the run stopped on an error, 🟨 if there are warnings, and 🟩 otherwise. Below the rows add, only when non-empty: **Warnings**, **Assumed answers**, **Made-up examples**.
+Pick 🟥 if the draft is not approved or the run stopped on an error, 🟨 if there are warnings, and 🟩 otherwise. Below the rows add, only when non-empty: **Warnings**, **Assumed answers**, **Made-up examples**, **Cleanup**.
 
 ## Rules
 
