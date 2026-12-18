@@ -757,6 +757,7 @@ Curates a large, read-only folder of documents (`.pptx .pdf .md .xlsx .txt .docx
 - `update` handles a corpus that changed after a finished run: it reports added, modified and removed files in `changes.json` and queues only the clusters containing a new or modified file
 - `apply` writes an offline `dashboard.html` beside `REPORT.md`: totals, items needing attention, removed files, a file count per reason with a total, and a searchable, sortable table of every file, 50 rows per page; latest run only
 - Thresholds are tuned on a synthetic corpus only; spot-check the first real run
+- The [blog post](blog/docs-curator.md) shows how the skill cleans up a staff handbook folder while keeping the originals intact
 
 **Usage:**
 ```bash
