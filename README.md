@@ -859,6 +859,9 @@ Measures whether a knowledge graph, curated text or a change to the agent instru
 **Requirements:**
 - Claude Code logged in and `uv` (Python 3.12 is fetched). Graph arms need built graphs and curated-text arms a docs-curator staging folder; build them with knowledge-graph first. It installs nothing
 
+**Features:**
+- Has a [blog post](blog/kg-benchmark.md) that explains it in plain English
+
 #### html-artifacts
 
 ---

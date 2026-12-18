@@ -10,6 +10,10 @@ A 2 minute 15 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/312b6ae4-0bc2-4236-8ea0-66be971c8efc
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Find out if a knowledge graph really helps your coding agent](../../blog/kg-benchmark.md).
+
 ## What it does
 
 - **Runs each question as a fresh agent session** in several setups, called arms. An arm is one combination of sources and instructions, such as "repo files only" or "curated text plus the code graph". Each session answers one question and ends, so no session sees another's work.
