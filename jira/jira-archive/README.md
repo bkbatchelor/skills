@@ -8,6 +8,8 @@ A 2 minute 18 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/6077fa47-7033-42db-8e73-c2c40f9d8ac1
 
+A longer plain-English write-up with a made-up worked example: [Save a Jira ticket to a folder on your computer, without an API token](../../blog/jira-archive.md).
+
 ## Install
 
 You need Node.js and Playwright. Run these in a terminal from the root of this repo. The first line creates a symlink, a shortcut that makes the skill appear in `~/.claude/skills/` without copying it. Skip the second line if Playwright is already installed.
