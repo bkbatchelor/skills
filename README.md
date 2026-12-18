@@ -64,6 +64,7 @@ skills/
 │   ├── bump-version.sh           # Version bump logic and manual bumps
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
+│   ├── bug-resolution.md         # Post about the bug-resolution skill
 │   └── commit-changes.md         # Post about the commit-changes skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
@@ -1200,6 +1201,7 @@ Works out how a resolved bug was actually fixed. It writes two reports per ticke
 - `verify`, or asking in plain words, re-runs only the regression tests, after you approve the exact commands
 - Re-runs update both reports with a revision line, keeping hand-added notes and ticks and flagging any the new evidence contradicts; triage reports are never edited
 - A ticket still in the open folder is analysed, and noted as such
+- Has a [blog post](blog/bug-resolution.md) that explains it in plain English
 
 **Usage:**
 ```bash
