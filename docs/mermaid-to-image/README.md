@@ -12,6 +12,8 @@ https://github.com/user-attachments/assets/9d325701-54a5-481c-a1cd-4110c20550de
 
 It starts when you ask to render, convert or export Mermaid diagrams as SVG. It can also make PNG or PDF copies, which are picture and document formats. It can make a modern look, like the one the `archify` skill uses. It also handles Mermaid blocks inside Markdown files. `SKILL.md` lists every trigger phrase and when to skip the skill.
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Turn diagram text into picture files that open anywhere](../../blog/mermaid-to-image.md).
+
 ## Install
 
 In Claude Code, type this in the chat:
