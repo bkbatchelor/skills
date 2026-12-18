@@ -471,6 +471,7 @@ Generates professional README documentation with three fidelity levels. All diag
 - Backs up the old README (`README.n.md`) only when git cannot recover it
 - Verifies commands, paths and Mermaid blocks before writing; unverified items are dropped or marked `TODO: verify`
 - Draws only diagrams the codebase supports (ADVANCE level)
+- Has a [blog post](blog/generate-readme.md) that explains it in plain English
 
 #### goal-prompt-generator
 

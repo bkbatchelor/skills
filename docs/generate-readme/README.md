@@ -8,6 +8,10 @@ A 2 minute 20 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/f60c7c5f-7050-4399-b007-4d2904aa9a4b
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Get a README that only says what is true about your project](../../blog/generate-readme.md).
+
 ## Fidelity levels
 
 Fidelity means how much detail the README includes. Pick one of three levels:
