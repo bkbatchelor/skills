@@ -8,6 +8,10 @@ A 2 minute introduction with voice-over: what the skill does, how it works and w
 
 https://github.com/user-attachments/assets/bcb710a4-9e87-4bf6-b244-58612f958bb2
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Map how your code connects and check changes against design rules](../../blog/code-graph.md).
+
 ## What it does
 
 - **Setup check:** confirms that codegraph is installed and that the repo has an index. It never installs codegraph. It runs `codegraph init`, which builds the index, only when you say yes.
