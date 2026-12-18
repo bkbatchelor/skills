@@ -636,6 +636,7 @@ Writes one explanatory blog post for one agent skill, for readers who are not te
 - One post per skill; a list of skills is handled one after another
 - Optionally links the post from the skill's README and opens a pull request; merges only when asked
 - After the merge, removes the worktree and the merged branch here and on GitHub, and updates local `main`; keeps the post
+- Has a [blog post](blog/skill-blog-post.md) that explains it in plain English
 
 **Usage:**
 ```text

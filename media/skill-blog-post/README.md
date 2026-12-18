@@ -2,6 +2,8 @@
 
 Writes one blog post about one agent skill. A skill is a set of instructions that a coding agent follows. The post is plain Markdown, written for readers who are not technical, and is saved in this repo as `blog/<skill-name>.md`.
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Turn any agent skill into a plain-English blog post](../../blog/skill-blog-post.md).
+
 ## Triggers
 
 It starts when you ask for a blog post or written explainer about a skill, or give it an issue that asks for one. It is not for videos (use `skill-intro-video`) or for posting to an outside blog. `SKILL.md` has the full rules.
