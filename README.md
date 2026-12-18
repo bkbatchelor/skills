@@ -689,6 +689,7 @@ Converts Mermaid diagrams to SVG, PNG, or PDF, optionally in a modern Archify-in
 - Theme, background, and Mermaid config options, with any other `mmdc` flag passed through
 - `--png` writes a PNG beside each SVG (`<stem>-N.png` for Markdown blocks), with `--scale N` (default 2) and `--size N`; PNGs are transparent unless `-b` is given
 - PDF output by naming a `.pdf` path, plus a preview step for checking the result visually
+- Has a [blog post](blog/mermaid-to-image.md) that explains it in plain English
 - Never rewrites the source Markdown in place
 
 #### markdown-pdf
