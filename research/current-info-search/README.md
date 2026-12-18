@@ -19,6 +19,8 @@ The skill also tells Claude to check any version, price or date that it is about
 
 It starts with questions about recent or fast-moving facts, such as releases, prices, versions and news. It also starts with words such as "latest" or "still true?". It starts when a fact from memory might be out of date. `SKILL.md` lists every trigger phrase and when to skip the skill.
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Look up fast-changing facts with live Google Search](../../blog/current-info-search.md).
+
 ## Install
 
 In Claude Code, type this in the chat:

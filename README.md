@@ -67,7 +67,8 @@ skills/
 │   ├── bug-fix.md                # Post about the bug-fix skill
 │   ├── bug-resolution.md         # Post about the bug-resolution skill
 │   ├── bug-triage.md             # Post about the bug-triage skill
-│   └── commit-changes.md         # Post about the commit-changes skill
+│   ├── commit-changes.md         # Post about the commit-changes skill
+│   └── current-info-search.md    # Post about the current-info-search skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
 │   └── commit-changes/           # Git commit skill
@@ -517,6 +518,7 @@ Looks up fast-changing facts (model releases, pricing, software versions, news, 
 - Resolves Google's grounding redirect links to the real source URLs
 - Gemini Notebook runs use a throwaway notebook that is deleted afterward, so existing notebooks are never touched
 - Answers must cite dates and primary sources, and search results win over training data
+- Has a [blog post](blog/current-info-search.md) that explains it in plain English
 - After the merge, removes scratch files and any throwaway notebook it created, never the user's own
 
 #### heavy-file-ingestion
