@@ -64,6 +64,7 @@ skills/
 │   ├── bump-version.sh           # Version bump logic and manual bumps
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
+│   ├── bug-fix.md                # Post about the bug-fix skill
 │   └── commit-changes.md         # Post about the commit-changes skill
 ├── security-baselines/       # Reviewed SkillSpector suppressions, one <skill>.yaml per skill
 ├── git/                      # Git workflow skills
@@ -1172,6 +1173,7 @@ Fixes a bug that `bug-triage` has already looked into. It leaves the changes unc
 - Parts waiting on a question are left alone; a later run does only those still open
 - A stop undoes everything that run changed
 - Commit script with each file named, and a draft Jira comment in the reply only
+- Has a [blog post](blog/bug-fix.md) that explains it in plain English
 
 **Usage:**
 ```bash

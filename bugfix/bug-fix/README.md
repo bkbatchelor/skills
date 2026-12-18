@@ -16,6 +16,10 @@ A 2 minute 12 second introduction with voice-over: how the skill works, what you
 
 https://github.com/user-attachments/assets/1d4e0659-b48e-4d47-a5e9-e53b905dc0ab
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Fix a triaged Jira bug with tests, reports and no surprises](../../blog/bug-fix.md).
+
 ## Before you start
 
 1. Run `bug-triage` for the ticket. The skill stops without its two reports.
