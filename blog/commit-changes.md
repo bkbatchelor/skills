@@ -30,7 +30,7 @@ It gets harder when one sitting changes two unrelated things. A login form and i
 
 It also has three modes. `--staged` commits only what you already staged. `--split` plans several commits and makes them after you approve the plan. You can combine the two.
 
-## A worked example
+## An example
 
 This example is made up, to show how a run goes. Say you changed a login page and added tests for it. You type:
 
