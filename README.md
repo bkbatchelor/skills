@@ -392,7 +392,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | current-info-search | 1.1.4 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and Gemini Notebook web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.6 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.5 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
-| skill-blog-post | 1.1.0 | Writes one plain-English blog post for one skill from a fixed template, saved as `blog/<skill-name>.md`, with approval of the draft (or unattended in AFK mode), and can link it from the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/post.md` |
+| skill-blog-post | 1.2.0 | Writes one plain-English blog post for one skill from a fixed template, saved as `blog/<skill-name>.md`, with approval of the draft (or unattended in AFK mode), and can link it from the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/post.md` |
 | skill-intro-video | 1.3.0 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can add it to the skill's README in a pull request, cleaning up after the merge | `SKILL.md`, `README.md`, `references/template/` (with `logo.png`), `scripts/video.sh`, `tests/test_video.py` |
 | heavy-file-ingestion | 1.2.10 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py`, `tests/test_ingest.py` |
 | html-artifacts | 1.1.8 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
@@ -616,6 +616,7 @@ Writes one explanatory blog post for one agent skill, for readers who are not te
 
 **Features:**
 - Same headings in the same order for every post, with the skill's name in bold in the body text
+- Ends with GitHub links to the skills repo and the skill's folder, built from the `origin` remote
 - Every fact taken from the skill's own files; examples labeled when made up
 - Never overwrites an existing post without asking (AFK writes `<skill-name>-v2.md`)
 - One post per skill; a list of skills is handled one after another

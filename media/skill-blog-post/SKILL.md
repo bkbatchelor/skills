@@ -3,7 +3,7 @@ name: skill-blog-post
 description: >-
   Use when the user asks for a blog post, blog entry or written explainer about an agent skill, or an issue asks for one. Writes one plain-English Markdown post per skill to blog/<skill-name>.md from a fixed template, with approval of the draft (AFK mode runs unattended), and can open a pull request that links it from the skill's README. Not for videos (use skill-intro-video) or for publishing to an outside blog.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: Brian Batchelor
   tags: [blog, documentation, skills, writing]
 ---
@@ -58,9 +58,10 @@ Copy `references/template/post.md` to `blog/<skill-name>.md`. Keep every heading
 - Plain words. Define each term on first use. Short sentences. No filler.
 - About 600 to 900 words.
 - Every fact comes from a file you read. Name no feature, option or limit you did not see.
+- End the post with GitHub links to the skills repo and to the skill's folder in it. Build them from `git remote get-url origin` (turn an SSH address into `https://github.com/<owner>/<repo>`, without `.git`) and the default branch. If the remote is not on GitHub or there is none, leave the links out and say so in the result block.
 - Never show real secrets, names or private data in an example.
 
-Then check the draft: the headings match the template exactly, no `<` placeholder or comment is left, the skill's name is bold in the body text, and every command in the post exists in the skill. Report anything you could not check.
+Then check the draft: the headings match the template exactly, no `<` placeholder or comment is left, the GitHub links point at the skills repo and the skill's folder, the skill's name is bold in the body text, and every command in the post exists in the skill. Report anything you could not check.
 
 **Gate: show the full draft and wait for approval.** Fix what the user asks and show it again.
 
