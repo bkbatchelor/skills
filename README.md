@@ -487,6 +487,7 @@ Turns an implementation plan or task description into a bounded, self-contained 
 - Requires every definition-of-done item to be objectively checkable and mapped to a gate
 - Self-containment pass removes references to the originating conversation
 - Delivers the prompt as a single copyable markdown block without executing the task
+- Has a [blog post](blog/goal-prompt-generator.md) that explains it in plain English
 
 #### current-info-search
 
