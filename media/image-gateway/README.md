@@ -14,6 +14,8 @@ https://github.com/user-attachments/assets/60e08414-cce2-45d0-aeb6-3846ba3a1d43
 
 It starts when you ask to generate, draw, make or edit an image, icon, logo, banner or artwork. It also starts when another skill needs a raster image. A raster image is a picture made of pixels, such as a PNG or JPEG file. `SKILL.md` lists every trigger phrase and when to skip the skill.
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Create and edit images with one command and saved defaults](../../blog/image-gateway.md).
+
 ## Install
 
 In Claude Code, type this in the chat:

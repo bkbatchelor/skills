@@ -606,6 +606,7 @@ Generates or edits images with one command, using saved defaults so routine requ
 - Reports OpenRouter's actual cost (about $0.14 per 1K/2K Pro image; estimated from tokens on the Gemini path) and logs every run to `.image-gateway-log.jsonl`
 - `--dry-run` prints the request body without calling the API
 - After the merge, removes scratch previews and keeps the generated images and `config.env`
+- Has a [blog post](blog/image-gateway.md) that explains it in plain English
 
 **Usage:**
 ```bash
