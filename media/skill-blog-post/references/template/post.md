@@ -29,7 +29,7 @@ HOW TO USE THIS TEMPLATE
 
 <Say what the skill does in plain words. Name the skill here for the first time. List what it makes or changes, in three to five bullets.>
 
-## A worked example
+## An example
 
 <Walk through one real run from start to finish. Show what the user types, what the skill does, and what the user gets back. Use a short code block for the command or prompt.>
 
