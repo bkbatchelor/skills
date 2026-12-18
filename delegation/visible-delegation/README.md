@@ -10,6 +10,10 @@ A 2 minute 20 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/eb52f0bf-f41a-4635-92d8-a0d6e8853dc8
 
+## Blog post
+
+Read the [blog post](../../blog/visible-delegation.md) for a plain-English explanation of the skill.
+
 ## How it works
 
 1. **Prepare:** write a goal prompt, with `goal-prompt-generator` if it is installed.
