@@ -64,6 +64,7 @@ skills/
 │   ├── bump-version.sh           # Version bump logic and manual bumps
 │   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
+│   ├── browser-qa.md             # Post about the browser-qa skill
 │   ├── bug-fix.md                # Post about the bug-fix skill
 │   ├── bug-resolution.md         # Post about the bug-resolution skill
 │   ├── bug-triage.md             # Post about the bug-triage skill
@@ -1050,6 +1051,7 @@ Tool layer for web page QA. Drives a real browser through Chrome DevTools MCP an
 - Read-only audits, no credentials typed or stored, tokens redacted; evidence saved to `.browser-qa/<date>-<slug>/` (globally gitignored)
 - Thresholds and breakpoints can be overridden in the repo runbook
 - After the merge, closes the pages it opened and stops dev servers it started, and keeps the evidence folder
+- Has a [blog post](blog/browser-qa.md) that explains it in plain English
 
 **Usage:**
 ```bash

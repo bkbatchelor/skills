@@ -2,6 +2,8 @@
 
 Checks web pages in a real browser. It uses Chrome DevTools MCP, a connector that lets Claude control Chrome. MCP (Model Context Protocol) is a standard way for tools to plug into Claude. Every finding needs evidence, such as a screenshot or a trace. A trace is a recording of how the page loads and responds.
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Test web pages in a real browser and back every result with proof](../../blog/browser-qa.md).
+
 ## Intro video
 
 A 2 minute 27 second introduction with voice-over: what the skill does, how it works and what you get.
