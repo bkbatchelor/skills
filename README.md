@@ -180,6 +180,12 @@ skills/
 │   │   │   └── api.md
 │   │   └── scripts/              # Helper scripts
 │   │       └── generate.sh
+│   ├── skill-blog-post/          # Skill blog post skill
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install, requirements, usage
+│   │   └── references/           # Reference materials
+│   │       └── template/         # Blog post template
+│   │           └── post.md           # Fixed headings and writer notes
 │   ├── skill-intro-video/        # Skill introduction video skill
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, requirements, usage
@@ -384,6 +390,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | current-info-search | 1.1.4 | Answers questions about fast-changing facts from live Google Search (Gemini grounding, through OpenRouter or the Gemini API) and Gemini Notebook web research, with dated, primary-source citations | `SKILL.md`, `README.md`, `config.env`, `scripts/search.py` |
 | media-transcription | 1.1.6 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.5 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
+| skill-blog-post | 1.0.0 | Writes one plain-English blog post for one skill from a fixed template, saved as `blog/<skill-name>.md`, with approval of the draft (or unattended in AFK mode), and can link it from the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/post.md` |
 | skill-intro-video | 1.3.0 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can add it to the skill's README in a pull request, cleaning up after the merge | `SKILL.md`, `README.md`, `references/template/` (with `logo.png`), `scripts/video.sh`, `tests/test_video.py` |
 | heavy-file-ingestion | 1.2.10 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py`, `tests/test_ingest.py` |
 | html-artifacts | 1.1.8 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
@@ -588,6 +595,32 @@ Generates or edits images with one command, using saved defaults so routine requ
 ```bash
 media/image-gateway/scripts/generate.sh -a 16:9 -o ./assets/hero.png "misty pine forest at sunrise, cinematic"
 media/image-gateway/scripts/generate.sh -i ./photo.jpg "remove the person on the left, keep everything else unchanged"
+```
+
+#### skill-blog-post
+
+---
+
+Writes one explanatory blog post for one agent skill, for readers who are not technical. The post is Markdown saved in this repo as `blog/<skill-name>.md`; nothing is published outside the repo. It reads the skill and its scripts, asks one round of questions, and waits for approval of the draft. AFK ("away from keyboard") mode, used only when asked for, skips the approval and never commits.
+
+**Key Components:**
+- `SKILL.md`: Trigger conditions, workflow, approval gate, result block and rules
+- `references/template/post.md`: The fixed post template (front matter, headings in order, writer notes)
+
+**Requirements:**
+- `git`; `gh` only to read an issue or open a pull request
+- The `plain-english-docs` skill, if available (otherwise the rules in `SKILL.md` apply)
+
+**Features:**
+- Same headings in the same order for every post
+- Every fact taken from the skill's own files; examples labeled when made up
+- Never overwrites an existing post without asking (AFK writes `<skill-name>-v2.md`)
+- One post per skill; a list of skills is handled one after another
+- Optionally links the post from the skill's README and opens a pull request; merges only when asked
+
+**Usage:**
+```text
+Write a blog post for the token-saver skill.
 ```
 
 #### skill-intro-video
