@@ -1073,6 +1073,7 @@ Delegates a bounded task to another coding-agent session (Claude Code or opencod
 - Supports Claude Code (default) and opencode delegates
 - No polling: Orca wakes the supervisor, with clear intervene-vs-wait rules and an approval policy for the user
 - Independently re-runs every verification gate before reporting results
+- Has a [blog post](blog/visible-delegation.md) that explains it in plain English
 - Closes only the terminal it created; refuses to close an unfinished task unless forced
 
 #### jira-archive
