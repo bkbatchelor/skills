@@ -48,3 +48,15 @@ Archives one Jira Cloud issue to `<KEY>/` using Playwright and the user's own br
 - No recursion into linked issues; the user can run the skill again on any key.
 - Worklogs and watchers are out of scope. Sprint appears as a custom field when present.
 - Falls back to DOM text scraping only on a 401/403 from the API, and says so in `validation.md`.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** a headed browser window this run left open.
+- **Keep:** the `<KEY>/` folder and the saved login profile `~/.config/jira-archive/edge-profile`.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

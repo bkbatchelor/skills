@@ -47,3 +47,15 @@ If a question mixes code and documents, answer each half from its own graph and 
 - Never write to the docs graph, `graphify-out/`, or the user's documents. The cross-graph step only reads.
 - Never claim a conflict from a text match alone; read both sides first.
 - Answer only code questions from the code graph. For what a document says, use `graphify` on the docs graph.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch files you wrote while checking a change against the docs.
+- **Keep:** the codegraph index and the docs graph.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone. After a merge the index is behind the code: run `codegraph sync <repo>` before the next code question.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

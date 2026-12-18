@@ -296,3 +296,15 @@ Report the error and what is left. If the second command shows anything, name th
 ## Repository Hooks
 
 Some repositories enable git hooks that amend extra changes into the commit, such as this repository's `post-commit` hook, which sets a skill's `metadata.version`. Those changes are made by the hook, not by this skill, and are expected. Do not undo them or treat them as staging.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** nothing. The skill leaves no files, branches or stashes. The snapshot from `git write-tree` is an unreferenced object that git removes on its own.
+- **Keep:** the commits.
+- **Branches and worktrees:** The skill never pushes and never deletes, so it removes no local branch, remote branch or worktree after a merge.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -182,3 +182,15 @@ Do not offer to commit.
 | graphify or its graph | The table in `references/document-questions.md` |
 | `plain-english-docs` | Follow the QA template's plain-language rules |
 | `testing-runbook-creator` or a runbook | Use the profile's commands; create no runbook without that skill |
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** the state folder `<scratchpad>/<KEY>/state-<time>/` and any other scratchpad file of this run. Delete the state folder only now: until the merge, `edits.py undo` needs it.
+- **Keep:** both triage reports, the testing runbook, the commit hand-off script, and every file the fix changed.
+- **Branches and worktrees:** The Hard rules forbid creating, checking out or deleting branches, so never touch one. Leave the follow-up "Update both reports after merge and deploy" to its owner.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

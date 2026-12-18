@@ -78,3 +78,15 @@ Later arms added to an existing benchmark should be run interleaved with at leas
 - `references/questions.md`: how to write questions and keys.
 - `references/audit-prompt.md`: the prompt for the independent false-claim audit.
 - `references/lessons.md`: isolation and measurement mistakes found in real runs, and their fixes.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** temporary files this run made outside the benchmark's own output folder.
+- **Keep:** the benchmark output and results, and the graphs and curated folders it measured (they belong to `knowledge-graph` and `docs-curator`).
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

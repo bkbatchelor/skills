@@ -151,3 +151,15 @@ The real prompt also fills in Background, Repo Constraints and Completion Report
 | The prompt says "the bug" or "as discussed" | It leans on this conversation | Replace each reference with its actual content in the self-containment pass |
 | The plan is too vague to verify | Open design decisions remain | Ask the user the one or two questions that settle them before drafting |
 | The draft reads like three projects | Scope is too wide | Split into separate prompts and state their order |
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** any scratch copy of the prompt you saved while drafting it.
+- **Keep:** any prompt file the user asked you to save, and the plan file or issue it came from.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone. If the prompt was handed to a delegate, closing that delegate is the job of `visible-delegation`.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

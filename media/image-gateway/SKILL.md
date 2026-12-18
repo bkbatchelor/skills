@@ -131,3 +131,15 @@ out=$(~/Projects/skills/media/image-gateway/scripts/generate.sh -a 16:9 -o ./sli
 ```
 
 If the script exits non-zero, show its stderr message to the user and continue without the image, rather than falling back to some other image API.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** scratch previews, and generated images only if the user said to discard them.
+- **Keep:** the images in `~/Pictures/ai-generated` (or the `-o` folder) and `config.env`.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

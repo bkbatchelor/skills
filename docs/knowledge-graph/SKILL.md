@@ -116,3 +116,15 @@ A `related_repos` entry names another repo whose graph is read-only from here. Q
 - Never edit `overrides.yaml` by hand; it is regenerated. Hand decisions go in `overrides.manual.yaml`.
 - Never write to, fetch into, clone, link into or run `codegraph init` on an external repo. Never curate an external file that no `external-only` question asked for.
 - Never install tools or skills; `kg preflight` names what is missing.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** nothing. Snapshots are the way back (`kg restore`), so keep them.
+- **Keep:** `~/curated/<repo>/` with its own git repo, its snapshots, and both graphs.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone. After a merge the graphs are behind the repo. Offer to run the pipeline, and do not run it unasked.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.

@@ -74,3 +74,15 @@ Omit a field only when it truly has no content; write "none" for Prerequisites, 
 - **Do not commit.** Edit the runbook in the working tree only. In your final message, say the runbook changed and what you added or fixed. Branch and commit rules belong to the user's workflow.
 - **Verify before you write.** Record commands you actually ran and output you actually saw, never what you expect.
 - **Stay specific.** Exact commands, exact paths, exact expected output. "Run the tests" is not a recipe.
+
+## Clean up after the merge
+
+Do this when the user says the work this run fed into was merged, or when you merged it at their request. Do not ask again.
+
+Remove only what this run made and can name. No wildcards, no guesses: if you cannot tell whether this run made something, keep it. Never use force. Skip anything with unsaved or unmerged work and say why.
+
+- **Remove:** what the entry's **Cleanup** field lists for anything this run created, such as started services and test data.
+- **Keep:** the runbook and its entries.
+- **Branches and worktrees:** This skill creates no branch or worktree, so it deletes none. Leave the user's branches and worktrees alone.
+
+Finish with one short list of what you removed, kept and skipped. A step with nothing to do is not a warning.
