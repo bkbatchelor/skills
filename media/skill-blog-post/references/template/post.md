@@ -13,7 +13,7 @@ HOW TO USE THIS TEMPLATE
 - Delete these comments before saving the post.
 - Write for a non-technical reader, in plain English (see the plain-english-docs skill).
 - Write the skill's name in bold, like **<skill-name>**, every time it appears in the body text. Leave it plain in code spans, paths, commands and front matter.
-- Fill in the GitHub links from the repo's `origin` remote, as `https://github.com/<owner>/<repo>`. Never guess them.
+- Replace `<repo-url>` with the repo's GitHub address from its `origin` remote, without `.git`. Never guess it or copy it from another post.
 - Keep the post to about 600 to 900 words.
 - Every fact must come from the skill's SKILL.md or README.md. Do not invent features.
 -->
@@ -62,5 +62,6 @@ HOW TO USE THIS TEMPLATE
 ## Learn more
 
 - Skill folder: `<domain>/<skill-name>/`
-- On GitHub: [<owner>/<repo>](<repo URL>), the skills repo, and this skill's folder: [<domain>/<skill-name>](<repo URL>/tree/<default branch>/<domain>/<skill-name>)
+- Skills repo on GitHub: <repo-url>
+- This skill on GitHub: <repo-url>/tree/<default branch>/<domain>/<skill-name>
 - README section: `README.md`, "<skill-name>" under Skill Details
