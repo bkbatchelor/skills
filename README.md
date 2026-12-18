@@ -1053,6 +1053,7 @@ Writes READMEs, setup guides, how-to steps, user-facing messages and chat explan
 - Reasons stay out of steps; no em dashes; plain words; talking-down words stay out of instructions (the list is in `banned-words.md`)
 - Every step that can fail says what failure looks like and what to do
 - Self-check before delivery: em dash count, undefined terms, doing versus why, weakest sentence read aloud
+- Has a [blog post](blog/plain-english-docs.md) that explains it in plain English
 
 **Usage:**
 ```bash

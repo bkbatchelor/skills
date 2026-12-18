@@ -19,6 +19,10 @@ A 2 minute 19 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/ebabb31a-1711-40fe-8c8b-2fad4dfcc021
 
+## Blog post
+
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Write instructions that a beginner can follow](../../blog/plain-english-docs.md).
+
 ## Install
 
 Run this in a terminal from the root of this repository. It creates a symlink, a shortcut that makes the skill appear in `~/.claude/skills/` without copying it.
