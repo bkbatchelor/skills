@@ -6,9 +6,9 @@ Facts about one page never go in this skill. They go in the repo's testing runbo
 
 ## Intro video
 
-A 2 minute 19 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 9 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/b42d7f38-7e1c-4642-8a84-9b09e308bc9e
+https://github.com/user-attachments/assets/47c217a4-7330-49af-87b9-ed482ed1dcb3
 
 ## Install
 
