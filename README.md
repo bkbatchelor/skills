@@ -1025,6 +1025,7 @@ Global process for QA of any web page or UI, with a hard split: the process live
 - Wanting to add a project detail to the skill is the signal it belongs in the repo runbook
 - Screenshots go to a temp or scratchpad directory and are not committed unless the runbook says so
 - Runs only against local or non-production environments; destructive actions need approval
+- Has a [blog post](blog/page-testing-memory.md) that explains it in plain English
 - After the merge, runs the runbook's Cleanup field for what it created and keeps the runbook entry
 
 **Usage:**
