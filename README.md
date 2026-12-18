@@ -1133,6 +1133,7 @@ Archives one or more Jira Cloud issues to `<KEY>/` folders. It reads Jira's REST
 - First run opens a headed browser for a manual sign-in (SSO/MFA); the login is kept in `~/.config/jira-archive/edge-profile`
 - `issue.md`, `comments.md`, `history.md`, raw `issue.json`, `validation.md` and `attachments/`
 - DOM text fallback only when the API returns 401 or 403, reported in `validation.md`
+- Has a [blog post](blog/jira-archive.md) that explains it in plain English
 - After the merge, closes a browser window it left open and keeps the `<KEY>/` folder and the saved login
 
 **Usage:**
