@@ -832,6 +832,7 @@ Packages the docs-graph and code-graph process for a repository into one repeata
 - `graph-fixups.yaml` per repo: hand-reviewed links and duplicate-node merges re-applied after every graph run (`kg graph fixups`); self-loops always dropped
 - Repo symlinks written in `$HOME` form; codegraph telemetry kept off
 - Goal-scoped external curation: goals and questions in `needs.yaml`, a question is external-only only after the primary graphs fail it, then a user-approved file list (default cap 50 files) of a local clone is curated and graphed as partial coverage, with its own PHI globs, at most two widening rounds per question, and nothing written to the clone
+- Has a [blog post](blog/knowledge-graph.md) that explains it in plain English
 
 **Usage:**
 ```bash
