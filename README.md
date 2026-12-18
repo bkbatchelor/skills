@@ -1134,6 +1134,7 @@ Posts one comment to a Jira Cloud issue by key or URL, reusing the jira-archive 
 - `--expect` stops the post unless the issue title contains the given text
 - Clear "comment NOT posted" reporting; exit 12 flags a post whose read-back differs, so it is not posted twice
 - One comment per run; never edits or deletes comments
+- Has a [blog post](blog/jira-comment.md) that explains it in plain English
 
 **Usage:**
 ```bash
