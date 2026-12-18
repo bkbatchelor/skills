@@ -3,7 +3,7 @@ name: skill-blog-post
 description: >-
   Use when the user asks for a blog post, blog entry or written explainer about an agent skill, or an issue asks for one. Writes one plain-English Markdown post per skill to blog/<skill-name>.md from a fixed template, with approval of the draft (AFK mode runs unattended), and can open a pull request that links it from the skill's README. Not for videos (use skill-intro-video) or for publishing to an outside blog.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: Brian Batchelor
   tags: [blog, documentation, skills, writing]
 ---
@@ -54,12 +54,13 @@ Wait for the answers.
 
 Copy `references/template/post.md` to `blog/<skill-name>.md`. Keep every heading in its order and fill every placeholder. Delete the template comments.
 
+- Write the skill's name in bold (`**<skill-name>**`) every time it appears in the body text, so it stands out. Leave it plain inside code spans, paths, commands and front matter.
 - Plain words. Define each term on first use. Short sentences. No filler.
 - About 600 to 900 words.
 - Every fact comes from a file you read. Name no feature, option or limit you did not see.
 - Never show real secrets, names or private data in an example.
 
-Then check the draft: the headings match the template exactly, no `<` placeholder or comment is left, and every command in the post exists in the skill. Report anything you could not check.
+Then check the draft: the headings match the template exactly, no `<` placeholder or comment is left, the skill's name is bold in the body text, and every command in the post exists in the skill. Report anything you could not check.
 
 **Gate: show the full draft and wait for approval.** Fix what the user asks and show it again.
 

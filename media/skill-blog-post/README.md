@@ -31,7 +31,7 @@ No API key and no account are needed. Nothing is published outside the repo.
 ## What happens
 
 1. It reads the skill, its README section and its scripts, and asks you one round of questions.
-2. It copies `references/template/post.md` to `blog/<skill-name>.md` and writes the post. Every post has the same headings in the same order.
+2. It copies `references/template/post.md` to `blog/<skill-name>.md` and writes the post. Every post has the same headings in the same order, and the skill's name is in bold wherever it appears in the text.
 3. It checks the post against the template and the skill's files. You approve the draft.
 4. If you want, it links the post from the skill's README and opens a pull request. It merges only if you ask.
 
