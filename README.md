@@ -787,6 +787,7 @@ Maps source code with [codegraph](https://github.com/colbymchenry/codegraph), a 
 - Answers from `codegraph explore`, `node`, `context` and `query` before grep or Read, and runs `sync` first when the index is behind
 - Change check: exact links from `applies_to` front matter, fuzzy matches from document text, a read-only `graphify query` on the docs graph, and a plain text search of the repo's Markdown when the graph is missing or stale
 - Never builds or edits the docs graph; the two graphs are never merged
+- Has a [blog post](blog/code-graph.md) that explains it in plain English
 
 **Usage:**
 ```bash
