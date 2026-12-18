@@ -914,6 +914,7 @@ Token discipline for the rest of a job. It cannot erase the call it was loaded i
 - Never retries a token-limit or usage-limit failure; reduces the input instead
 - Reports usage numbers only when the harness provides them, otherwise `unavailable`
 - The skill picks the job slug and runs the script itself, so the user manages no state file or paths
+- Has a [blog post](blog/token-saver.md) that explains it in plain English
 
 #### skill-audit
 

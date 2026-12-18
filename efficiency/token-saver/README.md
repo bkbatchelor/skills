@@ -12,6 +12,8 @@ A 2 minute 12 second introduction with voice-over: how the skill saves tokens, w
 
 https://github.com/user-attachments/assets/12cf5e15-84e2-412b-804b-07f05c7e509e
 
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Keep a long AI job cheap by reading less and counting with code](../../blog/token-saver.md).
+
 ## Tech Stack
 
 | Category | Technology |
