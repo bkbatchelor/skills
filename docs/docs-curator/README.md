@@ -10,6 +10,10 @@ A 2 minute 20 second introduction with voice-over: what the skill does, how it w
 
 https://github.com/user-attachments/assets/41fc722f-7c15-4f33-9a33-988448213a1a
 
+## Blog post
+
+[Clean up a folder of documents without changing the originals](../../blog/docs-curator.md) follows a made-up staff handbook through the cleanup.
+
 ## Using the skill
 
 Ask Claude in plain language:
