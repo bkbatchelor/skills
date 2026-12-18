@@ -3,6 +3,8 @@
 A read-only audit of agent skills and harness configuration. It checks how each harness loads the skills you pick, validates them, finds duplicates and repeated content, estimates context cost, audits your Claude config files, and writes everything into one HTML report. It never edits a skill or a config file.
 
 The harness is the program that runs Claude and loads its skills.
+A longer plain-English write-up of what the skill does, with a made-up worked example: [Check your skills and Claude setup, and get one report of ranked fixes](../../blog/skill-audit.md).
+
 
 ## Intro video
 
