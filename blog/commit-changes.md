@@ -8,7 +8,7 @@ date: 2026-12-18
 
 # Save your work in git with a clear message, every time
 
-commit-changes is a skill for anyone who uses git. When you ask, it saves your changes as a commit and writes the commit message in a fixed format. A skill is a set of instructions that a coding agent follows. A commit is a saved change in git, the tool that tracks the history of your files.
+**commit-changes** is a skill for anyone who uses git. When you ask, it saves your changes as a commit and writes the commit message in a fixed format. A skill is a set of instructions that a coding agent follows. A commit is a saved change in git, the tool that tracks the history of your files.
 
 ## The problem
 
@@ -20,7 +20,7 @@ It gets harder when one sitting changes two unrelated things. A login form and i
 
 ## What the skill does
 
-commit-changes saves your work and writes the message for you. In a normal run it:
+**commit-changes** saves your work and writes the message for you. In a normal run it:
 
 - puts all your changes in one commit: modified, deleted and new files, except files listed in `.gitignore`
 - writes the message as `Type(Scope): Summary`, for example `fix(api): Resolve timeout on large requests`
@@ -66,4 +66,4 @@ Splitting works on whole files. It cannot put parts of one file into different c
 ## Learn more
 
 - Skill folder: `git/commit-changes/`
-- README section: `README.md`, "commit-changes" under Skill Details
+- README section: `README.md`, "**commit-changes**" under Skill Details
