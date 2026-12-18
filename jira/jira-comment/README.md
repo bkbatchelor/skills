@@ -2,6 +2,8 @@
 
 Adds one comment to a Jira Cloud issue. It checks the issue first, asks you to confirm the exact text, posts it, then reads the comment back to make sure Jira stored what was sent. It uses Playwright, a tool that controls a web browser from a script, and the same saved login as `jira-archive`. You do not need a Jira API token.
 
+A longer plain-English write-up with a made-up worked example: [Post a comment on a Jira ticket, with a check before and after](../../blog/jira-comment.md).
+
 ## Intro video
 
 A 2 minute 14 second introduction with voice-over: what the skill does, how it works and what you get.
