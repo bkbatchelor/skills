@@ -8,6 +8,10 @@ A 2 minute introduction with voice-over: what the skill does, how it works, what
 
 https://github.com/user-attachments/assets/55f657de-2f44-4ad0-b209-3739f33a2435
 
+## Blog post
+
+Read the [blog post](../../blog/goal-prompt-generator.md) for a plain-English explanation of the skill.
+
 ## What a goal prompt contains
 
 - **Objective:** what to build or change.
