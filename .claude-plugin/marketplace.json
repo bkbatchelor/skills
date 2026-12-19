@@ -1,0 +1,105 @@
+{
+  "name": "bkbatchelor-skills",
+  "owner": {
+    "name": "Brian Batchelor"
+  },
+  "metadata": {
+    "description": "Modular Claude Code plugins grouping all 31 skills from bkbatchelor/skills with zero duplicate ownership."
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "description": "Shared foundational skills for git commits, code graph navigation, heavy file ingestion, testing runbooks, and plain-English documentation.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./git/commit-changes",
+        "./docs/code-graph",
+        "./research/heavy-file-ingestion",
+        "./testing/testing-runbook-creator",
+        "./docs/plain-english-docs"
+      ]
+    },
+    {
+      "name": "bug-fixing",
+      "description": "End-to-end Jira bug-fixing workflow: archive tickets, triage root causes, implement fixes, write resolutions, and post Jira comments.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "dependencies": [
+        "core"
+      ],
+      "skills": [
+        "./workflows/bug-fixing",
+        "./jira/jira-archive",
+        "./jira/jira-comment",
+        "./bugfix/bug-triage",
+        "./bugfix/bug-fix",
+        "./bugfix/bug-resolution"
+      ]
+    },
+    {
+      "name": "context-management",
+      "description": "Context efficiency and knowledge-graph workflow: token discipline, skill auditing, document curation, graph building, and benchmarking.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "dependencies": [
+        "core"
+      ],
+      "skills": [
+        "./workflows/context-management",
+        "./efficiency/token-saver",
+        "./efficiency/skill-audit",
+        "./docs/docs-curator",
+        "./docs/knowledge-graph",
+        "./docs/kg-benchmark"
+      ]
+    },
+    {
+      "name": "dev-lifecycle",
+      "description": "Development lifecycle workflow: current-info research, goal prompt generation, visible delegation, web QA, and README generation.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "dependencies": [
+        "core"
+      ],
+      "skills": [
+        "./workflows/dev-lifecycle",
+        "./research/current-info-search",
+        "./delegation/goal-prompt-generator",
+        "./delegation/visible-delegation",
+        "./testing/page-testing-memory",
+        "./testing/browser-qa",
+        "./docs/generate-readme"
+      ]
+    },
+    {
+      "name": "docs-export",
+      "description": "Document and diagram export skills: self-contained HTML artifacts, Markdown-to-PDF conversion, and Mermaid diagram rendering.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./docs/html-artifacts",
+        "./docs/markdown-pdf",
+        "./docs/mermaid-to-image"
+      ]
+    },
+    {
+      "name": "media-content",
+      "description": "Media and content creation skills: image generation, audio/video transcription, skill blog posts, and skill intro videos.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./media/image-gateway",
+        "./media/media-transcription",
+        "./media/skill-blog-post",
+        "./media/skill-intro-video"
+      ]
+    }
+  ]
+}
