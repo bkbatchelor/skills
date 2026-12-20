@@ -92,10 +92,12 @@ Claude runs these commands itself. To run them by hand, change into the `efficie
 
 ```text
 token-saver/
-├── SKILL.md              # Skill definition: the rules Claude follows
-├── README.md             # This file
-└── scripts/
-    └── tokensaver.py     # Helper commands Claude runs itself
+├── SKILL.md                  # Skill definition: the rules the agent follows
+├── README.md                 # This file
+├── scripts/
+│   └── tokensaver.py         # Helper commands the agent runs itself
+└── tests/
+    └── test_tokensaver.py    # Unit tests for state resolution and helper commands
 ```
 
 ## Modules
@@ -130,7 +132,7 @@ Usage numbers show how many tokens a job used. They include fresh input (new tex
 
 The helpers are Python commands that use only the standard library. That is the part of Python that comes built in, so there is nothing extra to install.
 
-The accepted result for each job is stored at `~/.claude/state/token-saver/<job-slug>/accepted.md`, outside any repo. Saving a new result overwrites the old one, so no history builds up. A rejected result is never saved. To store results in a different folder, set `TOKEN_SAVER_STATE` to that folder.
+The accepted result for each job is stored at `${XDG_STATE_HOME:-~/.local/state}/token-saver/<job-slug>/accepted.md`, outside any repo. Saving a new result overwrites the old one, so no history builds up. A rejected result is never saved. To store results in a different folder, set `TOKEN_SAVER_STATE` to that folder. When `TOKEN_SAVER_STATE` is unset, `current` falls back to legacy `~/.claude/state/token-saver/<job-slug>/accepted.md` if present.
 
 **Key Components:**
 - `scripts/tokensaver.py`: `search`, `count`, `fields`, `dates`, `diff`, `accept`, `current`
@@ -145,8 +147,9 @@ The accepted result for each job is stored at `~/.claude/state/token-saver/<job-
    git checkout -b feat/<branch-name>
    ```
 3. Make your changes.
-4. Check that the helper still runs. This skill has no test suite, which means no automated tests:
+4. Run the unit tests and check that the helper runs:
    ```bash
+   python3 -m unittest discover -s efficiency/token-saver/tests -v
    python3 -I efficiency/token-saver/scripts/tokensaver.py --help
    ```
 5. Update the repo `README.md` if the skill's files or behavior changed. Then open a pull request.

@@ -24,7 +24,22 @@ from datetime import datetime
 from pathlib import Path
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "graphify-out", "dist", "build"}
-STATE_ROOT = Path(os.environ.get("TOKEN_SAVER_STATE", Path.home() / ".claude" / "state" / "token-saver"))
+def get_state_root() -> Path:
+    """Resolve the state root: TOKEN_SAVER_STATE > XDG_STATE_HOME > ~/.local/state."""
+    override = os.environ.get("TOKEN_SAVER_STATE", "").strip()
+    if override:
+        return Path(override).expanduser()
+    xdg = os.environ.get("XDG_STATE_HOME", "").strip()
+    base = Path(xdg).expanduser() if xdg else (Path.home() / ".local" / "state")
+    return base / "token-saver"
+
+
+def get_legacy_state_root() -> Path:
+    """Legacy state root used prior to XDG migration."""
+    return Path.home() / ".claude" / "state" / "token-saver"
+
+
+STATE_ROOT = get_state_root()
 
 
 def die(msg, code=2):
@@ -204,7 +219,7 @@ def slugify(s):
 
 def cmd_accept(a):
     src = sys.stdin.read() if a.file == "-" else Path(a.file).read_text()
-    d = STATE_ROOT / slugify(a.slug)
+    d = get_state_root() / slugify(a.slug)
     d.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d)
     with os.fdopen(fd, "w") as fh:
@@ -214,7 +229,12 @@ def cmd_accept(a):
 
 
 def cmd_current(a):
-    p = STATE_ROOT / slugify(a.slug) / "accepted.md"
+    slug = slugify(a.slug)
+    p = get_state_root() / slug / "accepted.md"
+    if not p.exists() and not os.environ.get("TOKEN_SAVER_STATE", "").strip():
+        legacy = get_legacy_state_root() / slug / "accepted.md"
+        if legacy.exists():
+            p = legacy
     if not p.exists():
         die(f"no accepted result for {a.slug!r}", 1)
     sys.stdout.write(p.read_text())
