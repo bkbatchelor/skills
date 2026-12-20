@@ -23,7 +23,19 @@ You need Git, which is a tool that tracks changes to files. Check that you have 
 
 2. Add the skills you want. Pick one of these:
 
-   - **Claude Code.** Link one skill into your skills folder:
+   - **Claude Code (plugin marketplace, recommended).** Register the marketplace defined in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and install the plugins you need (see [`workflows/README.md`](workflows/README.md) for the full 6-plugin map):
+     ```text
+     /plugin marketplace add bkbatchelor/skills
+     /plugin install core@bkbatchelor-skills
+     /plugin install bug-fixing@bkbatchelor-skills
+     /plugin install context-management@bkbatchelor-skills
+     /plugin install dev-lifecycle@bkbatchelor-skills
+     /plugin install docs-export@bkbatchelor-skills
+     /plugin install media-content@bkbatchelor-skills
+     ```
+     Workflow plugins (`bug-fixing`, `context-management`, `dev-lifecycle`) depend on `core`. After installing, invoke workflow skills with `/bug-fixing:bug-fixing`, `/context-management:context-management`, or `/dev-lifecycle:dev-lifecycle`.
+
+   - **Claude Code (manual symlink).** Link one skill into your skills folder:
      ```bash
      mkdir -p ~/.claude/skills
      ln -s "$PWD/docs/generate-readme" ~/.claude/skills/generate-readme
@@ -56,13 +68,16 @@ Each skill's own `README.md` lists anything else it needs, such as extra program
 skills/
 ├── LICENSE                   # MIT License
 ├── .gitignore                # Ignores bytecode caches, graphify-out, reports, agent skill installs
+├── .claude-plugin/           # Claude Code plugin marketplace manifest
+│   └── marketplace.json          # Maps all 31 skills across 6 plugins with zero duplicates
 ├── .githooks/                # Shared git hooks (enable per clone)
 │   ├── commit-msg            # Validates the message, records a pending bump
 │   └── post-commit           # Sets skill versions and amends them in
 ├── orca.yaml                 # Orca setup hook run in each new worktree
 ├── scripts/
 │   ├── bump-version.sh           # Version bump logic and manual bumps
-│   └── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
+│   ├── orca-issue-in-progress.py # Moves a worktree's GitHub issue to In progress
+│   └── validate-marketplace.py   # Validates .claude-plugin/marketplace.json against repo skills
 ├── blog/                     # Blog posts, one <skill-name>.md per skill (written by skill-blog-post)
 │   ├── browser-qa.md             # Post about the browser-qa skill
 │   ├── bug-fix.md                # Post about the bug-fix skill
@@ -332,24 +347,35 @@ skills/
 │       │   └── bug-resolution.md
 │       └── scripts/              # Helper scripts
 │           └── comment.mjs
-└── delegation/               # Agent delegation skills
-    ├── goal-prompt-generator/    # Goal prompt generation skill
-    │   ├── SKILL.md              # Skill definition
-    │   ├── README.md             # Install and usage
-    │   └── references/           # Reference materials
-    │       └── goal-prompt-template.md
-    └── visible-delegation/       # Visible agent delegation skill
-        ├── SKILL.md              # Skill definition
-        ├── README.md             # Install, requirements, usage
-        ├── references/           # Reference materials
-        │   ├── delegate-addendum.md
-        │   └── supervision.md
-        └── scripts/              # Helper scripts
-            ├── lib.sh
-            ├── launch.sh
-            ├── status.sh
-            ├── say.sh
-            └── cleanup.sh
+├── delegation/               # Agent delegation skills
+│   ├── goal-prompt-generator/    # Goal prompt generation skill
+│   │   ├── SKILL.md              # Skill definition
+│   │   ├── README.md             # Install and usage
+│   │   └── references/           # Reference materials
+│   │       └── goal-prompt-template.md
+│   └── visible-delegation/       # Visible agent delegation skill
+│       ├── SKILL.md              # Skill definition
+│       ├── README.md             # Install, requirements, usage
+│       ├── references/           # Reference materials
+│       │   ├── delegate-addendum.md
+│       │   └── supervision.md
+│       └── scripts/              # Helper scripts
+│           ├── lib.sh
+│           ├── launch.sh
+│           ├── status.sh
+│           ├── say.sh
+│           └── cleanup.sh
+└── workflows/                # End-to-end workflow orchestrator skills
+    ├── README.md                 # 6-plugin map, agent-agnostic design principles, and known gaps
+    ├── bug-fixing/               # Jira bug-fixing workflow orchestrator
+    │   ├── SKILL.md              # Skill definition: active and resolved tracks, human gates, smart resume
+    │   └── README.md             # Install, usage, and guardrails
+    ├── context-management/       # Context and knowledge-graph workflow orchestrator
+    │   ├── SKILL.md              # Skill definition: 3 tracks, smart resume, guardrails, fallbacks
+    │   └── README.md             # Install, usage, and track guide
+    └── dev-lifecycle/            # Software development lifecycle workflow orchestrator
+        ├── SKILL.md              # Skill definition: 7-phase SDLC, plan/review checkpoints, fallbacks
+        └── README.md             # Install, usage, and phase overview
 ```
 
 ---
@@ -419,6 +445,9 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | bug-triage | 1.0.2 | Analyses one archived Jira bug without changing code and writes a DEV bug report and a plain-language QA request, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/bug-report-template.md`, `references/qa-request-template.md` |
 | bug-fix | 1.0.1 | Implements the fix a triage report proposes, shows a regression test failing then passing, updates both reports and writes a commit hand-off script; never commits, and a stopped run undoes its own changes | `SKILL.md`, `README.md`, `scripts/edits.py`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md` |
 | bug-resolution | 1.0.1 | Reconstructs how one or more Jira bugs were fixed from the ticket and git history without changing code, labels every claim, and writes a DEV resolution report and a QA resolution request per ticket, with a draft Jira comment in the reply | `SKILL.md`, `README.md`, `references/rules.md`, `references/profile-format.md`, `references/profile-example.md`, `references/report-contract.md`, `references/document-questions.md`, `references/resolution-dev-template.md`, `references/resolution-qa-template.md`, `references/bug-resolution.md` |
+| bug-fixing | 1.0.0 | End-to-end orchestrator for the Jira bug-fixing pipeline: sequences `jira-archive`, `bug-triage`, `bug-fix`, `bug-resolution`, and optional `commit-changes` and `jira-comment` with mandatory human approval gates and smart resume | `SKILL.md`, `README.md` |
+| context-management | 1.0.0 | Routes context-management work across three tracks (repo knowledge indexing, in-session token discipline and heavy file ingestion, and read-only harness/skill audits) with smart resume and graceful fallbacks | `SKILL.md`, `README.md` |
+| dev-lifecycle | 1.0.0 | Guides a feature or multi-file development task through a 7-phase SDLC (research, plan checkpoint, implement with opt-in delegation, verify/QA, self-review, conditional docs, and user-triggered commit) with smart resume and graceful fallbacks | `SKILL.md`, `README.md` |
 
 ---
 
@@ -1265,6 +1294,87 @@ Works out how a resolved bug was actually fixed. It writes two reports per ticke
 **Usage:**
 ```bash
 ln -s "$PWD/bugfix/bug-resolution" ~/.claude/skills/bug-resolution
+```
+
+#### bug-fixing
+
+---
+
+Orchestrates the repository's Jira bug-fixing skills (`jira-archive`, `bug-triage`, `bug-fix`, `bug-resolution`, `commit-changes`, and `jira-comment`) into an end-to-end workflow for Jira issues (`[A-Za-z]+-\d+`). Rejects GitHub issues and ticketless bugs cleanly.
+
+**Key Components:**
+- `SKILL.md`: Active and resolved bug tracks, smart resume matrices, mid-workflow entry rules, mandatory human gates, hard guardrails, and graceful fallbacks
+- `README.md`: Install, usage, and workflow overview
+
+**Requirements:**
+- Jira ticket key(s) and the orchestrated skills in the `bug-fixing` plugin (`jira-archive`, `bug-triage`, `bug-fix`, `bug-resolution`, `jira-comment`)
+- Optional companion skills from `core`: `code-graph`, `heavy-file-ingestion`, `testing-runbook-creator`, `plain-english-docs`, `commit-changes`
+
+**Features:**
+- Two tracks: Active Bug Track (`jira-archive` -> `bug-triage` -> Human Gate 1 -> `bug-fix` -> Human Gate 2 -> Human Gate 3) and Resolved Bug Track (`jira-archive` -> `bug-resolution` -> Human Gate R1)
+- Smart resume detects existing archives, triage/fix/resolution reports, and commit hand-off scripts so completed stages are skipped
+- Mid-workflow entry never bypasses downstream human approval gates
+- Hard guardrails: never auto-commits, never touches git branches, never auto-posts to Jira, and never bypasses `bug-fix` offline or clean-undo stop rules
+- Graceful fallbacks when optional companion skills are not installed
+
+**Usage:**
+- Claude Code plugin: `/bug-fixing:bug-fixing PROJ-123`
+- Manual symlink:
+```bash
+ln -s "$PWD/workflows/bug-fixing" ~/.claude/skills/bug-fixing
+```
+
+#### context-management
+
+---
+
+Coordinates repository knowledge indexing, in-session token discipline, heavy document conversion, and read-only skill/harness audits across three tracks.
+
+**Key Components:**
+- `SKILL.md`: Track routing table, state detection checklist for smart resume, per-track execution guardrails, graceful fallbacks, and known limits
+- `README.md`: Install, usage, and track overview
+
+**Requirements:**
+- Orchestrated skills in the `context-management` plugin (`knowledge-graph`, `docs-curator`, `kg-benchmark`, `token-saver`, `skill-audit`) and `core` (`code-graph`, `heavy-file-ingestion`); degrades gracefully when companion skills are absent
+
+**Features:**
+- Track A (Repo Onboarding & Knowledge Indexing): chains `knowledge-graph`, `docs-curator`, `code-graph`, and optional `kg-benchmark`
+- Track B (In-Session Token Discipline & Heavy Inputs): converts binary or oversized files with `heavy-file-ingestion` before bounded search and revision with `token-saver`
+- Track C (Harness & Skill-Listing Context Audit): runs read-only `skill-audit` reports in `../skills-reports/`
+- Smart resume inspects `kg.yaml`, `.docs-curator/state.json`, `graphify-out/graph.json`, `.codegraph/`, `INDEX.md`, and `token-saver` state
+- Enforces every underlying guardrail (PHI hard stop, explicit consent before `codegraph init` or `graphify` runs, read-only audits)
+
+**Usage:**
+- Claude Code plugin: `/context-management:context-management`
+- Manual symlink:
+```bash
+ln -s "$PWD/workflows/context-management" ~/.claude/skills/context-management
+```
+
+#### dev-lifecycle
+
+---
+
+Guides a feature, enhancement, or multi-file development task through a portable 7-phase software development lifecycle (SDLC) without harness-specific dependencies.
+
+**Key Components:**
+- `SKILL.md`: 7-phase overview, smart resume rules, built-in plan and self-review checkpoints, hard guardrails, and graceful fallbacks
+- `README.md`: Install, usage, and phase guide
+
+**Requirements:**
+- Orchestrated skills in the `dev-lifecycle` plugin (`current-info-search`, `goal-prompt-generator`, `visible-delegation`, `page-testing-memory`, `browser-qa`, `generate-readme`) and `core` (`code-graph`, `heavy-file-ingestion`, `testing-runbook-creator`, `plain-english-docs`, `commit-changes`); degrades gracefully when companion skills are absent
+
+**Features:**
+- 7 phases: Research & Impact, Plan Checkpoint, Implement (with strictly opt-in delegation), Verify & QA, Self-Review Checkpoint, Conditional Documentation, and strictly user-triggered Commit
+- Built-in Phase 2 pause threshold: pauses for a written plan and sign-off on 3+ file changes, architectural/API/schema/dependency changes, or ambiguous requirements
+- Smart resume detects completed phases from repo state and conversation history while enforcing all downstream gates
+- Hard guardrails: never launches delegates unasked, never commits proactively, and skips browser QA on CLI/API/library changes with no rendered page
+
+**Usage:**
+- Claude Code plugin: `/dev-lifecycle:dev-lifecycle`
+- Manual symlink:
+```bash
+ln -s "$PWD/workflows/dev-lifecycle" ~/.claude/skills/dev-lifecycle
 ```
 
 ---
