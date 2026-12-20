@@ -4,7 +4,7 @@
 > 1. Replace every UPPERCASE word. Keep scene names and [#markers] in step with scenes.html.
 > 2. Check each claim against SKILL.md AND the scripts it runs (keys, models, services, data sent).
 > 3. Name each requirement, cost, and anything sent off the computer.
-> 4. Plain words for junior developers and managers. Explain each term the first time, and for acronyms say the definition first, then the acronym (for example, "away from keyboard, or AFK").
+> 4. Plain words for junior developers and managers. Explain each term the first time. On the first encounter of an acronym, say its full meaning first, then the acronym (for example, "away from keyboard, or AFK"); after the first encounter, use the acronym only.
 > 5. Aim for 300 to 370 words (about 2 to 2.5 minutes). Run `scripts/video.sh estimate <folder>` to check length.
 > 6. Use only made-up or public example data, and label made-up scenes with the MADE-UP EXAMPLE badge.
 > 7. Do not say "skill" twice: for a name like skill-audit, write "Meet the skill audit".
