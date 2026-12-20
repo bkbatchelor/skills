@@ -32,7 +32,7 @@ ln -s ~/Projects/skills/media/skill-intro-video ~/.claude/skills/skill-intro-vid
 
 - The `explainroo` plugin, which makes the voice and the video on your computer. No API key is needed.
 - Node.js, `ffmpeg`, ImageMagick and Chrome or Chromium. The first run downloads explainroo and its voice files.
-- The GitHub command line tool `gh`, only if you want it to read an issue or open a pull request.
+- The GitHub command line tool `gh`, only if you want it to read an issue, open or merge a pull request, or check that the pull request and issue closed.
 
 ## What happens
 
@@ -42,8 +42,8 @@ This is the normal run. For a run without approvals, see AFK mode below.
 2. It writes the script. You approve it.
 3. It renders the video. You watch and approve it.
 4. It makes a copy under 10 MB. You upload that to GitHub, because the agent cannot.
-5. If you want it published, it adds the link to the skill's README and opens a pull request. It merges only if you ask.
-6. After the pull request is merged (by the agent, or by you once you tell it), it cleans up without asking again. It deletes the merged branch here and on GitHub, removes any worktree (a second working copy of the repo) and temporary files it created, and updates your local `main`. It keeps the video folder, never forces a deletion, and shows a summary of what it removed, kept and skipped.
+5. If you want it published, it adds the link to the skill's README, runs the repo's checks, and commits locally on a feature branch. It pushes and opens a pull request only when you ask, and squash-merges only when you ask (or runs the whole sequence if you ask for it up front).
+6. After the pull request is merged (by the agent, or by you once you tell it), it cleans up without asking again. It checks that the pull request merged and any linked issue closed, deletes the merged remote branch on GitHub, removes only the worktree, local branch and temporary files this run created, and updates your local default branch when safe. It leaves user- or Orca-managed worktrees and local branches untouched, keeps the video folder, never forces a deletion, and shows a summary of what it removed, kept and skipped.
 
 ## AFK mode
 
