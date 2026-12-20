@@ -212,17 +212,16 @@ skills/
 │   │   ├── SKILL.md              # Skill definition
 │   │   ├── README.md             # Install, requirements, usage
 │   │   ├── references/           # Reference materials
-│   │   │   └── template/         # Video template
-│   │   │       ├── content/          # What the video says and shows
-│   │   │       │   └── intro-v1/         # First intro layout
-│   │   │       │       ├── script.md         # Narration outline
-│   │   │       │       └── scenes.js         # Scene drawings
-│   │   │       ├── theme/            # How the video looks
-│   │   │       │   └── default/          # Default theme
-│   │   │       │       ├── format.js         # Shared look and screenshot layout
-│   │   │       │       ├── skill-intro.json  # Colors and fonts
-│   │   │       │       └── logo.png          # Default round badge image
-│   │   │       └── video.json        # Voice, size and music settings
+│   │   │   └── template/         # Dark glassmorphic/neon video template
+│   │   │       ├── script.md         # Narration outline
+│   │   │       ├── scenes.html       # Starter HTML/CSS scenes and timeline engine
+│   │   │       ├── theme.css         # Shared dark glassmorphic/neon styles
+│   │   │       └── logo.png          # Transparent borderless neon closing logo
+│   │   ├── scripts/              # Video pipeline scripts
+│   │   │   ├── video.sh          # CLI wrapper and shared runtime bootstrap
+│   │   │   ├── build_audio.py    # Kokoro ONNX TTS, ambient bed, SRT/VTT captions
+│   │   │   └── render_video.py   # Playwright CDP 1080p renderer and contact sheet
+│   │   └── tests/                # Unit tests for scripts/video.sh
 │   │   ├── scripts/              # Helper scripts
 │   │   │   └── video.sh          # Create, render, contact sheet, smaller copy, logo badge
 │   │   └── tests/
@@ -426,7 +425,7 @@ Each skill's `SKILL.md` description and `## Triggers` section define when it act
 | media-transcription | 1.1.6 | Transcribes audio/video into a Markdown transcript, word timestamps, speakers, chapters, and captions through OpenRouter (ElevenLabs Scribe v2) or the Gemini API | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `references/format.md`, `scripts/transcribe.py` |
 | image-gateway | 1.1.5 | Generates or edits images with Nano Banana Pro through OpenRouter or Google's Gemini API using saved defaults | `SKILL.md`, `README.md`, `config.env`, `references/api.md`, `scripts/generate.sh` |
 | skill-blog-post | 1.2.0 | Writes one plain-English blog post for one skill from a fixed template, saved as `blog/<skill-name>.md`, with approval of the draft (or unattended in AFK mode), and can link it from the skill's README in a pull request | `SKILL.md`, `README.md`, `references/template/post.md` |
-| skill-intro-video | 1.4.0 | Makes a narrated introduction video for one skill with explainroo, with script and video approval (or unattended in AFK mode), and can commit locally, open a pull request, squash-merge, and clean up safely in worktrees | `SKILL.md`, `README.md`, `references/template/` (with `logo.png`), `scripts/video.sh`, `tests/test_video.py` |
+| skill-intro-video | 1.4.0 | Makes a narrated 1080p introduction video for one skill with Playwright, local Kokoro ONNX voice, and HTML/CSS scenes, with script and video approval (or unattended in AFK mode), and can commit locally, open a pull request, squash-merge, and clean up safely in worktrees | `SKILL.md`, `README.md`, `references/template/`, `scripts/video.sh`, `scripts/build_audio.py`, `scripts/render_video.py`, `tests/test_video.py` |
 | heavy-file-ingestion | 1.2.10 | Converts PDFs, Office files, and large CSV/text into chunked Markdown plus an INDEX.md before analysis | `SKILL.md`, `README.md`, `scripts/ingest.py`, `tests/test_ingest.py` |
 | html-artifacts | 1.1.8 | Renders dense or visual output as one offline HTML file in a house style, verified by headless screenshots | `SKILL.md`, `README.md`, `references/template.html`, `scripts/verify.sh` |
 | code-graph | 1.0.9 | Answers code questions with codegraph (never installs it; `codegraph init` only after approval) and checks a code change against the ADRs and design docs that constrain it, reading the docs graph read-only | `SKILL.md`, `README.md`, `scripts/check_env.sh`, `scripts/diff_links.sh` |
@@ -686,15 +685,14 @@ Makes a narrated introduction video of about 2 minutes for one agent skill, in a
 
 **Key Components:**
 - `SKILL.md`: Trigger conditions, workflow, approval gates and rules
-- `references/template/content/intro-v1/`: Narration outline and scene drawings
-- `references/template/theme/default/`: Shared look, color theme and the default `logo.png`
-- `references/template/video.json`: Voice, size and music settings
-- `scripts/video.sh`: Creates the video folder, renders and verifies, makes a frame contact sheet, a copy under 10 MB and the optional logo badge
+- `references/template/`: Narration outline (`script.md`), starter HTML/CSS scenes (`scenes.html`), shared dark glassmorphic/neon styles (`theme.css`), and transparent borderless closing logo (`logo.png`)
+- `scripts/video.sh`: Creates the video folder, estimates length, bootstraps the shared runtime cache, renders, makes a frame contact sheet, a copy under 10 MB, and the optional logo badge (with `flock /tmp/explainroo.lock`)
+- `scripts/build_audio.py`: Local Kokoro ONNX voice (`af_heart`), procedural ambient music bed, UI transition cues, timeline, and external SRT/VTT captions
+- `scripts/render_video.py`: Deterministic 1080p 30fps Playwright CDP renderer and labeled contact sheet generator
 - `tests/test_video.py`: Tests for the script
 
 **Requirements:**
-- The `explainroo` plugin (no API key)
-- Node.js, `ffmpeg`, `ffprobe`, ImageMagick, and Chrome or Chromium
+- Python 3.12+ (or `uv`), `ffmpeg`, `ffprobe`, `flock`, ImageMagick, and Chrome or Chromium (no API key; auto-installs a shared runtime cache under `~/.cache/skill-intro-video/`)
 - `gh`, only to read issues, open or merge pull requests, and verify merge and issue closure
 
 **Features:**

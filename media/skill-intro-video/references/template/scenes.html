@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>SKILL-NAME — Intro Video</title>
+<link rel="stylesheet" href="./theme.css" />
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg-canvas" width="1920" height="1080"></canvas>
+
+  <div id="top-bar">
+    <div class="brand-pill"><span class="brand-dot"></span>SKILL-NAME</div>
+    <div class="top-right">
+      <div class="madeup-badge" id="madeup-badge">&#9888; MADE-UP EXAMPLE</div>
+      <div class="chapter-dots" id="chapter-dots"></div>
+    </div>
+  </div>
+
+  <!-- SCENE: HOOK -->
+  <section class="scene" id="scene-hook">
+    <div class="hook-hero" id="hook-hero">
+      <div class="eyebrow">THE PROBLEM</div>
+      <h1 class="hook-title">QUESTION THE VIEWER ALREADY HAS?</h1>
+    </div>
+    <div class="hook-cols">
+      <div class="card hook-col" id="hook-c1"><h3>Pain point 1</h3><p>Replace with real problem detail.</p></div>
+      <div class="card hook-col" id="hook-c2"><h3>Pain point 2</h3><p>Replace with real problem detail.</p></div>
+      <div class="card hook-col" id="hook-c3"><h3>Pain point 3</h3><p>Replace with real problem detail.</p></div>
+    </div>
+  </section>
+
+  <!-- SCENE: INTRO -->
+  <section class="scene" id="scene-intro">
+    <div class="center-header" id="intro-head">
+      <div class="eyebrow">MEET THE SKILL</div>
+      <h2 class="title">SKILL-NAME</h2>
+      <p class="subtitle">A set of instructions your coding agent follows.</p>
+    </div>
+    <div class="intro-pipeline">
+      <div class="card folder-card" id="intro-in"><h3>Input</h3></div>
+      <div class="prism-center" id="intro-mid"><div class="prism-badge"><span class="mono">SKILL</span></div></div>
+      <div class="card folder-card" id="intro-out"><h3>Output</h3></div>
+    </div>
+    <div class="promise-banner" id="intro-promise"><strong>Safety promise.</strong> <span>Replace with what it never touches.</span></div>
+  </section>
+
+  <!-- SCENE: PHASES -->
+  <section class="scene" id="scene-phases">
+    <div class="center-header" id="phases-head">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2 class="title">Three phases</h2>
+    </div>
+    <div class="phases-grid">
+      <div class="card phase-card" id="ph-1"><div class="phase-num" style="color:var(--blue-lt);">PHASE 1</div><h3>Step 1</h3><p class="phase-desc">Replace.</p></div>
+      <div class="phase-arrow" id="ph-a1">&rarr;</div>
+      <div class="card phase-card" id="ph-2"><div class="phase-num" style="color:var(--purple-lt);">PHASE 2</div><h3>Step 2</h3><p class="phase-desc">Replace.</p></div>
+      <div class="phase-arrow" id="ph-a2">&rarr;</div>
+      <div class="card phase-card" id="ph-3"><div class="phase-num" style="color:var(--green-lt);">PHASE 3</div><h3>Step 3</h3><p class="phase-desc">Replace.</p></div>
+    </div>
+  </section>
+
+  <!-- SCENE: START -->
+  <section class="scene" id="scene-start">
+    <div class="center-header" id="start-head">
+      <div class="eyebrow">GETTING STARTED</div>
+      <h2 class="title">Just ask in plain language</h2>
+    </div>
+    <div class="terminal-win" id="start-term">
+      <div class="term-bar">
+        <span class="term-dot" style="background:#f43f5e;"></span>
+        <span class="term-dot" style="background:#f59e0b;"></span>
+        <span class="term-dot" style="background:#10b981;"></span>
+        <span class="term-label">coding-agent — prompt</span>
+      </div>
+      <div class="term-body">
+        <span class="term-prompt">&gt;</span>
+        <span id="typed-prompt">EXAMPLE REQUEST</span><span class="term-cursor" id="term-cursor"></span>
+      </div>
+    </div>
+    <div class="needs-grid">
+      <div class="card need-card" id="need-1"><h4>Requirement 1</h4><p>Replace.</p></div>
+      <div class="card need-card" id="need-2"><h4>Requirement 2</h4><p>Replace.</p></div>
+      <div class="card need-card" id="need-3"><h4>Requirement 3</h4><p>Replace.</p></div>
+    </div>
+    <div class="key-banner" id="start-key"><span>Keys, costs, and data sent off the computer.</span></div>
+  </section>
+
+  <!-- SCENE: RESULTS -->
+  <section class="scene" id="scene-results">
+    <div class="results-top" id="res-top">
+      <div><div class="eyebrow">OUTPUTS</div><h2 class="title">What you get</h2></div>
+    </div>
+    <div class="browser-frame">
+      <div class="card" style="padding:40px;width:1400px;text-align:center;">Replace with real screenshots or output preview.</div>
+    </div>
+  </section>
+
+  <!-- SCENE: AGENT -->
+  <section class="scene" id="scene-agent">
+    <div class="center-header" id="agent-head">
+      <div class="eyebrow">DOWNSTREAM WORK</div>
+      <h2 class="title">An AI agent can use the output too</h2>
+    </div>
+    <div class="agent-grid">
+      <div class="card code-card" id="agent-left"><h3>Structured output</h3><div class="code-block">Replace.</div></div>
+      <div class="card code-card" id="agent-right"><h3>Actionable next steps</h3><div class="code-block">Replace.</div></div>
+    </div>
+    <div class="agent-footer" id="agent-foot">You choose what happens next.</div>
+  </section>
+
+  <!-- SCENE: EXAMPLES -->
+  <section class="scene" id="scene-examples">
+    <div class="center-header" id="ex-head">
+      <div class="eyebrow">TWO MADE-UP EXAMPLES</div>
+      <h2 class="title">How it plays out</h2>
+    </div>
+    <div class="examples-grid">
+      <div class="card example-card" id="ex-1"><h3>Example 1</h3></div>
+      <div class="card example-card" id="ex-2"><h3>Example 2</h3></div>
+    </div>
+  </section>
+
+  <!-- SCENE: NOTFOR -->
+  <section class="scene" id="scene-notfor">
+    <div class="center-header" id="nf-head">
+      <div class="eyebrow">SCOPE BOUNDARIES</div>
+      <h2 class="title">What SKILL-NAME is not for</h2>
+    </div>
+    <div class="notfor-list">
+      <div class="card notfor-row" id="nf-1">
+        <div class="notfor-left"><div class="x-badge">&times;</div><div><h3>Out of scope</h3><p>Replace.</p></div></div>
+        <div class="phase-arrow" id="nf-a1">&rarr;</div>
+        <div class="notfor-right" id="nf-r1"><span>Use instead</span><span class="mono">other-tool</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE: SUMMARY -->
+  <section class="scene" id="scene-summary">
+    <div class="center-header" id="sum-head">
+      <div class="eyebrow">IN SHORT</div>
+      <h2 class="title">SKILL-NAME</h2>
+    </div>
+    <div class="summary-stack">
+      <div class="card summary-card" id="sum-1"><div><h3>First thing</h3><p>Replace.</p></div></div>
+      <div class="card summary-card" id="sum-2"><div><h3>Second thing</h3><p>Replace.</p></div></div>
+      <div class="card summary-card" id="sum-3"><div><h3>Safety promise</h3><p>Replace.</p></div></div>
+    </div>
+    <div class="repo-foot" id="sum-repo">REPO-URL</div>
+  </section>
+
+  <!-- SCENE: END -->
+  <section class="scene" id="scene-end">
+    <div class="end-emblem" id="end-emblem">
+      <img src="./assets/logo.png" alt="Neon terminal logo" />
+    </div>
+    <h1 class="end-wordmark" id="end-wordmark">SKILL-NAME</h1>
+    <p class="end-tagline" id="end-tag">One-sentence summary of what SKILL-NAME does.</p>
+    <div class="end-url" id="end-url">REPO-URL</div>
+  </section>
+
+  <div id="progress-track"><div id="progress-fill"></div></div>
+</div>
+
+<script>
+let TL = null;
+const MADEUP_SCENES = new Set(['results', 'examples', 'agent']);
+const FULL_PROMPT = 'EXAMPLE REQUEST';
+
+function clamp(v, lo = 0, hi = 1) { return Math.max(lo, Math.min(hi, v)); }
+function easeOutCubic(x) { const u = clamp(x); return 1 - Math.pow(1 - u, 3); }
+function easeOutBack(x) {
+  const u = clamp(x);
+  const c1 = 1.35, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+}
+
+function reveal(el, localT, at, dur = 0.52, dy = 26, scaleFrom = 0.98) {
+  if (!el) return;
+  const p = easeOutCubic((localT - at) / dur);
+  el.style.opacity = p.toFixed(4);
+  el.style.transform = `translate3d(0, ${((1 - p) * dy).toFixed(2)}px, 0) scale(${(scaleFrom + (1 - scaleFrom) * p).toFixed(4)})`;
+}
+
+const bgCanvas = document.getElementById('bg-canvas');
+const ctx = bgCanvas.getContext('2d');
+const SCENE_GLOWS = {
+  hook:     ['rgba(244,63,94,0.14)',  'rgba(139,92,246,0.15)'],
+  intro:    ['rgba(99,102,241,0.16)', 'rgba(16,185,129,0.14)'],
+  phases:   ['rgba(99,102,241,0.15)', 'rgba(139,92,246,0.16)'],
+  start:    ['rgba(6,182,212,0.14)',  'rgba(99,102,241,0.15)'],
+  results:  ['rgba(139,92,246,0.14)', 'rgba(245,158,11,0.10)'],
+  agent:    ['rgba(16,185,129,0.13)', 'rgba(139,92,246,0.14)'],
+  examples: ['rgba(99,102,241,0.14)', 'rgba(245,158,11,0.13)'],
+  notfor:   ['rgba(244,63,94,0.12)',  'rgba(99,102,241,0.14)'],
+  summary:  ['rgba(16,185,129,0.15)', 'rgba(139,92,246,0.16)'],
+  end:      ['rgba(139,92,246,0.22)', 'rgba(16,185,129,0.18)'],
+};
+
+function drawBackground(globalT, sceneName) {
+  ctx.clearRect(0, 0, 1920, 1080);
+  const [c1, c2] = SCENE_GLOWS[sceneName] || SCENE_GLOWS.hook;
+  const x1 = 420 + Math.sin(globalT * 0.25) * 140;
+  const y1 = 260 + Math.cos(globalT * 0.20) * 80;
+  const g1 = ctx.createRadialGradient(x1, y1, 40, x1, y1, 640);
+  g1.addColorStop(0, c1); g1.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, 1920, 1080);
+
+  const x2 = 1480 + Math.cos(globalT * 0.22) * 150;
+  const y2 = 760 + Math.sin(globalT * 0.18) * 90;
+  const g2 = ctx.createRadialGradient(x2, y2, 40, x2, y2, 680);
+  g2.addColorStop(0, c2); g2.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g2; ctx.fillRect(0, 0, 1920, 1080);
+
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+  const step = 48, driftX = (globalT * 4) % step;
+  for (let x = -step + driftX; x < 1920 + step; x += step) {
+    for (let y = 24; y < 1080; y += step) ctx.fillRect(x, y, 2, 2);
+  }
+}
+
+window.setTimeline = function(tl) {
+  TL = tl;
+  const dotsWrap = document.getElementById('chapter-dots');
+  dotsWrap.innerHTML = '';
+  tl.scenes.forEach((sc, i) => {
+    const d = document.createElement('span');
+    d.className = 'chapter-dot';
+    d.id = `cdot-${i}`;
+    dotsWrap.appendChild(d);
+  });
+};
+
+window.renderAt = function(globalT) {
+  if (!TL) return;
+  const total = TL.total_duration;
+  const t = clamp(globalT, 0, total);
+  document.getElementById('progress-fill').style.width = `${((t / total) * 100).toFixed(3)}%`;
+
+  let activeIdx = TL.scenes.length - 1;
+  for (let i = 0; i < TL.scenes.length; i++) {
+    if (t >= TL.scenes[i].start && t < TL.scenes[i].end) { activeIdx = i; break; }
+  }
+  const sc = TL.scenes[activeIdx];
+  const localT = Math.max(0, t - sc.start);
+  const remT = Math.max(0, sc.end - t);
+  const m = sc.markers || {};
+
+  document.getElementById('top-bar').style.opacity = sc.name === 'end' ? '0' : '1';
+  document.getElementById('madeup-badge').style.display = MADEUP_SCENES.has(sc.name) ? 'inline-flex' : 'none';
+
+  TL.scenes.forEach((s, i) => {
+    const d = document.getElementById(`cdot-${i}`);
+    if (d) d.className = 'chapter-dot' + (i === activeIdx ? ' active' : (i < activeIdx ? ' done' : ''));
+    const sec = document.getElementById(`scene-${s.name}`);
+    if (sec) sec.style.display = (i === activeIdx) ? 'flex' : 'none';
+  });
+
+  const activeEl = document.getElementById(`scene-${sc.name}`);
+  let sceneOpacity = 1.0;
+  if (sc.transition !== 'cut') {
+    const fadeIn = easeOutCubic(localT / 0.35);
+    const fadeOut = (sc.name === 'summary') ? easeOutCubic(remT / 0.55) : easeOutCubic(remT / 0.28);
+    sceneOpacity = Math.min(fadeIn, fadeOut);
+  } else {
+    sceneOpacity = easeOutCubic(remT / 0.6);
+  }
+  if (activeEl) activeEl.style.opacity = sceneOpacity.toFixed(4);
+  drawBackground(t, sc.name);
+
+  if (sc.name === 'hook') {
+    reveal(document.getElementById('hook-hero'), localT, 0.05);
+    const mp = m.problem ?? 2.6;
+    reveal(document.getElementById('hook-c1'), localT, mp);
+    reveal(document.getElementById('hook-c2'), localT, mp + 0.5);
+    reveal(document.getElementById('hook-c3'), localT, mp + 1.0);
+  } else if (sc.name === 'intro') {
+    reveal(document.getElementById('intro-head'), localT, 0.05);
+    const mw = m.what ?? 3.5, mp = m.promise ?? 8.5;
+    reveal(document.getElementById('intro-in'), localT, mw);
+    reveal(document.getElementById('intro-mid'), localT, mw + 0.4);
+    reveal(document.getElementById('intro-out'), localT, mw + 0.8);
+    reveal(document.getElementById('intro-promise'), localT, mp);
+  } else if (sc.name === 'phases') {
+    reveal(document.getElementById('phases-head'), localT, 0.05);
+    const m1 = m.one ?? 1.5, m2 = m.two ?? 5.5, m3 = m.three ?? 10.0;
+    reveal(document.getElementById('ph-1'), localT, m1);
+    reveal(document.getElementById('ph-a1'), localT, m2 - 0.15);
+    reveal(document.getElementById('ph-2'), localT, m2);
+    reveal(document.getElementById('ph-a2'), localT, m3 - 0.15);
+    reveal(document.getElementById('ph-3'), localT, m3);
+  } else if (sc.name === 'start') {
+    reveal(document.getElementById('start-head'), localT, 0.05);
+    reveal(document.getElementById('start-term'), localT, 0.2);
+    const typeP = clamp((localT - 0.7) / 2.0);
+    document.getElementById('typed-prompt').textContent = FULL_PROMPT.slice(0, Math.floor(typeP * FULL_PROMPT.length));
+    document.getElementById('term-cursor').style.opacity = (Math.floor(t * 2.2) % 2 === 0 || typeP < 1) ? '1' : '0.15';
+    const mn = m.needs ?? 4.0, mk = m.key ?? 9.5;
+    reveal(document.getElementById('need-1'), localT, mn);
+    reveal(document.getElementById('need-2'), localT, mn + 0.8);
+    reveal(document.getElementById('need-3'), localT, mn + 1.6);
+    reveal(document.getElementById('start-key'), localT, mk);
+  } else if (sc.name === 'results') {
+    reveal(document.getElementById('res-top'), localT, 0.05);
+  } else if (sc.name === 'agent') {
+    reveal(document.getElementById('agent-head'), localT, 0.05);
+    const ma = m.after ?? 2.8;
+    reveal(document.getElementById('agent-left'), localT, ma);
+    reveal(document.getElementById('agent-right'), localT, ma + 1.0);
+    reveal(document.getElementById('agent-foot'), localT, ma + 2.2);
+  } else if (sc.name === 'examples') {
+    reveal(document.getElementById('ex-head'), localT, 0.05);
+    reveal(document.getElementById('ex-1'), localT, 0.35);
+    reveal(document.getElementById('ex-2'), localT, m.two ?? 7.5);
+  } else if (sc.name === 'notfor') {
+    reveal(document.getElementById('nf-head'), localT, 0.05);
+    reveal(document.getElementById('nf-1'), localT, 0.35);
+    const mi = m.instead ?? 3.5;
+    reveal(document.getElementById('nf-a1'), localT, mi);
+    reveal(document.getElementById('nf-r1'), localT, mi + 0.15);
+  } else if (sc.name === 'summary') {
+    reveal(document.getElementById('sum-head'), localT, 0.05);
+    reveal(document.getElementById('sum-1'), localT, 0.35);
+    reveal(document.getElementById('sum-2'), localT, m.second ?? 2.4);
+    reveal(document.getElementById('sum-3'), localT, m.third ?? 4.5);
+    reveal(document.getElementById('sum-repo'), localT, (m.third ?? 4.5) + 0.5);
+  } else if (sc.name === 'end') {
+    const p1 = easeOutBack(localT / 0.65);
+    const emb = document.getElementById('end-emblem');
+    emb.style.opacity = clamp(localT / 0.45).toFixed(4);
+    emb.style.transform = `scale(${(0.84 + 0.16 * p1).toFixed(4)})`;
+    reveal(document.getElementById('end-wordmark'), localT, 0.2);
+    reveal(document.getElementById('end-tag'), localT, 0.45);
+    reveal(document.getElementById('end-url'), localT, 0.7);
+  }
+};
+</script>
+</body>
+</html>

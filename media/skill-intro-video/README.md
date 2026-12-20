@@ -30,8 +30,8 @@ ln -s ~/Projects/skills/media/skill-intro-video ~/.claude/skills/skill-intro-vid
 
 ## Requirements
 
-- The `explainroo` plugin, which makes the voice and the video on your computer. No API key is needed.
-- Node.js, `ffmpeg`, ImageMagick and Chrome or Chromium. The first run downloads explainroo and its voice files.
+- Python 3.12+ (or `uv`), `ffmpeg`, `ffprobe`, `flock`, ImageMagick (`magick`), and Chrome or Chromium. No API key is needed.
+- On the first render, `scripts/video.sh` creates one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) containing the Python packages (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice files (`af_heart`).
 - The GitHub command line tool `gh`, only if you want it to read an issue, open or merge a pull request, or check that the pull request and issue closed.
 
 ## What happens
@@ -81,19 +81,23 @@ The script behind the exact steps can also be run in a terminal, from the skill 
 | Command | What it does |
 |---------|--------------|
 | `scripts/video.sh new <skill-name> <host/owner/repo>` | Creates a new video folder from the template and prints its path |
-| `scripts/video.sh render <folder>` | Makes the voice, checks, renders and verifies |
-| `scripts/video.sh sheet <folder>` | Makes one picture with 12 sample frames |
-| `scripts/video.sh shrink <folder>` | Makes the copy under 10 MB |
+| `scripts/video.sh estimate <folder>` | Estimates word count and narration length from `script.md` |
+| `scripts/video.sh render <folder>` | Synthesizes local Kokoro narration + ambient music + SRT/VTT captions and renders the 1080p MP4 and contact sheet (serialized with `flock /tmp/explainroo.lock`) |
+| `scripts/video.sh sheet <folder>` | Makes one picture (`out/sheet.png`) with labeled scene frames |
+| `scripts/video.sh shrink <folder>` | Makes the copy under 10 MB (`out/intro-github.mp4`) |
 | `scripts/video.sh logo <folder> <image>` | Off unless you run it. Adds your image as a round badge, with a cyan ring, in the lower right. Writes `video-logo.mp4` and, if `shrink` was run, `intro-github-logo.mp4` (still under 10 MB). The plain render and the audio are untouched. Warns if the corner is busy. |
-| `scripts/video.sh default-logo <folder>` | The same as `logo`, using the neon terminal-box logo that ships in `references/template/theme/default/logo.png` |
+| `scripts/video.sh default-logo <folder>` | The same as `logo`, using the neon terminal-box logo in `references/template/logo.png` |
 
 ## Contents
 
 | Path | Purpose |
 |------|---------|
 | `SKILL.md` | The instructions: the steps, approvals, output layouts and rules |
-| `scripts/video.sh` | The commands above |
-| `references/template/content/intro-v1/` | Script outline and scene drawings |
-| `references/template/theme/default/` | Shared look, color theme and the default `logo.png` |
-| `references/template/video.json` | Voice, size and music settings |
+| `scripts/video.sh` | The commands above and shared runtime cache setup |
+| `scripts/build_audio.py` | Local Kokoro ONNX voice, ambient music bed, UI cues, timeline and SRT/VTT captions |
+| `scripts/render_video.py` | Deterministic 1080p 30fps Playwright CDP renderer and contact sheet generator |
+| `references/template/script.md` | Narration outline |
+| `references/template/scenes.html` | Starter HTML/CSS scenes and timeline engine |
+| `references/template/theme.css` | Shared dark glassmorphic/neon design system |
+| `references/template/logo.png` | Transparent, borderless neon terminal-box logo for the closing slide |
 | `tests/test_video.py` | Tests for the script. Run `python3 -m unittest discover media/skill-intro-video/tests` from the repo root. |
