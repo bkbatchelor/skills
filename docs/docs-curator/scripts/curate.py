@@ -230,18 +230,29 @@ def _decode_text(raw):
 
 def find_ingest_script():
     """Locate heavy-file-ingestion's ingest.py (required for PDF, Office and deck conversion)."""
-    here = Path(__file__).resolve()
-    cands = [os.environ.get("HEAVY_FILE_INGESTION_SCRIPT"),
-             # sibling skill: a plugin install or any skills/ folder holding both skills
-             here.parents[2] / "heavy-file-ingestion/scripts/ingest.py",
-             Path.home() / ".claude/skills/heavy-file-ingestion/scripts/ingest.py",
-             # the bkbatchelor/skills monorepo layout
-             here.parents[3] / "research/heavy-file-ingestion/scripts/ingest.py"]
+    skill_dir = Path(__file__).resolve().parents[1]
+    cands = []
+    env_script = os.environ.get("HEAVY_FILE_INGESTION_SCRIPT")
+    if env_script:
+        cands.append(Path(env_script).expanduser())
+    plugin_root = os.environ.get("CLAUDE_PLUGIN_ROOT")
+    if plugin_root:
+        cands.append(Path(plugin_root).expanduser() / "research/heavy-file-ingestion/scripts/ingest.py")
+    cands.extend([
+        # sibling skill: any skills/ folder holding both skills
+        skill_dir.parent / "heavy-file-ingestion/scripts/ingest.py",
+        # monorepo or Claude Code plugin-cache layout (docs/docs-curator -> research/heavy-file-ingestion)
+        skill_dir.parent.parent / "research/heavy-file-ingestion/scripts/ingest.py",
+        Path.home() / ".claude/skills/heavy-file-ingestion/scripts/ingest.py",
+    ])
     for c in cands:
-        if c and Path(c).is_file():
-            return Path(c)
-    raise RuntimeError("heavy-file-ingestion skill not found (set HEAVY_FILE_INGESTION_SCRIPT, "
-                       "install it next to docs-curator, or install it in ~/.claude/skills)")
+        if c.is_file():
+            return c
+    raise RuntimeError(
+        "heavy-file-ingestion skill not found (set HEAVY_FILE_INGESTION_SCRIPT, "
+        "install it next to docs-curator, in ../../research/heavy-file-ingestion, "
+        "or in ~/.claude/skills)"
+    )
 
 
 def ingest_to_markdown(full):
