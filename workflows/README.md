@@ -50,11 +50,10 @@ Run `python3 scripts/validate-marketplace.py` from the repository root to verify
 4. **Resolved ([#401](https://github.com/bkbatchelor/skills/issues/401)): `docs-curator` to `heavy-file-ingestion` plugin-cache path resolution.**
    `docs/docs-curator/scripts/curate.py` checks `${CLAUDE_PLUGIN_ROOT}/research/heavy-file-ingestion/scripts/ingest.py` (when `CLAUDE_PLUGIN_ROOT` is set) and `../../research/heavy-file-ingestion/scripts/ingest.py` relative to the `docs-curator` skill directory, in addition to `$HEAVY_FILE_INGESTION_SCRIPT`, a sibling `heavy-file-ingestion/scripts/ingest.py`, and `~/.claude/skills/heavy-file-ingestion/scripts/ingest.py`. No manual `HEAVY_FILE_INGESTION_SCRIPT` workaround is needed for Claude Code plugin-cache installs.
 
-5. **Gap: Existing Claude-specific leaks (left untouched, tracked in [#402](https://github.com/bkbatchelor/skills/issues/402)).**
-   A few existing domain skills still contain harness-specific references:
-   - `efficiency/token-saver/SKILL.md` references `~/.claude/state/token-saver/`, `ToolSearch`, and `model: haiku`.
-   - `bugfix/bug-fix/SKILL.md` and `bugfix/bug-triage/SKILL.md` use Claude tool names in `allowed-tools`.
-   - `delegation/visible-delegation/SKILL.md` requires the Orca CLI.
+5. **Resolved ([#402](https://github.com/bkbatchelor/skills/issues/402)): Existing Claude-specific leaks.**
+   - `efficiency/token-saver/SKILL.md` and `scripts/tokensaver.py` now store per-job state under `${XDG_STATE_HOME:-~/.local/state}/token-saver/<job-slug>/accepted.md` (overridable via `TOKEN_SAVER_STATE`, with read fallback to legacy `~/.claude/state/token-saver/` when `TOKEN_SAVER_STATE` is unset) and use harness-agnostic wording instead of Claude-only `ToolSearch` and `model: haiku` references.
+   - `bugfix/bug-triage/SKILL.md`, `bugfix/bug-fix/SKILL.md`, and `bugfix/bug-resolution/SKILL.md` no longer declare Claude-specific tool names in `allowed-tools` frontmatter.
+   - `delegation/visible-delegation/SKILL.md` already documents explicit graceful degradation when the Orca CLI is unavailable (never auto-installs, tells the user Orca is required and waits, and points to the herdr and tmux commits in git history).
 
 6. **Gap: Missing workflow skills.**
    - `bug-fixing` handles Jira tickets only; there is no GitHub-issue or ticketless bug workflow skill.
