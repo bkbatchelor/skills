@@ -3,7 +3,7 @@ name: skill-intro-video
 description: >-
   Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
 metadata:
-  version: 1.3.0
+  version: 1.4.0
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
@@ -22,7 +22,7 @@ Skip when the video is about a whole project or another topic (use `explainroo`)
 
 - The `explainroo` plugin. Load its skill (`explainroo:explainroo`) for how voicing, scenes and checks work. If it is not available, stop and tell the user to install it.
 - Node.js (`npx`), `ffmpeg`, `ffprobe`, ImageMagick (`magick`), and Chrome or Chromium.
-- `gh`, only for reading issues, opening a pull request and checking that it merged.
+- `gh`, only for reading issues, opening and merging a pull request, and checking merge and issue state.
 
 `scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
 
@@ -48,7 +48,7 @@ Three fixed layouts: the output layout, the AFK report layout and the cleanup su
 
 Pick the status by the first line that applies:
 
-1. 🟥 **Not finished:** a step is still open (video approval, upload or publish), or the run stopped on an error. This applies even if the render succeeded. Merging the pull request is not an open step.
+1. 🟥 **Not finished:** a step is still open (video approval, upload, or publish — including after a local commit while push and pull request are still waiting), or the run stopped on an error. This applies even if the render succeeded. Merging the pull request is not an open step.
 2. 🟨 **Finished, with N warnings:** no step is open, and there are warnings.
 3. 🟩 **Finished:** no step is open, and there are no warnings.
 
@@ -64,13 +64,13 @@ The output and AFK report layouts have these five rows, always present and alway
 
 The **Hi-res video** is `video-logo.mp4` when a badge was chosen, because it matches what gets published, and `video.mp4` otherwise. Before the badge is made, such as at the step 5 gate, it is `video.mp4`.
 
-For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. The smaller copy and the script also have a GitHub link, after ` · `: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. Until that link exists, write `GitHub link: not available yet (<reason>)` or `branch link: not available yet (<reason>)` in its place. After the pull request is merged, the script's GitHub link points to the file on the default branch (`main`) if the pull request included the script; otherwise write `GitHub link: none (script not committed)`. Never leave a link to the PR branch after the merge. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets. Read each size with `ls -l` and each length with `ffprobe` before writing the rows; do not estimate them or write that they were not read.
+For a file, write one bullet. Start with the label, then a Markdown link whose target is `file://` plus the **absolute path** (expand `~`). The session shows it as a link that can be downloaded. The smaller copy and the script also have a GitHub link, after ` · `: the `https://github.com/user-attachments/assets/...` link for the smaller copy, and the link to the file on the pull request branch for the script. Until that link exists, write `GitHub link: not available yet (<reason>)` or `branch link: not available yet (<reason>)` in its place. After the pull request is merged, the script's GitHub link points to the file on the default branch (for example, `main`) if the pull request included the script; otherwise write `GitHub link: none (script not committed)`. Never leave a link to the PR branch after the merge. On the next line, indented, write the absolute path as plain text, and the size (and length for videos) in brackets. Read each size with `ls -l` and each length with `ffprobe` before writing the rows; do not estimate them or write that they were not read.
 
 If something does not exist yet, write `not available yet (<reason>)` in its place. Never drop a row. The issue row is a normal GitHub link, or `none` if the run had no issue. The **Changes** row lists only the repo files changed, one per line with a few words on what changed, or `none`.
 
 ### Output layout
 
-Use it at the step 5 gate, the step 6 handover and the step 7 final summary. Put a horizontal rule above and below the block, so it stands out from your status messages.
+Use it at the step 5 gate, the step 6 handover, the step 7 local-commit stop, and the step 7 final summary (after opening or merging the pull request). Put a horizontal rule above and below the block, so it stands out from your status messages.
 
 ```markdown
 ---
@@ -134,11 +134,11 @@ Use it only after the cleanup in step 7, as its own block right after the output
 
 ## Cleanup Summary: <skill name>
 
-1. **Confirm merge:** done. [#123](https://github.com/.../pull/123) is merged.
+1. **Confirm merge:** done. [#124](https://github.com/.../pull/124) is merged; issue [#123](https://github.com/.../issues/123) is CLOSED.
 2. **Remove worktree:** skipped. This run created none.
 3. **Delete local branch:** done. `docs/intro-video`
 4. **Delete remote branch:** done. `origin/docs/intro-video`
-5. **Update local main:** done. `abc1234` → `def5678`
+5. **Update local default branch:** done. `abc1234` → `def5678`
    - `media/<skill>/README.md`
 
 ### Removed
@@ -224,29 +224,55 @@ No badge is added unless the user chose one. To add it, first run `scripts/video
 
 ### 7. Publish
 
-Without an issue, first ask whether to publish. Then:
+Without an issue, first ask whether to publish. Run the full sequence below without stopping between gates only when the user explicitly asks to commit, push, open a pull request, and merge.
+
+#### Verify and commit locally first
 
 1. In the skill's README, add an "Intro video" section: one sentence with the length and what it covers, then the link on its own line. If the section exists, **replace its link** and say so before editing.
-2. Bump the version the way the repo does. If a commit hook bumps it, do not bump it twice. Update any version table.
-3. Commit on a feature branch, push, and open a pull request that closes the issue, if there is one.
+2. Bump the version the way the repo does. If a commit hook bumps it, do not bump it twice. Update any version table or root README per the repo's rules.
+3. Run the repo's relevant validation checks and tests when present (for example, unit tests or `python3 scripts/validate-marketplace.py`) and confirm a clean diff.
+4. Commit locally on a feature branch. If you are on the default branch, create a new feature branch (and note that this run created it); if you are already on a feature branch (such as an Orca or user-managed branch), commit on it without creating another. Follow the repo's commit conventions, defaulting to a Conventional Commit message (`<type>(<scope>): <Summary>`).
 
-**Merge only when the user asks.** After a merge, clean up, then show the output layout as the final summary, with the links filled in, followed by the cleanup summary layout. Put what was not checked, such as whether the video plays on the rendered README, under **Warnings**. If the pull request is not merged, show only the output layout and clean up nothing.
+**Stop here by default** and show the output layout with 🟥 **Not finished** (stating that the changes are committed locally and waiting to push and open a pull request). Do not push or open a pull request until the user asks.
+
+#### Push and open a pull request (when asked)
+
+1. Push the feature branch with upstream tracking: `git push -u origin <branch>`.
+2. Open a pull request targeting the repo's default branch (for example, `main`) with `Closes #<issue>` when an issue exists, a concise **Summary**, and **Verification** results. Pass the body through a single-quoted heredoc so Markdown backticks are never shell-expanded:
+
+   ```bash
+   gh pr create --base <default-branch> --title "<title>" --body-file - <<'EOF'
+   Closes #<issue>
+
+   ## Summary
+   ...
+
+   ## Verification
+   ...
+   EOF
+   ```
+
+**Merge only when the user asks.** If the pull request is not merged, show only the output layout (🟩 or 🟨 **Finished**) and clean up nothing.
+
+#### Squash-merge (when asked)
+
+Squash-merge on GitHub with `gh pr merge <number> --squash`. Never pass `--delete-branch`: it fails inside git worktrees when the default branch is checked out in another worktree. Then run **Clean up after the merge**, and show the output layout as the final summary, with the links filled in, followed by the cleanup summary layout. Put what was not checked, such as whether the video plays on the rendered README, under **Warnings**.
 
 #### Clean up after the merge
 
 Run this after any merge you know about: you merged at the user's request, or the user merged on GitHub and told you. Do not ask for a separate confirmation.
 
-Remove only what this run made and can name: no wildcards, no guesses, and if you cannot tell whether the run made something, keep it. Never force (`--force`, `git branch -D`). Skip anything with uncommitted or unmerged work and say why.
+Remove only what this run made and can name: no wildcards, no guesses, and if you cannot tell whether the run made something, keep it. Never force (`--force`, `git branch -D`). Skip anything with uncommitted or unmerged work and say why. Leave Orca and user-managed worktrees and local branches intact unless created by this run itself.
 
-1. **Confirm merge.** `gh pr view <number> --json state,headRefName,headRefOid,files`. Go on only if `state` is `MERGED`; otherwise mark every other step skipped.
-2. **Remove worktree.** Only a worktree this run created, with an empty `git status --porcelain`: `git worktree remove <path>`. Keep worktrees set up by the user or Orca.
-3. **Delete local branch.** Only if its tip is `headRefOid`. If the main checkout has it checked out and is clean, switch to the default branch first. If a kept worktree has it checked out, keep the branch and say so. Then `git branch -d <branch>`, before step 4 and without pruning first: after a squash merge, `-d` succeeds only while the remote-tracking branch still exists. If it refuses, keep the branch.
+1. **Confirm merge.** `gh pr view <number> --json state,headRefName,headRefOid,files`. Go on only if `state` is `MERGED`; otherwise mark every other step skipped. When there is a linked issue, also run `gh issue view <issue> --json state,closedAt,url` to confirm `state` is `CLOSED`; if it is still `OPEN`, do not auto-close it — record it under **Warnings** (🟨).
+2. **Remove worktree.** Only a worktree this run created, with an empty `git status --porcelain`: `git worktree remove <path>`. Keep worktrees set up by the user or Orca (normal skip, not a warning; list under **Kept**).
+3. **Delete local branch.** Only a local branch this run created, and only if its tip is `headRefOid`. Leave Orca and user-managed local branches intact (normal skip, not a warning; list under **Kept**). If the current checkout has the run-created branch checked out and is clean, switch to the default branch first. If a kept worktree has it checked out, keep the branch and say so. Run `git branch -d <branch>` before step 4 and without pruning first: after a squash merge, `-d` succeeds only while the remote-tracking branch still exists. If it refuses, keep the branch.
 4. **Delete remote branch.** Check `git ls-remote --heads origin <branch>`. No output means it is already deleted. If its commit is `headRefOid`, run `git push origin --delete <branch>`; if not, keep it.
-5. **Update local main.** Fast-forward the default branch: `git pull --ff-only` in the clean checkout that has it, or `git fetch origin main:main` when none does. List the files that changed (`git diff --name-only <old> <new>`).
+5. **Update local default branch.** Fast-forward only when the current checkout is on the default branch and clean (`git pull --ff-only`), or no worktree has the default branch checked out (`git fetch origin <default>:<default>`). List the files that changed (`git diff --name-only <old> <new>`). If another worktree outside this workspace owns the default branch, skip cleanly (not a warning) and say why.
 
 Also delete temporary files this run created outside the video folder, such as scratch screenshots or notes, and list each under **Removed**. Keep `~/.ai_videos/<skill-name>/` (or the folder under `SKILL_VIDEO_DIR`) with all its files.
 
-If something that should have been removed or updated was skipped or failed, list it under **Warnings** in the final summary (🟨, not 🟥). A step with nothing to do is not a warning.
+If something that should have been removed or updated was skipped or failed, or a linked issue remained `OPEN`, list it under **Warnings** in the final summary (🟨, not 🟥). A step with nothing to do — including leaving Orca or user-managed worktrees, local branches, or another worktree's default branch untouched — is not a warning.
 
 ## Rules
 
