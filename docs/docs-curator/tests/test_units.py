@@ -448,3 +448,83 @@ def test_extract_jsonc_allows_comments_and_trailing_commas(tmp_path):
     bad.write_text('{"a": }', encoding="utf-8")
     with pytest.raises(ValueError):
         curate.extract_text(bad, "jsonc")
+
+
+# ---- heavy-file-ingestion path resolution --------------------------------------
+
+
+def _touch(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# stub\n", encoding="utf-8")
+    return path
+
+
+def test_find_ingest_script_env_override_wins(tmp_path, monkeypatch):
+    fake_curate = _touch(tmp_path / "cache" / "docs" / "docs-curator" / "scripts" / "curate.py")
+    _touch(tmp_path / "cache" / "research" / "heavy-file-ingestion" / "scripts" / "ingest.py")
+    override = _touch(tmp_path / "custom" / "ingest.py")
+    monkeypatch.setattr(curate, "__file__", str(fake_curate))
+    monkeypatch.setenv("HEAVY_FILE_INGESTION_SCRIPT", str(override))
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(tmp_path / "cache"))
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert curate.find_ingest_script() == override
+
+
+def test_find_ingest_script_claude_plugin_root(tmp_path, monkeypatch):
+    fake_curate = _touch(tmp_path / "isolated" / "docs-curator" / "scripts" / "curate.py")
+    plugin_root = tmp_path / "plugin-cache"
+    expected = _touch(plugin_root / "research" / "heavy-file-ingestion" / "scripts" / "ingest.py")
+    monkeypatch.setattr(curate, "__file__", str(fake_curate))
+    monkeypatch.delenv("HEAVY_FILE_INGESTION_SCRIPT", raising=False)
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(plugin_root))
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert curate.find_ingest_script() == expected
+
+
+def test_find_ingest_script_plugin_cache_relative_layout(tmp_path, monkeypatch):
+    cache = tmp_path / "home" / ".claude" / "plugins" / "cache" / "bkbatchelor-skills" / "context-management" / "1.0.0"
+    fake_curate = _touch(cache / "docs" / "docs-curator" / "scripts" / "curate.py")
+    expected = _touch(cache / "research" / "heavy-file-ingestion" / "scripts" / "ingest.py")
+    monkeypatch.setattr(curate, "__file__", str(fake_curate))
+    monkeypatch.delenv("HEAVY_FILE_INGESTION_SCRIPT", raising=False)
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", "")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert curate.find_ingest_script() == expected
+
+
+def test_find_ingest_script_sibling_layout(tmp_path, monkeypatch):
+    skills = tmp_path / "skills"
+    fake_curate = _touch(skills / "docs-curator" / "scripts" / "curate.py")
+    expected = _touch(skills / "heavy-file-ingestion" / "scripts" / "ingest.py")
+    monkeypatch.setattr(curate, "__file__", str(fake_curate))
+    monkeypatch.delenv("HEAVY_FILE_INGESTION_SCRIPT", raising=False)
+    monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    assert curate.find_ingest_script() == expected
+
+
+def test_find_ingest_script_manual_home_symlinks(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    skills = home / ".claude" / "skills"
+    skills.mkdir(parents=True)
+    real_curator = tmp_path / "standalone" / "docs-curator"
+    _touch(real_curator / "scripts" / "curate.py")
+    real_ingest = tmp_path / "other" / "heavy-file-ingestion"
+    _touch(real_ingest / "scripts" / "ingest.py")
+    (skills / "docs-curator").symlink_to(real_curator)
+    (skills / "heavy-file-ingestion").symlink_to(real_ingest)
+    monkeypatch.setattr(curate, "__file__", str(skills / "docs-curator" / "scripts" / "curate.py"))
+    monkeypatch.delenv("HEAVY_FILE_INGESTION_SCRIPT", raising=False)
+    monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    assert curate.find_ingest_script() == skills / "heavy-file-ingestion" / "scripts" / "ingest.py"
+
+
+def test_find_ingest_script_missing_raises(tmp_path, monkeypatch):
+    fake_curate = _touch(tmp_path / "alone" / "docs-curator" / "scripts" / "curate.py")
+    monkeypatch.setattr(curate, "__file__", str(fake_curate))
+    monkeypatch.delenv("HEAVY_FILE_INGESTION_SCRIPT", raising=False)
+    monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    with pytest.raises(RuntimeError, match="heavy-file-ingestion skill not found"):
+        curate.find_ingest_script()

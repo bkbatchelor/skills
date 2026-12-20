@@ -47,12 +47,8 @@ Run `python3 scripts/validate-marketplace.py` from the repository root to verify
 3. **Assumption: Non-Claude agents and plugin dependencies.**
    `opencode`, Codex, and Antigravity ignore `.claude-plugin/marketplace.json` and load skills by directory path. They do not resolve `"dependencies": ["core"]` automatically, so workflows assume companion skills might be missing and degrade gracefully when they are absent.
 
-4. **Gap: `docs-curator` to `heavy-file-ingestion` plugin-cache path quirk (tracked in [#401](https://github.com/bkbatchelor/skills/issues/401)).**
-   `docs/docs-curator` looks for `heavy-file-ingestion/scripts/ingest.py` as a sibling directory or under `~/.claude/skills/`. Inside a Claude Code plugin cache, `heavy-file-ingestion` lives at `research/heavy-file-ingestion/scripts/ingest.py`, so the default lookup misses it.
-   **Workaround until [#401](https://github.com/bkbatchelor/skills/issues/401) is fixed:** set `HEAVY_FILE_INGESTION_SCRIPT` to the full path of `ingest.py` before running `docs-curator` or `knowledge-graph`:
-   ```bash
-   export HEAVY_FILE_INGESTION_SCRIPT="/path/to/skills/research/heavy-file-ingestion/scripts/ingest.py"
-   ```
+4. **Resolved ([#401](https://github.com/bkbatchelor/skills/issues/401)): `docs-curator` to `heavy-file-ingestion` plugin-cache path resolution.**
+   `docs/docs-curator/scripts/curate.py` checks `${CLAUDE_PLUGIN_ROOT}/research/heavy-file-ingestion/scripts/ingest.py` (when `CLAUDE_PLUGIN_ROOT` is set) and `../../research/heavy-file-ingestion/scripts/ingest.py` relative to the `docs-curator` skill directory, in addition to `$HEAVY_FILE_INGESTION_SCRIPT`, a sibling `heavy-file-ingestion/scripts/ingest.py`, and `~/.claude/skills/heavy-file-ingestion/scripts/ingest.py`. No manual `HEAVY_FILE_INGESTION_SCRIPT` workaround is needed for Claude Code plugin-cache installs.
 
 5. **Gap: Existing Claude-specific leaks (left untouched, tracked in [#402](https://github.com/bkbatchelor/skills/issues/402)).**
    A few existing domain skills still contain harness-specific references:
