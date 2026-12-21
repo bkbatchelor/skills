@@ -8,7 +8,7 @@
 > 5. Aim for 300 to 370 words (about 2 to 2.5 minutes). Run `scripts/video.sh estimate <folder>` to check length.
 > 6. Use only made-up or public example data, and label made-up scenes with the MADE-UP EXAMPLE badge.
 > 7. Do not say "skill" twice: for a name like skill-audit, write "Meet the skill audit".
-> 8. Spell a word the voice gets wrong as {shown|spoken}. Keep uppercase acronyms like API, AFK, HTML, MP4, SRT, and VTT unspaced — Kokoro pronounces them naturally, whereas spaced "A P I" turns "A" into "uh".
+> 8. Spell a word the voice gets wrong as {shown|spoken}. Keep uppercase acronyms like API, AFK, HTML, MP4, SRT, and VTT unspaced — Kokoro pronounces them naturally, whereas spaced "A P I" turns "A" into "uh". Use {QA|Q.A.} (and {browser-qa|browser Q.A.}) so Kokoro does not say "ka", and {DEV|dev} so it says "dev" instead of spelling D-E-V.
 > 9. Delete any optional scene here AND in scenes.html (optional: more, agent, notfor).
 >    Get the script approved before rendering (AFK mode: check each claim against the files instead).
 
