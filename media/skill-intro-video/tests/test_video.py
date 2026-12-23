@@ -1,4 +1,4 @@
-"""Tests for scripts/video.sh. The render step needs explainroo and is not covered here."""
+"""Tests for scripts/video.sh. Full Kokoro + Playwright rendering is not covered here."""
 import os
 import shutil
 import subprocess
@@ -29,19 +29,28 @@ class VideoScript(unittest.TestCase):
         (first / "script.md").write_text("edited")
         second = self.new("my-skill")
         third = self.new("my-skill")
-        self.assertEqual([p.parent.name for p in (first, second, third)],
-                         ["my-skill", "my-skill-v2", "my-skill-v3"])
+        self.assertEqual(
+            [p.parent.name for p in (first, second, third)],
+            ["my-skill", "my-skill-v2", "my-skill-v3"],
+        )
         self.assertEqual((first / "script.md").read_text(), "edited")
-        scenes = (first / "scenes.js").read_text()
+        scenes = (first / "scenes.html").read_text()
         self.assertNotIn("SKILL-NAME", scenes)
         self.assertIn("github.com/example/repo", scenes)
-        self.assertIn('"title": "my-skill"', (second / "video.json").read_text())
-        self.assertTrue((second / "skill-intro.json").is_file())
+        self.assertTrue((second / "theme.css").is_file())
+        self.assertTrue((second / "assets" / "logo.png").is_file())
 
     def test_new_rejects_unsafe_names(self):
         for name in ("../escape", "a|b", "Upper", ""):
             self.assertNotEqual(self.run_script("new", name).returncode, 0, name)
         self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_estimate_counts_words_and_duration(self):
+        folder = self.new("my-skill", "github.com/example/repo")
+        result = self.run_script("estimate", str(folder))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Total:", result.stdout)
+        self.assertIn("words", result.stdout)
 
     def test_render_refuses_placeholders(self):
         result = self.run_script("render", str(self.new("my-skill")))
@@ -51,10 +60,26 @@ class VideoScript(unittest.TestCase):
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
     def test_sheet_and_shrink(self):
         folder = self.new("my-skill")
-        (folder / "out").mkdir()
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=3:s=320x180",
-                        "-f", "lavfi", "-i", "sine=d=3", "-shortest", str(folder / "out" / "video.mp4")],
-                       check=True)
+        subprocess.run(
+            [
+                "flock",
+                "/tmp/explainroo.lock",
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=d=3:s=320x180",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=d=3",
+                "-shortest",
+                str(folder / "out" / "video.mp4"),
+            ],
+            check=True,
+        )
         for command in ("sheet", "shrink", "shrink"):
             result = self.run_script(command, str(folder))
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -66,10 +91,27 @@ class VideoScript(unittest.TestCase):
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
     def test_logo_badge_keeps_plain_render_and_audio(self):
         folder = self.new("my-skill")
-        (folder / "out").mkdir()
         plain = folder / "out" / "video.mp4"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=640x360:d=2",
-                        "-f", "lavfi", "-i", "sine=d=2", "-shortest", str(plain)], check=True)
+        subprocess.run(
+            [
+                "flock",
+                "/tmp/explainroo.lock",
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=black:s=640x360:d=2",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=d=2",
+                "-shortest",
+                str(plain),
+            ],
+            check=True,
+        )
         before = plain.read_bytes()
         self.assertEqual(self.run_script("shrink", str(folder)).returncode, 0)
         result = self.run_script("default-logo", str(folder))
@@ -80,26 +122,66 @@ class VideoScript(unittest.TestCase):
         self.assertNotIn("WARN", result.stderr)
         for name in names:
             out = folder / "out" / name
-            probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,height",
-                                    "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+            probe = subprocess.run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "stream=codec_name,height",
+                    "-of",
+                    "csv=p=0",
+                    str(out),
+                ],
+                capture_output=True,
+                text=True,
+            ).stdout
             self.assertIn("360", probe)
             self.assertIn("aac", probe)
-            frame = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(out), "-frames:v", "1",
-                                    "-vf", "crop=2:2:608:328", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
-                                   capture_output=True).stdout
+            frame = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(out),
+                    "-frames:v",
+                    "1",
+                    "-vf",
+                    "crop=2:2:608:328",
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "gray",
+                    "-",
+                ],
+                capture_output=True,
+            ).stdout
             self.assertGreater(frame[0], 10, "badge pixels should be on the lower right, not black")
         self.assertNotEqual(self.run_script("logo", str(folder), "missing.png").returncode, 0)
         self.assertNotEqual(self.run_script("logo", str(folder)).returncode, 0)
         own = self.base / "own.png"
-        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "theme" / "default" / "logo.png", own)
+        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "logo.png", own)
         self.assertEqual(self.run_script("logo", str(folder), str(own)).returncode, 0)
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
     def test_logo_warns_when_corner_is_busy(self):
         folder = self.new("my-skill")
-        (folder / "out").mkdir()
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=2:s=640x360",
-                        str(folder / "out" / "video.mp4")], check=True)
+        subprocess.run(
+            [
+                "flock",
+                "/tmp/explainroo.lock",
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=d=2:s=640x360",
+                str(folder / "out" / "video.mp4"),
+            ],
+            check=True,
+        )
         result = self.run_script("default-logo", str(folder))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("WARN: the badge corner is busy", result.stderr)

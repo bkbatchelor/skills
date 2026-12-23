@@ -1,7 +1,7 @@
 ---
 name: skill-intro-video
 description: >-
-  Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated MP4 of about 2 minutes for one skill with explainroo, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics (use explainroo).
+  Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated 1080p MP4 of about 2 minutes for one skill with Playwright, local Kokoro ONNX voice, and HTML/CSS scenes, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics.
 metadata:
   version: 1.4.0
   author: Brian Batchelor
@@ -16,15 +16,14 @@ One narrated introduction video for one skill, for junior developers and manager
 
 Use when the user asks for an intro, introduction or explainer video for a skill, directly or through an issue.
 
-Skip when the video is about a whole project or another topic (use `explainroo`), or the user only wants a README written.
+Skip when the video is about a whole project or another topic, or the user only wants a README written.
 
 ## Requirements
 
-- The `explainroo` plugin. Load its skill (`explainroo:explainroo`) for how voicing, scenes and checks work. If it is not available, stop and tell the user to install it.
-- Node.js (`npx`), `ffmpeg`, `ffprobe`, ImageMagick (`magick`), and Chrome or Chromium.
+- Python 3.12+ (or `uv`), `ffmpeg`, `ffprobe`, `flock`, ImageMagick (`magick`), and Chrome or Chromium. No API key is needed.
 - `gh`, only for reading issues, opening and merging a pull request, and checking merge and issue state.
 
-`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. It runs `explainroo@0.6.2` through `npx`, which downloads it on first use.
+`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. On first render, it sets up one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) with a Python `.venv` (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice model (`af_heart`). Every FFmpeg render/encode runs under `flock /tmp/explainroo.lock`.
 
 ## AFK mode
 
@@ -183,7 +182,7 @@ scripts/video.sh new <skill-name> <host/owner/repo>
 
 It prints the new `video` folder under `~/.ai_videos/` (set `SKILL_VIDEO_DIR` to change that). An existing folder is never reused: the next one is `<skill-name>-v2`.
 
-Fill in `script.md`, following the rules at its top. Check the length with `npx --yes explainroo@0.6.2 voice <folder> --estimate`.
+Fill in `script.md`, following the rules at its top. Check the length with `scripts/video.sh estimate <folder>`.
 
 **Gate: show the full script and wait for approval.** Voice nothing before that.
 
@@ -191,13 +190,13 @@ Fill in `script.md`, following the rules at its top. Check the length with `npx 
 
 ### 4. Make the visuals and scenes
 
-Keep examples in an `example/` folder beside `video/`, and pictures in `video/assets/`. All data is invented and labeled on screen (`madeUp`).
+Keep examples in an `example/` folder beside `video/`, and pictures in `video/assets/`. All data is invented and labeled on screen with the amber `MADE-UP EXAMPLE` top-right badge (`MADEUP_SCENES` in `scenes.html`).
 
 **Ask first** if making an example would run the target skill in a way that costs money, sends data off the computer, or changes files outside the example folder. Never show real secrets, names or private data.
 
 **AFK:** do not run such an example; use a labeled made-up one. The exception is an action the user named and allowed in their request. A general "do whatever you need" does not count.
 
-Read every screenshot before using it. Then replace the placeholders in `scenes.js`, keeping its scene names and `[#markers]` in step with `script.md`. `format.js` has `shots` for wide and phone, light and dark screenshots.
+Read every screenshot before using it. Then replace the placeholders in `scenes.html` (linked to the shared dark glassmorphic/neon `theme.css`), keeping its scene IDs (`scene-<name>`) and `[#markers]` in step with `script.md`. The closing slide (`scene-end`) displays the borderless, transparent-background neon logo (`./assets/logo.png`).
 
 ### 5. Render and review
 
@@ -206,9 +205,11 @@ scripts/video.sh render <folder>
 scripts/video.sh sheet <folder>
 ```
 
-Read the contact sheet for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand. An overlap warning between two pictures that replace each other in one scene is expected. Older renders are kept as `video.prev-N.mp4`.
+`render` synthesizes local Kokoro ONNX narration (`af_heart`, `0.98` speed), subtle procedural ambient music and UI transition cues, external `out/video.srt` and `out/video.vtt` captions, `out/sheet.png`, and the 1080p 30fps `out/video.mp4` (keeping older renders as `video.prev-N.mp4`).
 
-**Gate: show the output layout with every row filled in except the GitHub-formatted video, which is `not available yet`, and the times of any words the speech check was unsure of under **Warnings**. Wait for approval.** A contact sheet is not the same as watching the video; say so.
+Read the contact sheet (`out/sheet.png`) for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand.
+
+**Gate: show the output layout with every row filled in except the GitHub-formatted video, which is `not available yet`. Wait for approval.** A contact sheet is not the same as watching the video; say so.
 
 **AFK:** do not wait. Fix errors with at most 3 render attempts in total. If errors remain, skip step 6 and report the run as not finished, with the latest MP4 path if there is one.
 
@@ -218,7 +219,7 @@ Read the contact sheet for clipped, colliding or unreadable content. Fix every e
 scripts/video.sh shrink <folder>
 ```
 
-No badge is added unless the user chose one. To add it, first run `scripts/video.sh default-logo <folder>` (the neon terminal-box logo in `references/template/theme/default/logo.png`) or `scripts/video.sh logo <folder> <image>` (the user's image). Either never touches the plain render, writes `video-logo.mp4` and `intro-github-logo.mp4` beside it, and warns when the corner has busy content. Read the corner on the contact sheet (`sheet` shows the plain render) and fix any covered text before going on. Show the output layout with the smaller copy's row filled in. Then ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
+No corner badge is added unless the user explicitly chose one (the closing slide already displays the transparent neon logo). To add an optional lower-right corner badge, run `scripts/video.sh default-logo <folder>` (uses `references/template/logo.png`) or `scripts/video.sh logo <folder> <image>` (the user's image). Either never touches the plain render, writes `video-logo.mp4` and `intro-github-logo.mp4` beside it, and warns when the corner has busy content. Read the corner on the contact sheet (`sheet` shows the plain render) and fix any covered text before going on. Show the output layout with the smaller copy's row filled in. Then ask the user to drag the printed file into a comment on the issue (or any issue or pull request in the repo), post it, and say when done. Agents cannot upload attachments. Read the `https://github.com/user-attachments/assets/...` link from the issue comments, or take the link the user pastes. If the user does not want it published, stop at the MP4.
 
 **AFK:** run `shrink` (and the badge command if one was chosen), ask for no upload, and write the AFK report. Do not go on to step 7: no publishing, commit, push, pull request or merge.
 
